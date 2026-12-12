@@ -280,6 +280,69 @@ nav .nb[aria-current="page"]{color:var(--acc);font-weight:600}
 #toast[hidden]{display:none}
 #toast button{flex-shrink:0;min-height:38px;padding:0 14px;border-radius:12px;border:none;background:var(--acc);color:var(--bg);font-weight:700;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ===== LQ: daily mission, mini-games, foreign friends, video call ===== */
+.lqO{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lqO[hidden]{display:none}
+.lqIn{max-width:480px;margin:0 auto;padding:14px 16px 40px;min-height:100%}
+.lqHd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.lqHd b{flex:1;font-size:17px}
+.lqX{width:44px;height:44px;border-radius:14px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-size:18px;cursor:pointer}
+.lqRow{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--txt);text-align:left;cursor:pointer;margin-bottom:8px;font:inherit}
+.lqRow .ic{width:42px;height:42px;border-radius:12px;background:#17130B;border:1px solid #3D2F14;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.lqRow .t{flex:1;min-width:0}.lqRow .t b{display:block;font-size:15px}.lqRow .t span{font-size:12px;color:var(--mut)}
+.lqRow.done{opacity:.6}.lqRow.done .ic{background:#1E2A1F;border-color:#2F5A35}
+.lqTag{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--line2);color:var(--sub);white-space:nowrap}
+.lqBar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.lqBar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.lqBig{font-size:28px;font-weight:700;line-height:1.3;text-align:center;margin:18px 0 8px}
+.lqIn input[type=text],.lqIn textarea{width:100%;min-height:52px;border-radius:16px;border:1px solid var(--line2);background:#000;color:var(--txt);font-size:17px;padding:12px 14px;font-family:inherit}
+.lqIn textarea{min-height:120px;line-height:1.6;resize:vertical}
+.lqW{display:inline;border-radius:6px;padding:1px 2px;cursor:pointer;border:none;background:none;color:inherit;font:inherit;text-decoration:underline dashed var(--acc) 1px;text-underline-offset:4px}
+.lqW.add{background:#3D2F14;color:var(--acc2);text-decoration:none}
+.lqOk{color:#7FD08A}.lqBad{color:var(--bad);text-decoration:line-through}
+.lqTimer{font-family:Oswald,sans-serif;font-size:42px;text-align:center;color:var(--acc)}
+.lqMic{width:84px;height:84px;border-radius:50%;border:none;background:var(--acc);color:var(--bg);font-size:30px;cursor:pointer;display:block;margin:14px auto}
+.lqMic.on{animation:pulse .9s ease-in-out infinite alternate}
+.lqFr{display:flex;align-items:center;gap:12px}
+.lqAv{width:54px;height:54px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#3D2F14,#131417);border:2px solid var(--acc);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--acc);font-size:20px;overflow:hidden;position:relative}
+.lqAv img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.lqDot{position:absolute;right:2px;bottom:2px;width:12px;height:12px;border-radius:50%;border:2px solid var(--card);background:#55C26A}
+.lqDot.off{background:#6B6B70}
+.lqMsg{max-width:86%;padding:10px 14px;font-size:15px;line-height:1.55;border-radius:18px}
+.lqMsg.u{align-self:flex-end;background:#1B1C20;border-radius:18px 18px 4px 18px}
+.lqMsg.f{align-self:flex-start;background:var(--card);border:1px solid #3D2F14;border-radius:18px 18px 18px 4px}
+.lqFix{margin-top:6px;font-size:12px;color:var(--acc2)}
+/* video call */
+.vc{position:fixed;inset:0;z-index:70;background:#000;overflow:hidden;color:#fff}
+.vc[hidden]{display:none}
+.vcBg{position:absolute;inset:-6%;background-size:cover;background-position:50% 30%;animation:vcSway 7s ease-in-out infinite alternate}
+.vcBg.talk{animation:vcSway 7s ease-in-out infinite alternate,vcNod 1.1s ease-in-out infinite alternate}
+.vcVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:opacity .25s}
+@keyframes vcSway{0%{transform:translate(0,0) rotate(-.4deg) scale(1.02)}50%{transform:translate(-6px,4px) rotate(.3deg) scale(1.035)}100%{transform:translate(5px,-3px) rotate(-.2deg) scale(1.025)}}
+@keyframes vcNod{from{filter:brightness(1)}to{filter:brightness(1.06)}}
+.vcTint{position:absolute;inset:0;pointer-events:none}
+.vcFace{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:700;color:rgba(217,162,58,.5);background:radial-gradient(circle at 50% 40%,#2A2113,#000 70%)}
+.vcTop{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 30px;background:linear-gradient(#000a,#0000)}
+.vcTop b{font-size:20px}.vcTop div{font-size:13px;opacity:.85}
+.vcPip{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;width:92px;height:128px;border-radius:14px;background:#1B1C20;border:1px solid #fff3;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fffa;text-align:center}
+.vcPip video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.vcRing{position:absolute;left:50%;top:44%;width:10px;height:10px;transform:translate(-50%,-50%);pointer-events:none}
+.vcBars{display:flex;gap:3px;align-items:flex-end;height:18px;justify-content:center;margin-bottom:6px;opacity:0;transition:opacity .2s}
+.vcBars.on{opacity:1}.vcBars i{width:4px;height:100%;border-radius:2px;background:var(--acc);animation:wv .5s ease-in-out infinite alternate}
+.vcBars i:nth-child(2){animation-delay:.1s}.vcBars i:nth-child(3){animation-delay:.2s}.vcBars i:nth-child(4){animation-delay:.3s}
+.vcBot{position:absolute;left:0;right:0;bottom:0;padding:40px 14px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(#0000,#000d 35%)}
+.vcSub{background:#000b;border-radius:16px;padding:10px 14px;font-size:17px;line-height:1.5;min-height:28px;margin-bottom:10px}
+.vcSub .th{font-size:14px;color:#ccc;margin-top:4px}
+.vcSub .me{font-size:14px;color:var(--acc2)}
+.vcSub button{color:#fff;text-decoration-color:var(--acc)}
+.vcChips{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+.vcChips button{min-height:34px;border-radius:17px;border:1px solid #fff4;background:#0008;color:#fff;font-size:13px;padding:0 12px;cursor:pointer}
+.vcChips button[aria-pressed=true]{background:var(--acc);color:#000;border-color:var(--acc)}
+.vcBtns{display:flex;justify-content:space-around;align-items:center}
+.vcB{width:58px;height:58px;border-radius:50%;border:none;background:#ffffff26;color:#fff;font-size:22px;cursor:pointer}
+.vcB.mic{width:74px;height:74px;background:var(--acc);color:#000;font-size:28px}
+.vcB.mic.on{animation:pulse .9s ease-in-out infinite alternate}
+.vcB.end{background:#E0483A}
+.vcB small{display:block;font-size:10px}
 </style>
 </head>
 <body>
@@ -341,7 +404,7 @@ nav .nb[aria-current="page"]{color:var(--acc);font-weight:600}
     <div style="flex:1"><div class="k">ฝึกวันนี้</div><div class="big"><span id="engMin">0</span><span style="font-size:14px;color:var(--mut)">/30 นาที</span></div></div>
     <div class="seg" role="group" aria-label="ภาษา"><button type="button" id="lEN" aria-pressed="true">🇬🇧 อังกฤษ</button><button type="button" id="lES" aria-pressed="false">🇪🇸 สเปน</button></div>
   </div>
-  <div class="seg" role="tablist" aria-label="โหมดฝึก" style="margin-bottom:12px"><button type="button" role="tab" id="eQuiz" aria-selected="true">🗺️ เส้นทาง</button><button type="button" role="tab" id="eCard" aria-selected="false">คำศัพท์</button><button type="button" role="tab" id="eChat" aria-selected="false">คุยกับเพื่อน</button></div>
+  <div class="seg" role="tablist" aria-label="โหมดฝึก" style="margin-bottom:12px"><button type="button" role="tab" id="eLab" aria-selected="true">🎯 ภารกิจ</button><button type="button" role="tab" id="eQuiz" aria-selected="false">🗺️ เส้นทาง</button><button type="button" role="tab" id="eCard" aria-selected="false">คำศัพท์</button><button type="button" role="tab" id="eChat" aria-selected="false">👫 เพื่อน</button></div>
   <div id="engBody"></div>
   <div id="chatBox" hidden>
     <div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px">
@@ -362,6 +425,9 @@ nav .nb[aria-current="page"]{color:var(--acc);font-weight:600}
   <button type="button" class="btn ghost" id="engNew">ให้ ARB สร้างคำศัพท์ชุดใหม่</button>
   <p class="k" id="engNote" style="margin:0"></p>
 </section>
+
+<div id="lqO" class="lqO" hidden role="dialog" aria-modal="true" aria-label="ฝึกภาษา"></div>
+<div id="lqV" class="vc" hidden role="dialog" aria-modal="true" aria-label="วิดีโอคอลกับเพื่อนต่างชาติ"></div>
 
 <section class="view" id="v-auto" hidden>
   <div class="card" style="display:flex;align-items:center;gap:12px">
@@ -632,7 +698,7 @@ function schedFor(d){
   (c.custom||[]).forEach(function(it){if(!it.days||!it.days.length||it.days.indexOf(wd)>=0)out.push({id:it.id,time:it.time,title:it.title,p:it.p||2,note:it.days&&it.days.length?'ทุก '+it.days.map(function(k){return DAYN[k];}).join(' '):'ทุกวัน'});});
   return out;
 }
-var S={now:new Date(),key:'',day:null,week:{},view:'today',showAll:false,news:'tech',eMode:'quiz',cards:null,ci:0,flipped:false,qi:0,picked:null,
+var S={now:new Date(),key:'',day:null,week:{},view:'today',showAll:false,news:'tech',eMode:'lab',cards:null,ci:0,flipped:false,qi:0,picked:null,
   prof:{nova:true,stats:{},autos:{brief:true,lunch:true,gym:true,review:true,phone:true,weekly:true},cfg:{},hist:[],requests:[],safe:false},busy:false,chat:[]};
 S.key=dkey(S.now);
 function emptyDay(){return {done:{},extra:[],sleep:null,eng:0,gym:false,bed:null,alarm:null,food:[]};}
@@ -1236,10 +1302,11 @@ function renderEng(){
   $('engMin').textContent=S.day.eng||0;
   $('eCard').textContent='คำศัพท์'+(dueCount(S.lang)?' ('+dueCount(S.lang)+')':'');
   $('lEN').setAttribute('aria-pressed',S.lang==='en');$('lES').setAttribute('aria-pressed',S.lang==='es');
-  ['card','quiz','chat'].forEach(function(m){$('e'+m[0].toUpperCase()+m.slice(1)).setAttribute('aria-selected',S.eMode===m);});
-  $('chatBox').hidden=S.eMode!=='chat';$('engBody').hidden=S.eMode==='chat';$('engNew').hidden=S.eMode==='chat';
+  ['card','quiz','chat','lab'].forEach(function(m){$('e'+m[0].toUpperCase()+m.slice(1)).setAttribute('aria-selected',S.eMode===m);});
+  $('chatBox').hidden=true;$('engBody').hidden=false;$('engNew').hidden=S.eMode==='chat'||S.eMode==='lab';
   $('engTop').hidden=S.eMode==='quiz';if(S.eMode==='quiz'){$('engNew').hidden=true;$('engNote').textContent='';renderPath();return;}
-  if(S.eMode==='chat'){renderChat();return;}
+  if(S.eMode==='chat'){$('engNote').textContent='';frList();return;}
+  if(S.eMode==='lab'){$('engNote').textContent='';lqRenderLab();return;}
   if(S.eMode==='card'){
     var cs=cards(),i=Math.min(S.ci,cs.length-1),c=cs[i],F=S.flipped;var BOXN=['','ใหม่','เริ่มจำ','จำได้','แม่น','เชี่ยวชาญ'],srcN={news:'📰 จากข่าว',nova:'✨ ARB',base:'',chat:'💬 จากแชต'};
     if(S.ci>=cs.length){$('engBody').innerHTML='<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:34px">🎉</div><b style="font-size:18px">ทบทวนรอบนี้ครบแล้ว</b><div class="k" style="margin-top:6px">คำที่จำได้จะกลับมาอีกทีตามรอบ คำที่ลืมจะวนมาบ่อยขึ้น</div><button type="button" class="btn" id="vAgain" style="margin-top:14px">ทบทวนอีกรอบ</button></div>';$('vAgain').onclick=function(){buildQueue();renderEng();};return;}
@@ -1540,7 +1607,7 @@ document.addEventListener('DOMContentLoaded',function(){});
 
 function setLang(l){S.lang=l;vocQueue=null;S.ci=0;S.qi=0;S.picked=null;S.flipped=false;renderEng();}
 $('lEN').onclick=function(){setLang('en');};$('lES').onclick=function(){setLang('es');};
-$('eCard').onclick=function(){S.eMode='card';renderEng();};$('eQuiz').onclick=function(){S.eMode='quiz';renderEng();};$('eChat').onclick=function(){S.eMode='chat';renderEng();};
+$('eCard').onclick=function(){S.eMode='card';renderEng();};$('eQuiz').onclick=function(){S.eMode='quiz';renderEng();};$('eChat').onclick=function(){S.eMode='chat';renderEng();};$('eLab').onclick=function(){S.eMode='lab';renderEng();};
 function sayLang(text,l){
   if(tts){tts.speak(text,{language:l}).catch(function(){});return;}
   try{if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(text);u.lang=l==='es'?'es-ES':'en-US';speechSynthesis.cancel();speechSynthesis.speak(u);}}catch(e){}
@@ -1609,6 +1676,328 @@ $('engNew').onclick=async function(){
   }catch(e){$('engNote').textContent=e&&e.code==='rate_limited'?'เรียกบ่อยไป รอสักครู่':'ยังไม่สำเร็จ ลองใหม่';if(e&&e.code==='not_granted')sampleOff=true;}
   b.disabled=false;b.textContent='ให้ ARB สร้างคำศัพท์ชุดใหม่';
 };
+
+/* ===== LQ: daily 15-min mission, 6 mini-games, 4 foreign friends, video call ===== */
+var LQ={days:{},best:{},fr:{},sub:'tl'};
+function lqSave(){writeDoc('lq',LQ);}
+function lqDay(k){k=k||S.key;var d=LQ.days[k]||(LQ.days[k]={sec:0,g:{},sk:{l:0,s:0,r:0,w:0}});return d;}
+function lqPrune(){var ks=Object.keys(LQ.days).sort();while(ks.length>90)delete LQ.days[ks.shift()];}
+/* credit practice time + skills; also feeds the old daily English minutes */
+function lqCredit(game,sec,sk){var d=lqDay();sec=Math.max(0,Math.min(1800,Math.round(sec)));d.sec+=sec;if(game)d.g[game]=(d.g[game]||0)+1;
+  Object.keys(sk||{}).forEach(function(k){d.sk[k]=(d.sk[k]||0)+sk[k];});lqPrune();lqSave();var m=Math.round(sec/60);if(m>0)addEng(m);}
+function lqStreak(){var n=0,t=new Date(S.now);for(var i=0;i<400;i++){var k=dkey(addDays(t,-i)),d=LQ.days[k];if(d&&d.sec>=300)n++;else if(i>0)break;}return n;}
+function lqNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñ' ]+/g,' ').replace(/\s+/g,' ').trim();}
+function lqShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function lqPairs(lang){var out=[];(DUO_UNITS[lang]||[]).forEach(function(u){(u.s1||[]).forEach(function(p){out.push({t:p[0],th:p[1],u:u});});});return out;}
+function lqWordsOf(lang){var m={};(DUO_UNITS[lang]||[]).forEach(function(u){(u.w||[]).forEach(function(p){m[lqNorm(p[0])]={w:p[0],th:p[1]};});});return m;}
+function lqVoiceLang(l){return l==='es'?'es-ES':'en-US';}
+function lqSay(text,o){o=o||{};try{if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(text);var lc=o.lc||lqVoiceLang(o.lang||S.lang);u.lang=lc;u.rate=o.slow?.62:(o.rate||.95);
+  var pre=lc.slice(0,2),vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.replace('_','-').indexOf(pre)===0;});
+  var exact=vs.filter(function(v){return v.lang.replace('_','-')===lc;});var pool=exact.length?exact:vs;
+  var F=/samantha|karen|moira|tessa|serena|kate|victoria|allison|ava|susan|zira|female|mónica|monica|paulina|marisol|helena|laura|lucia|luciana|google.*(female)?/i,M=/daniel|alex|fred|tom|aaron|arthur|oliver|rishi|male|jorge|juan|diego|carlos|pablo|enrique|alvaro/i;
+  var want=o.g==='m'?M:o.g==='f'?F:null;var good=pool.filter(function(v){return /enhanced|premium|siri|neural|natural/i.test(v.name);});
+  var pick=(want&&good.filter(function(v){return want.test(v.name);})[0])||(want&&pool.filter(function(v){return want.test(v.name);})[0])||good[0]||pool[0];
+  if(pick)u.voice=pick;if(o.g&&(!pick||!want||!want.test(pick.name)))u.pitch=o.g==='m'?.82:1.15;
+  if(o.onstart)u.onstart=o.onstart;if(o.onend){u.onend=o.onend;u.onerror=o.onend;}
+  speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){if(o.onend)o.onend();}}
+function lqSR(){return window.SpeechRecognition||window.webkitSpeechRecognition;}
+/* simple listener: calls onText(interim,final) ; returns stop fn */
+function lqListen(lc,onText,onEnd,continuous){var SR=lqSR();if(!SR){onEnd&&onEnd('nosr');return function(){};}
+  var r=new SR();r.lang=lc;r.interimResults=true;r.continuous=!!continuous;var fin='',stopped=false;
+  r.onresult=function(e){var it='';for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript+' ';else it+=e.results[i][0].transcript;}onText(fin+it,fin);};
+  r.onerror=function(e){if(e&&e.error==='not-allowed')stopped=true;};
+  r.onend=function(){if(continuous&&!stopped){try{r.start();return;}catch(e){}}onEnd&&onEnd(fin.trim());};
+  try{r.start();}catch(e){onEnd&&onEnd('');}
+  return function(){stopped=true;try{r.stop();}catch(e){}};}
+function lqOpen(html){var o=$('lqO');o.hidden=false;document.body.style.overflow='hidden';o.innerHTML='<div class="lqIn">'+html+'</div>';o.scrollTop=0;o.querySelectorAll('[data-x]').forEach(function(x){x.onclick=lqClose;});}
+var LQSTOP=null;
+function lqClose(){if(LQSTOP){try{LQSTOP();}catch(e){}LQSTOP=null;}try{speechSynthesis.cancel();}catch(e){}if(LQG&&LQG.tick)clearInterval(LQG.tick);LQG=null;$('lqO').hidden=true;$('lqO').innerHTML='';document.body.style.overflow='';if(S.view==='eng')renderEng();}
+function lqHd(t){return '<div class="lqHd"><b>'+t+'</b><button type="button" class="lqX" data-x aria-label="ปิด">✕</button></div>';}
+var LQG=null;
+function lqEnd(game,sk,title,lines){var sec=(Date.now()-LQG.t0)/1000;if(LQG.tick)clearInterval(LQG.tick);lqCredit(game,sec,sk);var g=LQG;LQG=null;
+  lqOpen(lqHd(title)+'<div class="card" style="text-align:center;padding:22px 16px"><div style="font-size:40px">🌃</div><b style="font-size:19px">ไฟในเมืองติดเพิ่มแล้ว</b><div class="k" style="margin-top:6px">ฝึกไป '+Math.max(1,Math.round(sec/60))+' นาที · ต่อเนื่อง '+lqStreak()+' วัน</div>'+(lines||[]).map(function(l){return '<div style="margin-top:10px;font-size:15px;line-height:1.6">'+l+'</div>';}).join('')+
+    '<button type="button" class="btn" id="lqNextG" style="width:100%;margin-top:16px">เกมถัดไป</button><button type="button" class="btn ghost" data-x style="width:100%;margin-top:8px">กลับหน้าภารกิจ</button></div>');
+  $('lqNextG').onclick=function(){var n=lqNextGame();if(n)LQGAMES[n].run();else lqClose();};}
+/* ---- the 6 games ---- */
+var LQGAMES={
+ recall:{ic:'⚡',n:'Speed Recall',d:'60 วิ เห็นคำไทย พิมพ์คำศัพท์ให้ไว',sk:'อ่าน·เขียน',run:lqRecall},
+ shadow:{ic:'🎧',n:'Shadow',d:'ฟังแล้วพูดตามทันที ฝึกสำเนียง',sk:'ฟัง·พูด',run:lqShadow},
+ dict:{ic:'✍️',n:'Dictation',d:'ฟังประโยค แล้วพิมพ์ตามที่ได้ยิน',sk:'ฟัง·เขียน',run:lqDict},
+ talk:{ic:'🎤',n:'พูด 4-3-2',d:'เล่าเรื่องเดิม 3 รอบ เวลาลดลงทุกรอบ',sk:'พูด',run:lqTalk},
+ read:{ic:'📰',n:'Read & Mine',d:'อ่านอีเมลงานสั้น ๆ เก็บคำใหม่',sk:'อ่าน',run:lqRead},
+ write:{ic:'💼',n:'Work Writing',d:'เขียนข้อความงานจริง ARB ช่วยเกลา',sk:'เขียน',run:lqWrite}};
+var LQORDER=['recall','shadow','dict','talk','read','write'];
+function lqTodayGames(){var dow=S.now.getDay(),rot=['read','write','talk','read','write','talk','read'];return ['recall','shadow','dict',rot[dow]];}
+function lqNextGame(){var d=lqDay(),t=lqTodayGames();for(var i=0;i<t.length;i++)if(!d.g[t[i]])return t[i];return null;}
+
+/* 1 Speed Recall */
+function lqRecall(){var lang=S.lang,all=lqShuffle(vocAll(lang)).filter(function(c){return c.w&&c.th;});
+  if(all.length<4){lqOpen(lqHd('Speed Recall')+'<div class="warn">คลังคำยังน้อยไป ลองกด "ให้ ARB สร้างคำศัพท์ชุดใหม่" ก่อน</div>');return;}
+  LQG={t0:Date.now(),left:60,i:0,score:0,combo:0,ok:0,miss:[],list:all,lang:lang};
+  function draw(msg){var c=LQG.list[LQG.i%LQG.list.length];
+    lqOpen(lqHd('⚡ Speed Recall')+'<div style="display:flex;justify-content:space-between;align-items:center"><div class="lqTimer" id="rT">'+LQG.left+'</div><div style="text-align:right"><b style="font-size:22px">'+LQG.score+'</b><div class="k">คอมโบ x'+LQG.combo+' · สถิติ '+(LQ.best['recall'+lang]||0)+'</div></div></div>'+
+      '<div class="card" style="text-align:center"><div class="k">พิมพ์เป็นภาษา'+LANG[lang].name+'</div><div class="lqBig">'+esc(c.th)+'</div><button type="button" class="btn ghost" id="rHear" style="min-height:40px;font-size:13px">🔊 ใบ้ด้วยเสียง</button></div>'+
+      '<form id="rF" style="margin-top:12px"><label class="sr" for="rIn">คำตอบ</label><input type="text" id="rIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="พิมพ์แล้วกด Enter"></form>'+
+      '<div class="k" id="rMsg" style="margin-top:10px;min-height:20px">'+(msg||'คำที่ตอบผิดจะกลับมาให้ทบทวนบ่อยขึ้น')+'</div>');
+    $('rIn').focus();$('rHear').onclick=function(){lqSay(c.w,{lang:lang});};
+    $('rF').onsubmit=function(e){e.preventDefault();var v=lqNorm($('rIn').value),ok=v&&(v===lqNorm(c.w)||(lqNorm(c.w).length>5&&sim(v,lqNorm(c.w))>=.99));
+      var keep=S.lang;S.lang=lang;cards();grade(c,!!ok);S.lang=keep;
+      if(ok){LQG.combo++;LQG.ok++;LQG.score+=10*Math.min(LQG.combo,10);LQG.i++;draw('✓ ถูก! +'+10*Math.min(LQG.combo,10));}
+      else{LQG.combo=0;LQG.miss.push(c);LQG.i++;draw('✗ คำตอบคือ <b style="color:var(--acc2)">'+esc(c.w)+'</b>');}};}
+  draw();LQG.tick=setInterval(function(){if(!LQG)return;LQG.left--;var t=$('rT');if(t)t.textContent=LQG.left;if(LQG.left<=0){var g=LQG,b=LQ.best['recall'+lang]||0,nb=g.score>b;if(nb)LQ.best['recall'+lang]=g.score;
+    lqEnd('recall',{r:g.ok,w:g.ok},'⚡ หมดเวลา!',['คะแนน <b style="color:var(--acc)">'+g.score+'</b>'+(nb?' · ทำสถิติใหม่ 🎉':' · สถิติ '+b),'ตอบถูก '+g.ok+' คำ'+(g.miss.length?' · ต้องทบทวน: '+g.miss.slice(0,5).map(function(c){return esc(c.w);}).join(', '):'')]);}},1000);}
+
+/* 2 Shadow: stage A listen+read+repeat, stage B listen only+repeat */
+function lqShadow(){var lang=S.lang,pool=lqShuffle(lqPairs(lang)).slice(0,5);LQG={t0:Date.now(),i:0,st:0,list:pool,lang:lang,sc:[]};
+  function draw(res){var p=LQG.list[LQG.i],show=LQG.st===0||res;
+    lqOpen(lqHd('🎧 Shadow '+(LQG.i+1)+'/'+LQG.list.length)+'<div class="k" style="margin-bottom:8px">'+(LQG.st===0?'ขั้น 1: ฟัง ดูประโยค แล้วพูดตาม':'ขั้น 2: ไม่มีตัวหนังสือ ฟังแล้วพูดตามให้เหมือนที่สุด')+'</div>'+
+      '<div class="card" style="text-align:center"><div class="lqBig" style="font-size:22px">'+(show?(res?res.html:esc(p.t)):'• • •')+'</div><div class="k">'+esc(p.th)+'</div>'+
+      '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button type="button" class="btn ghost" id="sP" style="min-height:42px">🔊 ฟัง</button><button type="button" class="btn ghost" id="sS" style="min-height:42px">🐢 ช้า</button></div></div>'+
+      '<button type="button" class="lqMic" id="sM" aria-label="กดแล้วพูดตาม">🎙️</button><div class="k" id="sH" style="text-align:center;min-height:22px">'+(res?'ตรง '+res.pct+'%':'กดไมค์แล้วพูดตาม')+'</div>'+
+      (res?'<button type="button" class="btn" id="sN" style="width:100%;margin-top:12px">ต่อไป</button>':'<button type="button" class="btn ghost" id="sK" style="width:100%;margin-top:12px">พูดไม่ได้ตอนนี้ ข้าม</button>'));
+    $('sP').onclick=function(){lqSay(p.t,{lang:lang});};$('sS').onclick=function(){lqSay(p.t,{lang:lang,slow:true});};
+    if(!res)setTimeout(function(){lqSay(p.t,{lang:lang});},300);
+    $('sM').onclick=function(){var b=this;if(b.classList.contains('on')){if(LQSTOP)LQSTOP();return;}b.classList.add('on');$('sH').textContent='กำลังฟัง…';
+      LQSTOP=lqListen(lqVoiceLang(lang),function(t){$('sH').textContent=t;},function(fin){b.classList.remove('on');LQSTOP=null;
+        if(fin==='nosr'){$('sH').textContent='เครื่องนี้ฟังเสียงไม่ได้ พูดตามเองแล้วกดข้าม';return;}
+        var tw=p.t.split(/\s+/),hw=lqNorm(fin).split(' '),hit=0;var html=tw.map(function(w){var ok=hw.indexOf(lqNorm(w))>=0;if(ok)hit++;return '<span class="'+(ok?'lqOk':'')+'" style="'+(ok?'':'color:var(--bad)')+'">'+esc(w)+'</span>';}).join(' ');
+        var pct=Math.round(hit/Math.max(1,tw.length)*100);LQG.sc.push(pct);draw({html:html,pct:pct});});};
+    var sk=$('sK');if(sk)sk.onclick=function(){next();};var sn=$('sN');if(sn)sn.onclick=function(){next();};}
+  function next(){if(LQG.st===0){LQG.st=1;}else{LQG.st=0;LQG.i++;}if(LQG.i>=LQG.list.length){var a=LQG.sc.length?Math.round(LQG.sc.reduce(function(x,y){return x+y;},0)/LQG.sc.length):0;lqEnd('shadow',{l:5,s:5},'🎧 จบรอบ Shadow',['ความตรงเฉลี่ย <b style="color:var(--acc)">'+a+'%</b>','คำสีแดงคือคำที่เครื่องยังจับไม่ได้ ลองพูดให้ชัดขึ้นรอบหน้า']);return;}draw();}
+  draw();}
+
+/* 3 Dictation */
+function lqDict(){var lang=S.lang,pool=lqShuffle(lqPairs(lang)).slice(0,5),wmap=lqWordsOf(lang);LQG={t0:Date.now(),i:0,list:pool,lang:lang,right:0,tot:0,miss:{}};
+  function draw(res){var p=LQG.list[LQG.i];
+    lqOpen(lqHd('✍️ Dictation '+(LQG.i+1)+'/'+LQG.list.length)+'<div class="card" style="text-align:center"><div class="k">ฟังแล้วพิมพ์ให้ครบทุกคำ</div><div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button type="button" class="btn" id="dP">🔊 ฟัง</button><button type="button" class="btn ghost" id="dS">🐢 ช้า</button></div></div>'+
+      (res?'<div class="card" style="margin-top:12px;font-size:17px;line-height:1.7">'+res+'<div class="k" style="margin-top:6px">'+esc(p.th)+'</div></div><button type="button" class="btn" id="dN" style="width:100%;margin-top:12px">ต่อไป</button>':
+      '<form id="dF" style="margin-top:12px"><label class="sr" for="dIn">สิ่งที่ได้ยิน</label><textarea id="dIn" autocapitalize="off" spellcheck="false" placeholder="พิมพ์สิ่งที่ได้ยิน"></textarea><button type="submit" class="btn" style="width:100%;margin-top:10px">ตรวจ</button></form>'));
+    $('dP').onclick=function(){lqSay(p.t,{lang:lang});};$('dS').onclick=function(){lqSay(p.t,{lang:lang,slow:true});};
+    if(!res){setTimeout(function(){lqSay(p.t,{lang:lang});},300);
+      $('dF').onsubmit=function(e){e.preventDefault();var mine=lqNorm($('dIn').value).split(' ');var html=p.t.split(/\s+/).map(function(w){var k=lqNorm(w),ok=mine.indexOf(k)>=0;LQG.tot++;if(ok)LQG.right++;else if(wmap[k])LQG.miss[k]=wmap[k];
+        return ok?'<span class="lqOk">'+esc(w)+'</span>':'<b style="color:var(--bad)">'+esc(w)+'</b>';}).join(' ');draw(html);};}
+    else $('dN').onclick=function(){LQG.i++;if(LQG.i>=LQG.list.length){var m=Object.keys(LQG.miss).map(function(k){return LQG.miss[k];}),n=addWords(lang,m,'dict'),pct=Math.round(LQG.right/Math.max(1,LQG.tot)*100);
+      lqEnd('dict',{l:5,w:4},'✍️ จบ Dictation',['ได้ยินถูก <b style="color:var(--acc)">'+pct+'%</b> ของคำทั้งหมด',n?'เพิ่ม '+n+' คำที่พลาดเข้าคลังคำศัพท์แล้ว':'']);return;}draw();};}
+  draw();}
+/* 4 Talk 4-3-2 (Nation): same story 3 times, 60/45/30 sec */
+var LQTOPICS={en:['Tell a friend about your internship: what you do every day','Describe your favourite game and why you like it','Talk about your plan for this weekend','Explain a report you made at work, step by step','Talk about your hometown Chiang Mai'],
+ es:['Preséntate: nombre, edad, de dónde eres','Habla de tu comida favorita','¿Qué haces un día normal?','Habla de tu familia','¿Qué te gusta hacer el fin de semana?']};
+var LQTOPTH={en:['เล่าเรื่องฝึกงานว่าทำอะไรทุกวัน','เล่าเกมที่ชอบ และชอบเพราะอะไร','เล่าแผนสุดสัปดาห์นี้','อธิบายรายงานที่ทำที่งานทีละขั้น','เล่าเรื่องบ้านเกิดเชียงใหม่'],es:['แนะนำตัว: ชื่อ อายุ มาจากไหน','อาหารที่ชอบ','วันปกติของคุณทำอะไรบ้าง','เล่าเรื่องครอบครัว','วันหยุดชอบทำอะไร']};
+function lqTalk(){var lang=S.lang,ti=Math.floor(Math.random()*LQTOPICS[lang].length);LQG={t0:Date.now(),r:0,lang:lang,res:[],secs:[60,45,30]};
+  var FILL=/\b(um+|uh+|er+|erm|eh+|este|pues|like|you know)\b/gi;
+  function draw(){var r=LQG.r;
+    if(r>=3){var a=LQG.res[0],c=LQG.res[2]||a;lqEnd('talk',{s:8},'🎤 จบ 4-3-2',['ความเร็ว <b style="color:var(--acc)">'+a.wpm+' → '+c.wpm+'</b> คำ/นาที','คำติดขัด (um, uh…) '+a.fill+' → '+c.fill+' ครั้ง','<span id="tBetter" class="k">'+(sample&&!sampleOff?'ARB กำลังหาประโยคที่ดีกว่าให้…':'')+'</span>']);
+      if(sample&&!sampleOff&&c.text){sample.json('A Thai learner said this in '+(lang==='es'?'Spanish':'English')+' (speech-to-text): "'+c.text.replace(/"/g,"'").slice(0,600)+'". Pick ONE sentence they said and rewrite it more naturally at their level. JSON {"said":"their sentence","better":"natural version","th":"short Thai tip"}',{modelTier:'quick'}).then(function(v){var el=$('tBetter');if(el&&v&&v.better)el.innerHTML='ประโยคที่ดีกว่า:<br><span style="color:var(--bad);text-decoration:line-through">'+esc(v.said||'')+'</span><br><b style="color:var(--acc2)">'+esc(v.better)+'</b><br>'+esc(v.th||'');}).catch(function(){var el=$('tBetter');if(el)el.textContent='';});}
+      return;}
+    lqOpen(lqHd('🎤 พูด 4-3-2 · รอบ '+(r+1)+'/3')+'<div class="card"><div class="k">หัวข้อ (เล่าเรื่องเดิมทุกรอบ ให้ลื่นขึ้น)</div><b style="font-size:17px;line-height:1.5;display:block;margin-top:4px">'+esc(LQTOPICS[lang][ti])+'</b><div class="k" style="margin-top:4px">'+esc(LQTOPTH[lang][ti])+'</div></div>'+
+      '<div class="lqTimer" id="tT" style="margin-top:12px">'+LQG.secs[r]+'</div><button type="button" class="lqMic" id="tM" aria-label="เริ่มพูด">🎙️</button>'+
+      '<div class="card" id="tTx" style="min-height:90px;font-size:15px;line-height:1.6;color:var(--sub)">กดไมค์แล้วเริ่มเล่าได้เลย</div>'+(r>0?'<div class="k" style="margin-top:8px">รอบก่อน: '+LQG.res[r-1].wpm+' คำ/นาที · ติดขัด '+LQG.res[r-1].fill+' ครั้ง</div>':''));
+    $('tM').onclick=function(){var b=this;if(b.classList.contains('on'))return;b.classList.add('on');var left=LQG.secs[r],text='',t0=Date.now();
+      LQSTOP=lqListen(lqVoiceLang(lang),function(t){text=t;$('tTx').textContent=t;},function(fin){if(fin==='nosr'){$('tTx').textContent='เครื่องนี้ฟังเสียงไม่ได้ เล่าออกเสียงเองตามเวลา แล้วระบบจะนับเวลาให้';}},true);
+      var tk=setInterval(function(){left--;var el=$('tT');if(el)el.textContent=left;if(left<=0||!LQG){clearInterval(tk);if(LQSTOP){LQSTOP();LQSTOP=null;}if(!LQG)return;
+        var words=lqNorm(text).split(' ').filter(Boolean).length,sec=(Date.now()-t0)/1000;LQG.res.push({wpm:Math.round(words/Math.max(sec,1)*60),fill:(text.match(FILL)||[]).length,text:text});LQG.r++;draw();}},1000);};}
+  draw();}
+
+/* 5 Read & Mine */
+var LQREAD={en:{title:'Email from your mentor',text:'Hi Arm, thanks for sending the sales report this morning. The numbers look correct, but could you add a filter for the last quarter? Also, the chart on page two is a bit hard to read. Please make the labels bigger. If you have time, we can review the stored procedure together tomorrow at 10. Great job so far, your work is really outstanding for an intern.',
+  words:[{w:'quarter',th:'ไตรมาส (3 เดือน)'},{w:'filter',th:'ตัวกรอง'},{w:'labels',th:'ป้ายชื่อ'},{w:'review',th:'ตรวจทานด้วยกัน'},{w:'stored procedure',th:'ชุดคำสั่งที่เก็บในฐานข้อมูล'},{w:'outstanding',th:'โดดเด่นมาก'}],
+  q:{q:'What does the mentor want Arm to change?',o:['Add a filter and bigger labels','Send the report again tomorrow','Delete the chart'],a:0}},
+ es:{title:'Un mensaje de Diego',text:'¡Hola Arm! ¿Qué tal? Hoy tengo clase en la universidad por la mañana. Después, como en casa con mi madre. Por la tarde juego al fútbol con mis amigos. ¿Te gusta el fútbol? En Barcelona hace sol hoy. ¿Qué tiempo hace en Chiang Mai?',
+  words:[{w:'clase',th:'ชั้นเรียน'},{w:'después',th:'หลังจากนั้น'},{w:'por la tarde',th:'ตอนบ่าย'},{w:'juego',th:'ฉันเล่น'},{w:'hace sol',th:'แดดออก'},{w:'tiempo',th:'อากาศ / เวลา'}],
+  q:{q:'¿Qué hace Diego por la tarde?',o:['Juega al fútbol','Va a clase','Come con su madre'],a:0}}};
+async function lqRead(){var lang=S.lang;LQG={t0:Date.now(),lang:lang,added:0};var R=LQREAD[lang];
+  lqOpen(lqHd('📰 Read & Mine')+'<div class="card"><div class="dots"><i></i><i></i><i></i></div> <span class="k">ARB กำลังเตรียมเรื่องให้อ่าน…</span></div>');
+  if(sample&&!sampleOff){try{var v=await sample.json('Write a short reading text for a Thai learner named Arm (22, IT intern doing SQL reports, likes games). Language: '+(lang==='es'?'Spanish (simple A1-A2)':'English (B1, realistic workplace email or chat message)')+'. 70-100 words. Then pick 6 useful harder words/phrases that appear EXACTLY in the text, with short Thai meanings, and 1 comprehension question with 3 options (first option correct). JSON {"title":"","text":"","words":[{"w":"","th":""}],"q":{"q":"","o":["","",""]}}',{modelTier:'quick',cache:false});
+    if(v&&typeof v.text==='string'&&Array.isArray(v.words)&&v.q&&Array.isArray(v.q.o)&&v.q.o.length===3)R={title:String(v.title||'').slice(0,80),text:v.text.slice(0,900),words:v.words.filter(function(w){return w&&typeof w.w==='string'&&typeof w.th==='string';}).slice(0,8),q:{q:String(v.q.q),o:v.q.o.map(String),a:0}};}catch(e){if(e&&e.code==='not_granted')sampleOff=true;}}
+  if(!LQG)return;var order=lqShuffle([0,1,2]);var html=esc(R.text);
+  R.words.slice().sort(function(a,b){return b.w.length-a.w.length;}).forEach(function(w,i){var re=new RegExp('(^|[^\\wáéíóúñ])('+esc(w.w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\wáéíóúñ])','i');html=html.replace(re,'$1\u0001'+R.words.indexOf(w)+'\u0002$2\u0003');});
+  html=html.replace(/\u0001(\d+)\u0002([^\u0003]*)\u0003/g,'<button type="button" class="lqW" data-wi="$1">$2</button>');
+  lqOpen(lqHd('📰 Read & Mine')+'<div class="card"><b style="font-size:16px">'+esc(R.title)+'</b><div style="font-size:17px;line-height:1.8;margin-top:8px">'+html+'</div><div style="margin-top:10px;display:flex;gap:8px"><button type="button" class="btn ghost" id="rdP" style="min-height:40px;font-size:13px">🔊 ฟังทั้งเรื่อง</button></div></div>'+
+    '<div class="card" id="rdW" style="margin-top:10px;min-height:54px" aria-live="polite"><span class="k">แตะคำที่ขีดเส้น เพื่อดูความหมายและเก็บเข้าคลัง</span></div>'+
+    '<div class="card" style="margin-top:10px"><b>'+esc(R.q.q)+'</b><div style="margin-top:10px" id="rdQ">'+order.map(function(i){return '<button type="button" class="opt" data-qi="'+i+'">'+esc(R.q.o[i])+'</button>';}).join('')+'</div></div>');
+  $('rdP').onclick=function(){lqSay(R.text,{lang:lang,rate:.9});};
+  $('lqO').querySelectorAll('[data-wi]').forEach(function(b){b.onclick=function(){var w=R.words[+b.dataset.wi];lqSay(w.w,{lang:lang});
+    $('rdW').innerHTML='<b style="font-size:18px">'+esc(w.w)+'</b> · '+esc(w.th)+'<button type="button" class="btn ghost" id="rdAdd" style="min-height:38px;font-size:13px;margin-left:8px">+ เก็บคำ</button>';
+    $('rdAdd').onclick=function(){var n=addWords(lang,[{w:w.w,th:w.th,ex:''}],'read');LQG.added+=n;b.classList.add('add');this.textContent=n?'เก็บแล้ว ✓':'มีในคลังแล้ว';this.disabled=true;};};});
+  $('rdQ').querySelectorAll('[data-qi]').forEach(function(b){b.onclick=function(){var ok=+b.dataset.qi===R.q.a;b.classList.add(ok?'ok':'bad');
+    setTimeout(function(){if(LQG)lqEnd('read',{r:6},'📰 จบการอ่าน',[ok?'ตอบคำถามถูก ✓':'คำตอบที่ถูก: '+esc(R.q.o[R.q.a]),'เก็บคำใหม่ '+LQG.added+' คำ']);},900);};});}
+
+/* 6 Work Writing */
+var LQWRITE={en:[['บอกพี่เลี้ยงว่ารายงานยอดขายจะเสร็จช้าไป 1 วัน เพราะข้อมูลเดือนนี้ยังไม่ครบ','Message to your mentor'],['ขอให้พี่ IT เปิดสิทธิ์เข้าฐานข้อมูล SQL Server ให้หน่อย','Message to IT'],['ส่งอีเมลแนบรายงานให้หัวหน้า และสรุปสั้น ๆ ว่ายอดขายเพิ่มขึ้น 12%','Email to your manager'],['ถามเพื่อนร่วมงานว่าคอลัมน์ไหนในตารางคือวันที่ส่งของ','Chat to a colleague'],['ขอบคุณพี่เลี้ยงที่ช่วยสอนเรื่องคิวรีวันนี้','Thank-you message']],
+ es:[['แนะนำตัวกับ Diego สั้น ๆ: ชื่อ อายุ เรียนอะไร','Mensaje a Diego'],['บอก Sofía ว่าวันนี้ทำอะไรบ้าง','Mensaje a Sofía'],['ชวนเพื่อนไปกินกาแฟพรุ่งนี้ตอนบ่าย','Invitación'],['เล่าว่าชอบอาหารไทยอะไร','Comida favorita']]};
+function lqWrite(){var lang=S.lang,list=LQWRITE[lang],sc=list[Math.floor(Math.random()*list.length)];LQG={t0:Date.now(),lang:lang};
+  lqOpen(lqHd('💼 Work Writing')+'<div class="card"><div class="k">'+esc(sc[1])+'</div><b style="font-size:16px;line-height:1.6;display:block;margin-top:4px">'+esc(sc[0])+'</b></div>'+
+    '<form id="wF" style="margin-top:12px"><label class="sr" for="wIn">ข้อความของคุณ</label><textarea id="wIn" placeholder="เขียนเป็นภาษา'+LANG[lang].name+'"></textarea><button type="submit" class="btn" style="width:100%;margin-top:10px">ให้ ARB ช่วยเกลา</button></form><div id="wOut" style="margin-top:12px"></div>');
+  $('wF').onsubmit=async function(e){e.preventDefault();var t=$('wIn').value.trim();if(t.length<5)return;var btn=this.querySelector('button');btn.disabled=true;btn.textContent='กำลังอ่าน…';
+    if(!sample||sampleOff){$('wOut').innerHTML='<div class="warn">ตอนนี้เรียก ARB ไม่ได้ เก็บคะแนนการเขียนให้แล้ว</div>';setTimeout(function(){if(LQG)lqEnd('write',{w:6},'💼 จบการเขียน',[]);},1200);return;}
+    try{var v=await sample.json('A Thai learner (B1 English / A1 Spanish) wrote this '+(lang==='es'?'Spanish':'English')+' message for the task "'+sc[0]+'" (task in Thai):\n"""'+t.slice(0,1200)+'"""\nRewrite it the way a native speaker would write it at work/real life (same meaning, not too formal, keep it short). Then give exactly 2 key improvements in short Thai. JSON {"better":"","points":["",""],"score":1-5}',{modelTier:'quick',cache:false});
+      var pts=(v&&Array.isArray(v.points)?v.points:[]).slice(0,2);
+      $('wOut').innerHTML='<div class="card"><div class="k">ฉบับเจ้าของภาษา</div><div style="font-size:16px;line-height:1.7;margin-top:6px;color:var(--acc2);white-space:pre-wrap">'+esc(v&&v.better||'')+'</div>'+pts.map(function(p){return '<div style="margin-top:8px;font-size:14px">• '+esc(p)+'</div>';}).join('')+'<button type="button" class="btn ghost" id="wSay" style="min-height:40px;font-size:13px;margin-top:10px">🔊 ฟัง</button><button type="button" class="btn" id="wDone" style="width:100%;margin-top:10px">เสร็จ</button></div>';
+      $('wSay').onclick=function(){lqSay(v.better,{lang:lang});};$('wDone').onclick=function(){lqEnd('write',{w:6},'💼 จบการเขียน',['คะแนนรอบนี้ '+'★'.repeat(Math.max(1,Math.min(5,+v.score||3)))]);};}
+    catch(err){if(err&&err.code==='not_granted')sampleOff=true;$('wOut').innerHTML='<div class="warn">'+(err&&err.code==='rate_limited'?'เรียกบ่อยไป รอสักครู่แล้วกดใหม่':'ยังตรวจไม่สำเร็จ ลองกดใหม่')+'</div>';btn.disabled=false;btn.textContent='ให้ ARB ช่วยเกลา';}};}
+/* ---- 4 foreign friends (fictional characters for practice) ---- */
+var FR={
+ maya:{lang:'en',lc:'en-AU',g:'f',name:'Maya',age:23,flag:'🇦🇺',city:'ซิดนีย์',tz:'Australia/Sydney',job:'นักออกแบบเกม',img:{home:'img/friends/maya_home.jpg',work:'img/friends/maya_work.jpg'},
+  persona:'Maya, 23, a friendly game designer from Sydney, Australia. Loves indie games, flat whites, the beach and Thai street food. Casual Aussie English (a little slang like "heaps", "arvo", "no worries").',
+  wd:[[0,7,'sleep'],[7,9,'home','ทานข้าวเช้าที่บ้าน','having breakfast at home before work'],[9,17,'work','อยู่ที่ออฟฟิศเกม','at the game studio, on a short break from work'],[17,19,'beach','เดินเล่นริมหาด Bondi','walking along Bondi beach after work'],[19,23,'couch','พักผ่อนที่บ้าน','relaxing on the couch at home'],[23,24,'sleep']],
+  we:[[0,8,'sleep'],[8,12,'cafe','กินบรันช์ที่คาเฟ่','having brunch at a cafe'],[12,18,'beach','เที่ยวทะเลกับเพื่อน','at the beach with friends'],[18,23,'couch','พักผ่อนที่บ้าน','relaxing at home'],[23,24,'sleep']]},
+ liam:{lang:'en',lc:'en-GB',g:'m',name:'Liam',age:24,flag:'🇬🇧',city:'ลอนดอน',tz:'Europe/London',job:'นักวิเคราะห์ข้อมูล (ใช้ SQL)',img:{home:'img/friends/liam_home.jpg'},
+  persona:'Liam, 24, a data analyst in London who writes SQL and builds dashboards all day, supports Arsenal, plays FIFA, likes tea and spicy food. Friendly British English. He can give gentle tips about SQL and office life.',
+  wd:[[0,7,'sleep'],[7,9,'home','ชงชาที่แฟลตก่อนไปงาน','making tea in his flat before work'],[9,18,'work','อยู่ที่ออฟฟิศ','at the office, on a coffee break'],[18,19,'gym','อยู่ที่ยิม','at the gym'],[19,23,'home','กินข้าวเย็นที่แฟลต','having dinner at his flat'],[23,24,'sleep']],
+  we:[[0,9,'sleep'],[9,13,'home','ตื่นสาย นั่งเล่นที่แฟลต','having a lazy morning at home'],[13,18,'out','เดินเล่นในลอนดอน','walking around London'],[18,24,'pub','ดูบอลที่ผับ','watching football at a pub with mates']]},
+ diego:{lang:'es',lc:'es-ES',g:'m',name:'Diego',age:22,flag:'🇪🇸',city:'บาร์เซโลนา',tz:'Europe/Madrid',job:'นักศึกษาวิศวะ',img:{home:'img/friends/diego_home.jpg'},
+  persona:'Diego, 22, an easygoing engineering student from Barcelona, Spain. Loves football (FC Barcelona), cooking paella and travelling. Speaks Spain Spanish.',
+  wd:[[0,8,'sleep'],[8,14,'uni','อยู่แล็บมหาวิทยาลัย','at the university lab'],[14,17,'home','กินข้าวกลางวันที่บ้าน','having a late lunch at home'],[17,19,'football','ซ้อมฟุตบอล','at football training'],[19,24,'kitchen','ทำอาหารเย็น','cooking dinner']],
+  we:[[0,10,'sleep'],[10,14,'home','พักผ่อนที่บ้าน','relaxing at home'],[14,20,'beach','ไปหาด Barceloneta กับเพื่อน','at Barceloneta beach with friends'],[20,24,'tapas','กินทาปาสกับเพื่อน','out for tapas with friends']]},
+ sofia:{lang:'es',lc:'es-MX',g:'f',name:'Sofía',age:23,flag:'🇲🇽',city:'เม็กซิโกซิตี้',tz:'America/Mexico_City',job:'ผู้ช่วยฝ่ายการตลาด',img:{home:'img/friends/sofia_home.jpg'},
+  persona:'Sofía, 23, a cheerful marketing assistant in Mexico City. Loves tacos, music, photography and K-dramas, is curious about Thailand. Speaks Mexican Spanish.',
+  wd:[[0,7,'sleep'],[7,9,'home','เตรียมตัวไปทำงาน','getting ready for work at home'],[9,18,'work','อยู่ที่ออฟฟิศ','at her marketing office, on a short break'],[18,20,'street','กินทาโก้ข้างทาง','eating tacos at a street stand'],[20,23,'home','พักผ่อนที่บ้าน','relaxing at home'],[23,24,'sleep']],
+  we:[[0,9,'sleep'],[9,13,'market','เดินตลาด Coyoacán','walking around the Coyoacán market'],[13,19,'out','เที่ยวกับเพื่อน','out with friends'],[19,23,'home','พักผ่อนที่บ้าน','relaxing at home'],[23,24,'sleep']]}};
+var FRORDER=['maya','liam','diego','sofia'];
+function frClock(f){try{var p={};new Intl.DateTimeFormat('en-GB',{timeZone:f.tz,hour:'2-digit',minute:'2-digit',weekday:'short',hour12:false}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});
+  var h=+p.hour%24,m=+p.minute;return {h:h,m:m,hm:pad(h)+':'+pad(m),we:p.weekday==='Sat'||p.weekday==='Sun',wd:p.weekday};}catch(e){var d=new Date();return {h:d.getHours(),m:d.getMinutes(),hm:pad(d.getHours())+':'+pad(d.getMinutes()),we:false,wd:''};}}
+function frNow(id){var f=FR[id],c=frClock(f),sch=c.we?f.we:f.wd,s=sch.filter(function(x){return c.h>=x[0]&&c.h<x[1];})[0]||sch[0];
+  var awake=s[2]!=='sleep',wake=null;if(!awake){var nx=sch.filter(function(x){return x[2]!=='sleep'&&x[0]>=c.h;})[0]||sch.filter(function(x){return x[2]!=='sleep';})[0];wake=nx?pad(nx[0])+':00':'';}
+  return {clock:c,scene:s[2],th:awake?s[3]:'หลับอยู่',en:awake?s[4]:'asleep',awake:awake,wake:wake,img:f.img[s[2]]||f.img.home};}
+function frTint(h){return h>=6&&h<10?'rgba(255,184,100,.12)':h>=17&&h<19?'rgba(255,140,60,.18)':(h>=19||h<6)?'rgba(8,16,50,.38)':'rgba(0,0,0,0)';}
+function frSt(id){var s=LQ.fr[id]||(LQ.fr[id]={msgs:[],mem:[],xp:0,day:'',n:0});if(s.day!==S.key){s.day=S.key;s.n=0;}return s;}
+function frLv(id){return Math.min(10,1+Math.floor(Math.sqrt((frSt(id).xp||0)/4)));}
+function frAv(id,size){var f=FR[id],n=frNow(id);return '<span class="lqAv" style="'+(size?'width:'+size+'px;height:'+size+'px':'')+'"><span aria-hidden="true">'+f.name[0]+'</span><img src="'+n.img+'" alt="" onerror="this.remove()" style="position:absolute;inset:0"><i class="lqDot'+(n.awake?'':' off')+'"></i></span>';}
+function frMsgsToday(){var t=0;FRORDER.forEach(function(id){t+=frSt(id).n||0;});return t;}
+
+function frList(){var tot=frMsgsToday();var h='<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px"><div style="flex:1"><b>ภารกิจเพื่อนวันนี้</b><div class="k">ส่งข้อความหรือโทรคุย 10 ครั้ง</div></div><b class="num" style="font-size:20px;color:var(--acc)">'+Math.min(tot,10)+'/10</b></div>';
+  ['en','es'].forEach(function(l){h+='<div class="k" style="margin:14px 0 8px">'+(l==='en'?'🇬🇧 เพื่อนพูดอังกฤษ':'🇪🇸 เพื่อนพูดสเปน')+'</div>';
+    FRORDER.filter(function(id){return FR[id].lang===l;}).forEach(function(id){var f=FR[id],n=frNow(id),st=frSt(id),lv=frLv(id);
+      h+='<button type="button" class="lqRow" data-fr="'+id+'">'+frAv(id)+'<span class="t"><b>'+f.flag+' '+esc(f.name)+', '+f.age+' <span class="k" style="font-weight:400">· '+esc(f.job)+'</span></b><span>'+(n.awake?'🟢 ':'🌙 ')+esc(n.th)+' · '+f.city+' '+n.clock.hm+(n.awake?'':' · ตื่น '+n.wake)+'</span><span style="display:flex;align-items:center;gap:6px;margin-top:4px"><span class="lqBar" style="flex:1;max-width:120px"><i style="width:'+(((st.xp||0)%20)/20*100)+'%"></i></span><span style="font-size:11px">มิตรภาพ Lv '+lv+'</span></span></span><span aria-hidden="true" style="font-size:22px">›</span></button>';});});
+  h+='<p class="k" style="line-height:1.6;margin-top:10px">ทั้ง 4 คนเป็นตัวละครจำลองสำหรับฝึกภาษา ชีวิตของเขาเดินตามเวลาจริงในเมืองของเขา</p>';
+  $('engBody').innerHTML=h;$('engBody').querySelectorAll('[data-fr]').forEach(function(b){b.onclick=function(){frChat(b.dataset.fr);};});}
+
+var FRBUSY=false,FRCUR=null,FRHINT=true;
+function frChat(id){FRCUR=id;var f=FR[id],n=frNow(id),st=frSt(id);
+  var log=st.msgs.map(function(m){if(m.r==='u')return '<div class="lqMsg u">'+esc(m.t)+(m.vm?' <span class="k">🎙️ ฝากไว้</span>':'')+(FRHINT&&m.fix?'<div class="lqFix">✎ '+esc(m.fix)+'</div>':'')+'</div>';
+    return '<div class="lqMsg f"><div style="display:flex;gap:8px"><span style="flex:1">'+esc(m.t)+'</span><button type="button" data-say="'+esc(m.t)+'" aria-label="ฟังเสียง" style="border:none;background:none;color:var(--acc);cursor:pointer;min-width:32px;min-height:32px">🔊</button></div>'+(FRHINT&&m.th?'<div class="k" style="margin-top:4px;font-size:12px">'+esc(m.th)+'</div>':'')+'</div>';}).join('');
+  lqOpen('<div class="lqHd">'+frAv(id,46)+'<div style="flex:1;min-width:0"><b style="font-size:16px">'+f.flag+' '+esc(f.name)+'</b><div class="k">'+(n.awake?'🟢 '+esc(n.th):'🌙 หลับอยู่ · ตื่นราว '+n.wake)+' · '+f.city+' '+n.clock.hm+'</div></div>'+
+    '<button type="button" class="lqX" id="frCall" aria-label="วิดีโอคอล" style="color:var(--acc)">📹</button><button type="button" class="lqX" data-x aria-label="ปิด">✕</button></div>'+
+    (st.mem.length?'<details class="card" style="padding:10px 14px;margin-bottom:10px"><summary class="k" style="cursor:pointer">'+esc(f.name)+' จำเรื่องคุณได้ '+st.mem.length+' อย่าง</summary><div style="font-size:13px;line-height:1.7;margin-top:6px">'+st.mem.map(function(x){return '• '+esc(x);}).join('<br>')+'</div></details>':'')+
+    '<div id="frLog" style="display:flex;flex-direction:column;gap:10px" aria-live="polite">'+(log||'<div class="card k" style="line-height:1.6">ทัก '+esc(f.name)+' ได้เลย ถ้าพิมพ์ผิด '+esc(f.name)+' จะแก้ให้เบา ๆ ใต้ข้อความของคุณ</div>')+'</div>'+
+    '<div style="display:flex;gap:8px;margin-top:12px;overflow-x:auto" class="chips2"><button type="button" id="frHelp">💡 ช่วยคิดคำตอบ</button><button type="button" id="frHint">'+(FRHINT?'ซ่อนคำแปล':'แสดงคำแปล')+'</button>'+(st.msgs.length?'':'<button type="button" id="frStart">ให้ '+esc(f.name)+' ทักก่อน</button>')+'</div>'+
+    '<form id="frF" style="display:flex;gap:8px;margin-top:10px"><label class="sr" for="frIn">ข้อความ</label><input type="text" id="frIn" autocomplete="off" placeholder="'+esc(LANG[f.lang].ph)+'"><button type="button" class="ibtn" id="frMic" aria-label="พูดแทนพิมพ์">🎙️</button><button type="submit" class="ibtn on" aria-label="ส่ง">➤</button></form>');
+  var o=$('lqO');o.scrollTop=o.scrollHeight;
+  $('frLog').onclick=function(e){var b=e.target.closest('[data-say]');if(b)lqSay(b.dataset.say,{lc:f.lc,g:f.g});};
+  $('frCall').onclick=function(){vcOpen(id);};
+  $('frHint').onclick=function(){FRHINT=!FRHINT;frChat(id);};
+  var s0=$('frStart');if(s0)s0.onclick=function(){frTurn(id,null,'chat');};
+  $('frHelp').onclick=function(){frHelp(id,this);};
+  $('frMic').onclick=function(){var b=this;if(LQSTOP){LQSTOP();return;}b.classList.add('on');LQSTOP=lqListen(f.lc,function(t){$('frIn').value=t;},function(){b.classList.remove('on');LQSTOP=null;});};
+  $('frF').onsubmit=function(e){e.preventDefault();var t=$('frIn').value.trim();if(!t)return;$('frIn').value='';frTurn(id,t,'chat');};
+  var last=st.msgs[st.msgs.length-1];if(n.awake&&last&&last.r==='u'&&last.wait)frTurn(id,null,'chat',true);}
+function frPrompt(id,mode,userText){var f=FR[id],n=frNow(id),st=frSt(id),ln=f.lang==='es'?(f.lc==='es-MX'?'Mexican Spanish':'Spain Spanish'):(f.lc==='en-GB'?'British English':'Australian English');
+  var tr=st.msgs.slice(-14).map(function(m){return (m.r==='u'?'Arm: ':f.name+': ')+m.t;}).join('\n');
+  return 'You are '+f.persona+' This is a fictional character in a language-practice app. You are texting/talking with your Thai friend Arm (22, IT intern at a car company doing SQL reports, from Chiang Mai, likes games; '+(f.lang==='es'?'beginner in Spanish':'B1 English')+').\n'+
+   'Right now it is '+n.clock.wd+' '+n.clock.hm+' where you live and you are '+n.en+'. You may mention what you are doing naturally.\n'+
+   (st.mem.length?'Things you remember about Arm: '+st.mem.join('; ')+'.\n':'')+
+   'Rules: reply ONLY in '+ln+', '+(mode==='call'?'as spoken words in a live video call: 1-2 short natural sentences':'as a real friend texts: 1-3 short sentences')+', '+(f.lang==='es'?'very simple A1-A2 words':'everyday B1 words')+', warm and curious, usually end with one question. Never say you are an AI, never break character, keep it friendly and appropriate.\n'+
+   'Return JSON {"reply":"","thai":"Thai translation of reply","fix":"if Arm\'s LAST message has a mistake or sounds unnatural: the natural version + very short Thai reason; else empty","remember":"one short new fact about Arm worth remembering (hobby, work, plans, friends, likes) if he just told you one; never health, body, money or private matters; else empty"}\n\n'+
+   (tr?'Chat so far:\n'+tr+'\n\n':'')+(userText?'Reply to Arm\'s last message.':'Start: greet Arm naturally given what you are doing now.');}
+async function frTurn(id,userText,mode,replyPending){if(FRBUSY)return null;var f=FR[id],st=frSt(id),n=frNow(id);
+  if(userText){st.msgs.push({r:'u',t:userText.slice(0,500),ts:Date.now()});st.n++;st.xp=(st.xp||0)+1;}
+  if(!n.awake&&mode==='chat'){if(userText){st.msgs[st.msgs.length-1].wait=1;}lqSave();frChat(id);var lg=$('frLog');if(lg){var w=document.createElement('div');w.className='k';w.textContent='🌙 '+f.name+' หลับอยู่ ('+f.city+' '+n.clock.hm+') จะตอบตอนตื่นราว '+n.wake;lg.appendChild(w);}return null;}
+  if(!sample||sampleOff){if(mode==='chat'){frChat(id);var lg2=$('frLog');if(lg2){var w2=document.createElement('div');w2.className='warn';w2.textContent='ตอนนี้เรียก ARB ไม่ได้ ลองใหม่อีกครั้ง';lg2.appendChild(w2);}}return null;}
+  FRBUSY=true;if(mode==='chat'){frChat(id);var lg3=$('frLog');if(lg3){var ty=document.createElement('div');ty.className='k';ty.id='frTyping';ty.textContent=f.name+' กำลังพิมพ์…';lg3.appendChild(ty);$('lqO').scrollTop=$('lqO').scrollHeight;}}
+  var out=null;
+  try{var v=await sample.json(frPrompt(id,mode,userText||replyPending),{modelTier:'quick',cache:false});
+    if(v&&typeof v.reply==='string'){var lastU=st.msgs.filter(function(m){return m.r==='u';}).pop();if(lastU){delete lastU.wait;if(v.fix&&(userText||replyPending))lastU.fix=String(v.fix).slice(0,240);}
+      st.msgs.push({r:'f',t:v.reply.slice(0,600),th:typeof v.thai==='string'?v.thai.slice(0,600):'',ts:Date.now()});
+      if(typeof v.remember==='string'&&v.remember.trim().length>3&&st.mem.indexOf(v.remember.trim())<0){st.mem.push(v.remember.trim().slice(0,120));if(st.mem.length>12)st.mem.shift();}
+      if(st.msgs.length>60)st.msgs=st.msgs.slice(-60);lqCredit('',mode==='chat'?40:0,{r:1,w:userText?1:0});out=v;}}
+  catch(e){if(e&&e.code==='not_granted')sampleOff=true;out={err:e&&e.code==='rate_limited'?'คุยถี่ไป รอสักครู่':'ส่งไม่สำเร็จ ลองใหม่'};}
+  FRBUSY=false;if(mode==='chat'&&FRCUR===id&&!$('lqO').hidden){frChat(id);if(out&&out.err){var w3=document.createElement('div');w3.className='warn';w3.textContent=out.err;$('frLog').appendChild(w3);}else if(out&&S.prof.nova)lqSay(out.reply,{lc:f.lc,g:f.g});}
+  return out;}
+async function frHelp(id,btn){if(!sample||sampleOff)return;var f=FR[id],st=frSt(id),last=st.msgs.filter(function(m){return m.r==='f';}).pop();btn.disabled=true;btn.textContent='กำลังคิด…';
+  try{var v=await sample.json('A Thai learner must reply in '+(f.lang==='es'?'simple Spanish':'English (B1)')+(last?' to this message from a friend: "'+last.t.replace(/"/g,"'")+'"':' to start a chat with a new friend')+'. Suggest 2 short natural replies. JSON {"options":[{"text":"","thai":""}]}',{modelTier:'quick'});
+    var o=v&&Array.isArray(v.options)?v.options.slice(0,2):[];if(o.length&&$('frIn')){$('frIn').value=String(o[0].text||'');var d=document.createElement('div');d.className='warn';d.textContent='ตัวอย่าง: '+o.map(function(x){return x.text+' ('+x.thai+')';}).join(' / ');$('frLog').appendChild(d);}}catch(e){}
+  btn.disabled=false;btn.textContent='💡 ช่วยคิดคำตอบ';}
+/* ---- video call: real-time photo scene by friend's local time, subtitles, mic ---- */
+var VC=null;
+function vcOpen(id){var f=FR[id],n=frNow(id),st=frSt(id);var el=$('lqV');el.hidden=false;document.body.style.overflow='hidden';
+  if(!n.awake){el.innerHTML='<div class="vcFace">'+f.name[0]+'</div><div class="vcTint" style="background:rgba(8,16,50,.6)"></div><div class="vcTop"><b>'+esc(f.name)+'</b><div>🌙 ไม่รับสาย · '+f.city+' ตอนนี้ '+n.clock.hm+' หลับอยู่</div></div>'+
+    '<div class="vcBot"><div class="vcSub" id="vcSub">ฝากข้อความเสียงไว้ได้ '+esc(f.name)+' จะตอบตอนตื่นราว '+n.wake+'</div><div class="vcBtns"><button type="button" class="vcB mic" id="vcVM" aria-label="อัดข้อความเสียง">🎙️</button><button type="button" class="vcB end" id="vcEnd" aria-label="วางสาย">✕</button></div></div>';
+    $('vcEnd').onclick=vcClose;var vmText='';$('vcVM').onclick=function(){var b=this;if(b.classList.contains('on')){if(VC&&VC.stop)VC.stop();return;}b.classList.add('on');VC={stop:lqListen(f.lc,function(t){vmText=t;$('vcSub').innerHTML='<span class="me">'+esc(t)+'</span>';},function(fin){b.classList.remove('on');if(fin==='nosr'){$('vcSub').textContent='เครื่องนี้ฟังเสียงไม่ได้ พิมพ์ฝากในแชตแทนได้';return;}
+      if(vmText.trim()){st.msgs.push({r:'u',t:vmText.trim().slice(0,500),vm:1,wait:1,ts:Date.now()});st.n++;st.xp=(st.xp||0)+1;lqCredit('',30,{s:2});$('vcSub').textContent='ฝากข้อความแล้ว ✓ '+f.name+' จะตอบในแชตตอนตื่น';}},true)};};
+    return;}
+  VC={id:id,t0:Date.now(),busy:false,stop:null,words:0,lastF:null,cam:null};
+  el.innerHTML='<div class="vcBg" id="vcBg" style="background-image:url('+n.img+')"></div><div class="vcFace" id="vcFace" style="display:none">'+f.name[0]+'</div><div class="vcTint" style="background:'+frTint(n.clock.h)+'"></div>'+
+    '<div class="vcTop"><b>'+esc(f.name)+'</b><div>📍 '+esc(n.th)+' · '+f.city+' '+n.clock.hm+' · <span id="vcT">00:00</span></div></div>'+
+    '<button type="button" class="vcPip" id="vcPip" aria-label="เปิดกล้องหน้า">📷<br>แตะเปิดกล้อง</button>'+
+    '<div class="vcBot"><div class="vcBars" id="vcBars"><i></i><i></i><i></i><i></i></div><div class="vcSub" id="vcSub" aria-live="polite"><span class="k">กำลังต่อสาย…</span></div>'+
+    '<div class="vcChips" role="group" aria-label="ซับไตเติล"><button type="button" data-sub="off">ไม่มีซับ</button><button type="button" data-sub="tl">'+(f.lang==='es'?'สเปน':'อังกฤษ')+'</button><button type="button" data-sub="both">'+(f.lang==='es'?'สเปน':'อังกฤษ')+' + ไทย</button></div>'+
+    '<div class="vcBtns"><button type="button" class="vcB" id="vcHelp" aria-label="ช่วยคิดคำพูด">💡</button><button type="button" class="vcB mic" id="vcMic" aria-label="กดแล้วพูด">🎙️</button><button type="button" class="vcB" id="vcType" aria-label="พิมพ์แทน">⌨️</button><button type="button" class="vcB end" id="vcEnd" aria-label="วางสาย">✕</button></div>'+
+    '<form id="vcF" hidden style="display:flex;gap:8px;margin-top:10px"><label class="sr" for="vcIn">พิมพ์ข้อความ</label><input id="vcIn" type="text" autocomplete="off" style="flex:1;min-height:46px;border-radius:14px;background:#000a;color:#fff;border:1px solid #fff4;padding:0 12px"><button class="ibtn on" type="submit" aria-label="ส่ง">➤</button></form></div>';
+  var img=new Image();img.onerror=function(){var b=$('vcBg');if(b)b.style.display='none';var fc=$('vcFace');if(fc)fc.style.display='flex';};img.src=n.img;
+  if(FRVID[id]){var bg0=$('vcBg');['listen','talk'].forEach(function(k){var v=document.createElement('video');v.className='vcVid';v.id='vcV_'+k;v.src='img/friends/'+id+'_'+k+'.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');if(k==='talk')v.style.opacity=0;v.onerror=function(){v.remove();};bg0.parentNode.insertBefore(v,bg0.nextSibling);var pl=v.play();if(pl&&pl.catch)pl.catch(function(){});});}
+  vcSubBtns();VC.tick=setInterval(function(){var t=$('vcT');if(!t||!VC)return;var s=Math.floor((Date.now()-VC.t0)/1000);t.textContent=pad(Math.floor(s/60))+':'+pad(s%60);},1000);
+  $('lqV').querySelectorAll('[data-sub]').forEach(function(b){b.onclick=function(){LQ.sub=b.dataset.sub;lqSave();vcSubBtns();vcShow();};});
+  $('vcEnd').onclick=vcClose;$('vcHelp').onclick=vcHelp;$('vcPip').onclick=vcCam;
+  $('vcType').onclick=function(){var fm=$('vcF');fm.hidden=!fm.hidden;fm.style.display=fm.hidden?'none':'flex';if(!fm.hidden)$('vcIn').focus();};
+  $('vcF').onsubmit=function(e){e.preventDefault();var t=$('vcIn').value.trim();if(t){$('vcIn').value='';vcSend(t);}};
+  $('vcMic').onclick=function(){var b=this;if(VC.busy)return;if(b.classList.contains('on')){if(VC.stop)VC.stop();return;}try{speechSynthesis.cancel();}catch(e){}b.classList.add('on');var said='';
+    VC.stop=lqListen(f.lc,function(t){said=t;$('vcSub').innerHTML='<span class="me">'+esc(t)+'</span>';},function(fin){b.classList.remove('on');VC.stop=null;if(fin==='nosr'){$('vcSub').textContent='เครื่องนี้ฟังเสียงไม่ได้ กด ⌨️ เพื่อพิมพ์แทน';return;}if(said.trim())vcSend(said.trim());});};
+  vcFriend(null);}
+function vcSubBtns(){$('lqV').querySelectorAll('[data-sub]').forEach(function(b){b.setAttribute('aria-pressed',LQ.sub===b.dataset.sub);});}
+function vcShow(){var m=VC&&VC.lastF,el=$('vcSub');if(!m||!el)return;
+  if(LQ.sub==='off'){el.innerHTML='<span class="k">ไม่มีซับ · ฟังอย่างเดียว</span> <button type="button" class="lqW" id="vcPeek">แอบดู</button>';$('vcPeek').onclick=function(){LQ.sub='tl';vcSubBtns();vcShow();};return;}
+  var words=m.t.split(/(\s+)/).map(function(w){return /\S/.test(w)?'<button type="button" class="lqW" data-vw="'+esc(w)+'">'+esc(w)+'</button>':w;}).join('');
+  el.innerHTML='<div>'+words+'</div>'+(LQ.sub==='both'?'<div class="th">'+esc(m.th)+'</div>':'<div class="th"><button type="button" class="lqW" id="vcTh">แตะดูคำแปลไทย</button></div>')+'<div class="th" id="vcFix"></div>';
+  var th=$('vcTh');if(th)th.onclick=function(){th.parentNode.textContent=m.th;};
+  if(m.fix){$('vcFix').innerHTML='<span style="color:var(--acc2)">✎ '+esc(m.fix)+'</span>';}
+  el.querySelectorAll('[data-vw]').forEach(function(b){b.onclick=function(){vcWord(b.dataset.vw.replace(/[¡¿!?.,;:"]/g,''));};});}
+async function vcWord(w){if(!w||!sample||sampleOff)return;var f=FR[VC.id];lqSay(w,{lc:f.lc,g:f.g});var el=$('vcFix');if(el)el.textContent='กำลังแปล '+w+'…';
+  try{var v=await sample.json('Thai meaning of the '+(f.lang==='es'?'Spanish':'English')+' word "'+w.replace(/"/g,'')+'" as used in: "'+VC.lastF.t.replace(/"/g,"'")+'". JSON {"w":"dictionary form","th":"short Thai meaning"}',{modelTier:'quick'});
+    if(v&&v.th&&$('vcFix')){var n=addWords(f.lang,[{w:String(v.w||w),th:String(v.th),ex:VC.lastF.t}],'chat');VC.words+=n;$('vcFix').innerHTML='<b>'+esc(v.w||w)+'</b> = '+esc(v.th)+(n?' · เก็บเข้าคลังแล้ว ✓':'');}}catch(e){}}
+async function vcFriend(userText){if(!VC)return;var f=FR[VC.id];VC.busy=true;$('vcSub').innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+  var v=await frTurn(VC.id,userText,'call');if(!VC)return;VC.busy=false;
+  if(!v||v.err){$('vcSub').textContent=v&&v.err?v.err:'สัญญาณหลุด ลองพูดใหม่อีกครั้ง';return;}
+  var lastU=frSt(VC.id).msgs.filter(function(m){return m.r==='u';}).pop();
+  VC.lastF={t:v.reply,th:v.thai||'',fix:userText&&lastU&&lastU.fix?lastU.fix:''};vcShow();
+  lqSay(v.reply,{lc:f.lc,g:f.g,rate:.93,onstart:function(){vcTalk(true);},onend:function(){vcTalk(false);}});}
+function vcSend(t){if(!VC||VC.busy)return;vcFriend(t);}
+async function vcHelp(){if(!VC||!sample||sampleOff)return;var f=FR[VC.id],last=VC.lastF;var el=$('vcSub');el.innerHTML='<span class="k">กำลังคิดให้…</span>';
+  try{var v=await sample.json('A Thai learner is in a video call and must answer in '+(f.lang==='es'?'simple Spanish':'English (B1)')+(last?' to: "'+last.t.replace(/"/g,"'")+'"':'')+'. Give 2 short spoken replies. JSON {"options":[{"text":"","thai":""}]}',{modelTier:'quick'});
+    var o=v&&Array.isArray(v.options)?v.options.slice(0,2):[];if(!VC)return;el.innerHTML=(last?'<div style="opacity:.7;font-size:14px">'+esc(last.t)+'</div>':'')+o.map(function(x){return '<div style="margin-top:6px"><b style="color:var(--acc2)">'+esc(x.text)+'</b><div class="th">'+esc(x.thai)+'</div></div>';}).join('')+'<div class="th">ลองพูดประโยคนี้ด้วยเสียงตัวเอง</div>';}catch(e){vcShow();}}
+async function vcCam(){var p=$('vcPip');if(VC.cam){VC.cam.getTracks().forEach(function(t){t.stop();});VC.cam=null;p.innerHTML='📷<br>แตะเปิดกล้อง';return;}
+  try{var s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});if(!VC){s.getTracks().forEach(function(t){t.stop();});return;}VC.cam=s;p.innerHTML='<video autoplay playsinline muted></video>';p.querySelector('video').srcObject=s;}catch(e){p.innerHTML='กล้อง<br>ใช้ไม่ได้';}}
+/* friends with recorded clips: add id:true once img/friends/<id>_listen.mp4 and <id>_talk.mp4 exist */
+var FRVID={};
+function vcTalk(on){var b=$('vcBars'),g=$('vcBg'),l=$('vcV_listen'),t=$('vcV_talk');if(b)b.classList.toggle('on',on);
+  if(l&&t){l.style.opacity=on?0:1;t.style.opacity=on?1:0;if(on){t.currentTime=0;var p=t.play();if(p&&p.catch)p.catch(function(){});}}
+  else if(g)g.classList.toggle('talk',on);}
+function vcClose(){var el=$('lqV');if(VC){if(VC.stop)VC.stop();if(VC.cam)VC.cam.getTracks().forEach(function(t){t.stop();});clearInterval(VC.tick);
+    var sec=(Date.now()-VC.t0)/1000,f=FR[VC.id],w=VC.words;if(sec>20)lqCredit('call',sec,{l:Math.round(sec/30),s:Math.round(sec/30)});VC=null;try{speechSynthesis.cancel();}catch(e){}
+    if(sec>20){el.innerHTML='<div class="vcFace" style="font-size:60px">📞</div><div class="vcBot"><div class="vcSub" style="text-align:center"><b>คุยกับ '+esc(f.name)+' '+Math.max(1,Math.round(sec/60))+' นาที</b><div class="th">เก็บคำใหม่ '+w+' คำ · ข้อความทั้งหมดอยู่ในแชต</div></div><div class="vcBtns"><button type="button" class="btn" id="vcOk" style="min-width:160px">ปิด</button></div></div>';$('vcOk').onclick=function(){el.hidden=true;el.innerHTML='';document.body.style.overflow=$('lqO').hidden?'':'hidden';if(FRCUR&&!$('lqO').hidden)frChat(FRCUR);};return;}}
+  el.hidden=true;el.innerHTML='';document.body.style.overflow=$('lqO').hidden?'':'hidden';if(FRCUR&&!$('lqO').hidden)frChat(FRCUR);}
+/* ---- mission home ---- */
+function lqCity(){var lit=0,t=new Date(S.now);for(var i=0;i<60;i++){var d=LQ.days[dkey(addDays(t,-i))];if(d&&d.sec>=300)lit++;}
+  var bs=[[8,46,70],[60,30,92],[96,40,58],[142,34,104],[182,48,76],[236,30,118],[272,44,66],[322,36,96],[364,30,60]],win=[],k=0;
+  bs.forEach(function(b){for(var y=b[2]-14;y>=10;y-=12)for(var x=b[0]+5;x<b[0]+b[1]-6;x+=9){win.push([x,128-y]);}});
+  var seed=7,rnd=function(){seed=(seed*9301+49297)%233280;return seed/233280;};var order=win.map(function(w,i){return [rnd(),i];}).sort(function(a,b){return a[0]-b[0];}).map(function(a){return a[1];});
+  var on={};order.slice(0,Math.round(win.length*Math.min(lit,60)/60)).forEach(function(i){on[i]=1;});
+  return '<svg viewBox="0 0 400 140" width="100%" role="img" aria-label="เมืองของคุณ ไฟติด '+lit+' จาก 60 วัน" style="display:block"><defs><linearGradient id="lqSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1024"/><stop offset="1" stop-color="#1A1426"/></linearGradient></defs><rect width="400" height="140" rx="14" fill="url(#lqSky)"/><circle cx="350" cy="26" r="10" fill="#F0E2B8" opacity=".85"/>'+
+    bs.map(function(b){return '<rect x="'+b[0]+'" y="'+(128-b[2])+'" width="'+b[1]+'" height="'+b[2]+'" fill="#15161C" stroke="#25262B"/>';}).join('')+
+    win.map(function(w,i){return '<rect x="'+w[0]+'" y="'+w[1]+'" width="5" height="6" rx="1" fill="'+(on[i]?'#F0C978':'#24252C')+'"'+(on[i]?' opacity=".95"':'')+'/>';}).join('')+'<rect y="128" width="400" height="12" fill="#0A0A0C"/></svg><div class="k" style="text-align:center;margin-top:6px">ไฟติด '+lit+'/60 วัน · ฝึกวันละ 5 นาทีขึ้นไป ไฟจะติดเพิ่ม 1 ดวง</div>';}
+function lqRenderLab(){var d=lqDay(),min=Math.floor(d.sec/60),goal=15,pct=Math.min(1,min/goal),sk={l:0,s:0,r:0,w:0},t=new Date(S.now);
+  for(var i=0;i<7;i++){var x=LQ.days[dkey(addDays(t,-i))];if(x)Object.keys(sk).forEach(function(k){sk[k]+=(x.sk&&x.sk[k])||0;});}
+  var C=2*Math.PI*34,todays=lqTodayGames(),nx=lqNextGame(),fri=S.now.getDay()===5;
+  var h='<div class="card" style="padding:12px">'+lqCity()+'</div>'+
+   '<div class="card" style="display:flex;align-items:center;gap:16px;margin-top:10px"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*pct)+' '+C+'" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" fill="var(--txt)" font-size="18" font-weight="700">'+min+'</text></svg>'+
+   '<div style="flex:1"><b style="font-size:16px">ภารกิจวันนี้ '+Math.min(min,goal)+'/'+goal+' นาที</b><div class="k">ต่อเนื่อง '+lqStreak()+' วัน · ภาษา'+L().name+'</div>'+
+   [['l','ฟัง'],['s','พูด'],['r','อ่าน'],['w','เขียน']].map(function(s){return '<div style="display:flex;align-items:center;gap:8px;margin-top:5px"><span style="font-size:12px;width:34px">'+s[1]+'</span><span class="lqBar" style="flex:1"><i style="width:'+Math.min(100,Math.round(sk[s[0]]/40*100))+'%"></i></span></div>';}).join('')+'</div></div>'+
+   (nx?'<button type="button" class="btn" id="lqGo" style="width:100%;margin-top:10px">▶ เล่นต่อ: '+LQGAMES[nx].n+'</button>':'<div class="card" style="text-align:center;margin-top:10px">🎉 <b>ภารกิจวันนี้ครบแล้ว</b><div class="k">เล่นเพิ่มได้ หรือไปคุยกับเพื่อน</div></div>')+
+   '<div class="k" style="margin:14px 0 8px">เกมวันนี้</div>'+todays.map(function(g){var G=LQGAMES[g],done=d.g[g];return '<button type="button" class="lqRow'+(done?' done':'')+'" data-g="'+g+'"><span class="ic">'+(done?'✓':G.ic)+'</span><span class="t"><b>'+G.n+'</b><span>'+G.d+'</span></span><span class="lqTag">'+G.sk+'</span></button>';}).join('')+
+   '<details style="margin-top:4px"><summary class="k" style="cursor:pointer;min-height:36px">เกมอื่น ๆ</summary>'+LQORDER.filter(function(g){return todays.indexOf(g)<0;}).map(function(g){var G=LQGAMES[g];return '<button type="button" class="lqRow" data-g="'+g+'"><span class="ic">'+G.ic+'</span><span class="t"><b>'+G.n+'</b><span>'+G.d+'</span></span><span class="lqTag">'+G.sk+'</span></button>';}).join('')+'</details>'+
+   '<div class="card" style="margin-top:10px;border-color:#3D2F14"><b>'+(fri&&d.g.call&&d.g.write?'👾 บอสวันศุกร์ ผ่านแล้ว ✓':fri?'👾 บอสวันศุกร์ (วันนี้!)':'👾 บอสวันศุกร์')+'</b><div class="k" style="margin-top:4px;line-height:1.6">วิดีโอคอลกับเพื่อนให้เกิน 20 วินาที 1 ครั้ง และเขียนข้อความงาน 1 ชิ้น ในวันศุกร์</div>'+(fri?'<button type="button" class="btn ghost" id="lqBoss" style="width:100%;margin-top:10px">ไปหาเพื่อน</button>':'')+'</div>';
+  $('engBody').innerHTML=h;
+  $('engBody').querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){LQGAMES[b.dataset.g].run();};});
+  var go=$('lqGo');if(go)go.onclick=function(){LQGAMES[nx].run();};var bo=$('lqBoss');if(bo)bo.onclick=function(){S.eMode='chat';renderEng();};}
 
 /* automations */
 var AUTOS=[['brief','07:00','สรุปเช้า','ARB สรุปวันนี้ให้เมื่อเปิดแอปตอนเช้า'],['lunch','11:45','เตือนถามงาน + ข้าวเที่ยง','จ.–ส.'],['gym','17:30','ถึงเวลาออกกำลังกาย','จ. พ. ศ. อา.'],['review','20:30','ทบทวนวันนี้','ARB ถามว่าวันนี้เป็นยังไง'],['phone','22:00','วางมือถือ','ชวนเข้าโหมดนอน'],['weekly','19:00','สรุปสัปดาห์','ทุกวันอาทิตย์']];
@@ -2097,7 +2486,7 @@ async function boot(){
   if(!dict){dict=webDict();if(dict)dictWeb=true;}if(dict)wireDict();
   try{EXT.mcp=C?await C.use('mcp'):null;}catch(e){EXT.mcp=null;}if(EXT.mcp)watchExt();
   var p=await readDoc('profile');if(p){S.prof.nova=p.nova!==false;S.prof.autos=Object.assign(S.prof.autos,p.autos||{});S.prof.cfg=p.cfg||{};S.prof.hist=p.hist||[];S.prof.requests=p.requests||[];S.prof.safe=!!p.safe;S.prof.stats=p.stats||{};Object.keys(p).forEach(function(k){if(!(k in S.prof))S.prof[k]=p[k];});if(p.body)S.prof.body=p.body;}
-  applyTheme();var dz=await readDoc('duo');if(dz)D=Object.assign(D,dz);var vb=await readDoc('vocab');if(vb){VOC.en=vb.en||{};VOC.es=vb.es||{};}vocQueue=null;
+  applyTheme();var dz=await readDoc('duo');if(dz)D=Object.assign(D,dz);var vb=await readDoc('vocab');if(vb){VOC.en=vb.en||{};VOC.es=vb.es||{};}vocQueue=null;var lq=await readDoc('lq');if(lq)LQ=Object.assign(LQ,lq);
   var fp=await readDoc('fitplan');if(fp&&Array.isArray(fp.days)){FIT.plan=fp;applyPlanDays();}var fg=await readDoc('fitprog');if(fg)FIT.prog=fg;var fl=await readDoc('fitlog');if(fl&&fl.list)FIT.log=fl.list;
   var ad=await readDoc('addons');if(ad&&Array.isArray(ad.list))ADD.list=ad.list;
   var r=await readDoc('d'+S.key);if(r)S.day=Object.assign(emptyDay(),r);
