@@ -74,6 +74,39 @@ h1 small{display:block;font-size:17px;color:var(--mut);font-weight:500}
 .bf-wc{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
 .bf-wc b{font-size:14px}.bf-wc span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
 .bf-sk{height:76px;border-radius:18px;background:linear-gradient(90deg,var(--card),#1B1C20,var(--card));background-size:200% 100%;animation:bfsk 1.2s infinite;margin-bottom:10px}@keyframes bfsk{to{background-position:-200% 0}}
+.mode2{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;gap:4px}
+.mode2 button{flex:1;min-height:44px;border:none;border-radius:12px;background:transparent;color:var(--mut);font-size:14px;font-weight:700;cursor:pointer}
+.mode2 button[aria-selected="true"]{background:var(--acc);color:var(--bg)}
+.vstack{display:flex;flex-direction:column;gap:12px}.vstack[hidden]{display:none}
+.rd{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px}
+.rd-hd{display:flex;align-items:center;gap:8px;padding:0 2px}.rd-hd>div:first-child{flex:1;min-width:0}
+.rd-ttl{font-size:17px;font-weight:800}
+.rd-st{font-size:11.5px;color:var(--mut);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-st.err{color:#FF8A8E}
+.rd-mode{display:flex;background:var(--bg);border:1px solid var(--line2);border-radius:14px;padding:3px;gap:2px;flex-shrink:0}
+.rd-mode button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 9px;border:none;border-radius:11px;background:transparent;color:var(--mut);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.rd-mode button[aria-pressed="true"]{background:var(--line2);color:var(--txt)}
+.rd-mode i{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.rd-mode i.on{background:#FF4D55;animation:rdp 1.6s infinite}
+@keyframes rdp{0%{box-shadow:0 0 0 0 rgba(255,77,85,.6)}70%{box-shadow:0 0 0 7px rgba(255,77,85,0)}100%{box-shadow:0 0 0 0 rgba(255,77,85,0)}}
+.rd-prog{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin:8px 2px 0}
+.rd-prog b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:2px;transition:width 1s linear}
+.rd-box{margin:6px 0 4px}.rd-box svg{display:block;width:100%;height:auto}
+.rd-box text{font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+.rd-sw{transform-origin:165px 150px;transform:rotate(38deg);animation:rdsw 4s linear infinite}
+@keyframes rdsw{from{transform:rotate(38deg)}to{transform:rotate(398deg)}}
+.rd-ping{transform-box:fill-box;transform-origin:center;animation:rdping 1.8s ease-out infinite}
+@keyframes rdping{from{transform:scale(.8);opacity:.9}to{transform:scale(1.9);opacity:0}}
+.rd-b{cursor:pointer}.rd-b.thin{opacity:.5}
+.rd-sel{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.rd-sel .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.rd-sel .tx{flex:1;min-width:0}.rd-sel b{font-size:14px}.rd-sel .tk{font-size:11px;color:var(--mut);margin-left:4px}
+.rd-sel small{display:block;font-size:11px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-sel .rt{text-align:right;flex-shrink:0}.rd-sel em{display:block;font-style:normal;font-weight:800;font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}.rd-sel .rt small{font-weight:700;margin-top:1px}
+.rd-tip{font-size:12.5px;line-height:1.55;color:var(--sub);margin:8px 2px 0}.rd-tip b{color:var(--acc2)}
+.rd-ev{display:flex;gap:8px;font-size:12px;color:var(--sub);margin:5px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-ev time{color:var(--mut);font-variant-numeric:tabular-nums;flex-shrink:0}
+.rd-note{font-size:10.5px;line-height:1.5;color:var(--mut);margin:7px 2px 0}
 .bf-note{font-size:11px;color:var(--mut);margin-top:8px}
 #gate{position:fixed;inset:0;z-index:9999;background:#0A0A0C;display:grid;place-items:center;padding:24px}.gate-in{width:100%;max-width:340px;text-align:center}#gate input{width:100%;min-height:52px;border-radius:16px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-size:17px;padding:0 16px;text-align:center}
 /* ===== ARB Path (lesson path, XP, streak, hearts) ===== */
@@ -382,6 +415,9 @@ nav .nb[aria-current="page"]{color:var(--acc);font-weight:600}
 </section>
 
 <section class="view" id="v-news" hidden>
+  <div class="mode2" role="tablist" aria-label="โหมดข่าวสาร"><button type="button" role="tab" id="mNews" aria-selected="true">📰 ข่าว</button><button type="button" role="tab" id="mFlow" aria-selected="false">💸 เงินไหล</button></div>
+  <div id="flowView" class="vstack" hidden><div id="flowCard" class="rd"></div></div>
+  <div id="newsView" class="vstack">
   <div class="seg" role="tablist" aria-label="หมวดข่าว"><button type="button" role="tab" id="nTech" aria-selected="true">เทคโนโลยี</button><button type="button" role="tab" id="nStock" aria-selected="false">หุ้นสหรัฐ</button></div>
   <div id="fgCard" class="fg"></div>
   <div id="briefCard" class="bf">
@@ -396,6 +432,7 @@ nav .nb[aria-current="page"]{color:var(--acc);font-weight:600}
     <textarea id="newsIn" rows="4" placeholder="Paste an English news paragraph…" style="margin-top:6px"></textarea>
     <div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="button" class="btn" id="newsGo">สรุปให้หน่อย</button></div>
     <div id="newsOut" style="white-space:pre-wrap;line-height:1.65;margin-top:10px;color:var(--sub);font-size:14px"></div>
+  </div>
   </div>
 </section>
 
@@ -1280,7 +1317,134 @@ async function loadFG(force){if(FG_BUSY||!window.ARB_CALL)return;FG_BUSY=true;re
   try{var d=await window.ARB_CALL({op:'fg',force:!!force});if(d&&typeof d.score==='number'){lsSet('fg2',d);}else throw new Error('x');}
   catch(e){if(!lsGet('fg2')&&$('fgCard'))$('fgCard').innerHTML='<div class="fg-hd"><b>📊 Fear & Greed Index</b></div><div class="warn" style="margin-top:10px">ดึงข้อมูลจาก CNN ไม่ได้ตอนนี้ <a href="https://www.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener" style="color:var(--acc2)">เปิดดูที่ CNN</a></div>';FG_BUSY=false;return;}
   FG_BUSY=false;renderFG();}
+/* money-flow radar: 11 S&P 500 sector ETFs, x = this week, y = today; live data from op 'flow' (CNBC, server cache 12 s) */
+var MF_Q=[{ic:'🚀',t:'ไหลเข้าแรง',c:'61,190,122'},{ic:'🌱',t:'เริ่มไหลเข้า',c:'120,196,214'},{ic:'⚠️',t:'เริ่มไหลออก',c:'240,140,58'},{ic:'🧊',t:'ไหลออกแรง',c:'229,72,77'}];
+var MF_SEC={XLK:['💻','เทคโนโลยี','เทค'],XLC:['📱','สื่อสาร','สื่อสาร'],XLY:['🛍️','สินค้าฟุ่มเฟือย','ฟุ่มเฟือย'],XLF:['🏦','การเงิน','การเงิน'],XLI:['🏭','อุตสาหกรรม','อุตฯ'],XLB:['⛏️','วัตถุดิบ','วัตถุดิบ'],XLE:['🛢️','พลังงาน','พลังงาน'],XLV:['💊','สุขภาพ','สุขภาพ'],XLP:['🧴','สินค้าจำเป็น','จำเป็น'],XLU:['💡','สาธารณูปโภค','สาธารณูปโภค'],XLRE:['🏢','อสังหาฯ','อสังหาฯ']};
+var MF_SESS={REG:['🔴','ตลาดหลัก'],PRE:['🌅','ก่อนเปิด'],OVN:['🌙','รอบกลางคืน'],POST:['🌆','หลังปิด'],PAUSE:['⏸️','พักระบบ'],CLOSED:['💤','ตลาดปิด']};
+var MF_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+var MF={data:null,sel:'',mode:'live',busy:false,err:'',t0:0,timer:null,pos:{},anim:0,built:false},MF_EVERY=15;
+function mfQuad(d,w){return d>0?(w>0?0:1):(w>0?2:3);}
+function mfPct(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%';}
+function rdLen(t){return String(t).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,'').length;}
+function mfClock(iso){var d=new Date(iso);return isNaN(d)?'':pad(d.getHours())+':'+pad(d.getMinutes());}
+function mfDay(ymd){var d=new Date(String(ymd||'')+'T12:00:00');return isNaN(d)?'':TH_SHORT[d.getDay()]+'. '+d.getDate()+' '+MF_MON[d.getMonth()];}
+function mfPts(F){var lv=MF.mode==='live';return (F&&F.rows||[]).filter(function(r){return r&&isFinite(lv?r.d:r.d0)&&isFinite(lv?r.w:r.w0)&&(lv?r.d:r.d0)!==null;}).map(function(r){var d=lv?r.d:r.d0,w=lv?r.w:r.w0,rv=lv?r.rv:r.rv0;
+  return {s:r.s,d:d,w:w,rv:rv==null?1:rv,thin:lv&&!!r.thin,none:lv&&!!r.thin&&r.d===0,tr:lv?(r.tr||[]):[],q:lv&&r.q!=null?r.q:mfQuad(d,w),lt:lv?r.lt:null};});}
+function rdStatic(){var q=MF_Q,cx=165,cy=150,R=140;
+  function f1(v){return v.toFixed(1);}
+  function wedge(a0,a1,op){var r0=a0*Math.PI/180,r1=a1*Math.PI/180;return '<path d="M'+cx+','+cy+' L'+f1(cx-R*Math.sin(r0))+','+f1(cy-R*Math.cos(r0))+' A'+R+','+R+' 0 0,0 '+f1(cx-R*Math.sin(r1))+','+f1(cy-R*Math.cos(r1))+' Z" fill="rgba(217,162,58,'+op+')"/>';}
+  var svg='<svg viewBox="0 0 330 300" role="img" aria-label="เรดาร์เงินไหล 11 กลุ่มหุ้น">'+
+    '<path d="M165,150 L165,10 A140,140 0 0,1 305,150 Z" fill="rgba('+q[0].c+',.10)"/><path d="M165,150 L25,150 A140,140 0 0,1 165,10 Z" fill="rgba('+q[1].c+',.10)"/>'+
+    '<path d="M165,150 L305,150 A140,140 0 0,1 165,290 Z" fill="rgba('+q[2].c+',.10)"/><path d="M165,150 L165,290 A140,140 0 0,1 25,150 Z" fill="rgba('+q[3].c+',.10)"/>'+
+    '<circle cx="165" cy="150" r="46.7" fill="none" stroke="rgba(217,162,58,.16)"/><circle cx="165" cy="150" r="93.3" fill="none" stroke="rgba(217,162,58,.16)"/>'+
+    '<circle cx="165" cy="150" r="140" fill="none" stroke="rgba(217,162,58,.4)" stroke-width="1.2"/>'+
+    '<line x1="25" y1="150" x2="305" y2="150" stroke="#55565D" stroke-dasharray="4 4"/><line x1="165" y1="10" x2="165" y2="290" stroke="#55565D" stroke-dasharray="4 4"/>'+
+    '<g class="rd-sw" id="rdSw">'+wedge(0,12,.22)+wedge(12,26,.12)+wedge(26,46,.05)+'<line x1="165" y1="150" x2="165" y2="10" stroke="rgba(240,201,120,.85)" stroke-width="1.4"/></g>'+
+    '<circle cx="165" cy="150" r="3" fill="#D9A23A"/>';
+  RD_CORNER.forEach(function(c){var Q=q[c[3]];svg+='<text x="'+c[0]+'" y="'+c[1]+'" text-anchor="'+c[2]+'" font-size="11.5" font-weight="800" fill="rgb('+Q.c+')">'+Q.ic+' '+Q.t+'</text>';});
+  var ax='font-size="9.5" font-weight="600" fill="#A3A09A" stroke="#131417" stroke-width="3" paint-order="stroke"';
+  RD_AXIS.forEach(function(a){svg+='<text x="'+a[0]+'" y="'+a[1]+'" text-anchor="'+a[2]+'" '+ax+'>'+a[3]+'</text>';});
+  return svg+'<g id="rdDyn"></g></svg>';}
+var RD_CORNER=[[324,17,'end',0],[6,17,'start',1],[324,294,'end',2],[6,294,'start',3]];
+var RD_AXIS=[[171,27,'start','▲ วันนี้เงินเข้า'],[171,281,'start','▼ วันนี้เงินออก'],[301,143,'end','สัปดาห์นี้ขึ้น ▶'],[29,143,'start','◀ สัปดาห์นี้ลง']];
+function rdLayout(P){var cx=165,cy=150,K=123,R=140;
+  var M=P.filter(function(p){return !p.none;}),Z=M.length?M:P;
+  var wm=Math.max(.6,Math.max.apply(null,Z.map(function(p){return Math.abs(p.w);}).concat([0]))*1.08),dm=Math.max(.3,Math.max.apply(null,Z.map(function(p){return Math.abs(p.d);}).concat([0]))*1.08);
+  function sq(v,m){var a=Math.min(1,Math.abs(v)/m);return (v<0?-1:1)*Math.sqrt(a);}
+  function xy(w,d){var nx=sq(w,wm),ny=sq(d,dm);return [cx+nx*Math.sqrt(1-ny*ny/2)*K,cy-ny*Math.sqrt(1-nx*nx/2)*K];}
+  P.forEach(function(p){var t=xy(p.w,p.d);p.x=t[0];p.y=t[1];p.b=p.none?4:Math.max(8.5,Math.min(13,8+(Math.min(p.rv,2)-0.8)*6));p.f=Math.abs(p.d)*(p.thin?0.2:Math.max(p.rv,0.3));p.trxy=p.none?[]:p.tr.map(function(t){return xy(t[0],t[1]);});});
+  for(var it=0;it<60;it++){var mv=false;
+    for(var a=0;a<M.length;a++)for(var b=a+1;b<M.length;b++){var A=M[a],B=M[b],dx=B.x-A.x,dy=B.y-A.y,dd=Math.sqrt(dx*dx+dy*dy),mn=A.b+B.b+5;
+      if(dd<mn){if(dd<0.01){dx=1;dy=0.5;dd=1.1;}var k=(mn-dd)/2/dd;A.x-=dx*k;A.y-=dy*k;B.x+=dx*k;B.y+=dy*k;mv=true;}}
+    M.forEach(function(p){var sx=p.w>0?1:p.w<0?-1:0,sy=p.d>0?-1:p.d<0?1:0;
+      if(sx&&(p.x-cx)*sx<p.b*0.6)p.x=cx+sx*p.b*0.6;if(sy&&(p.y-cy)*sy<p.b*0.6)p.y=cy+sy*p.b*0.6;
+      var rx=p.x-cx,ry=p.y-cy,rr=Math.sqrt(rx*rx+ry*ry),lim=R-p.b-3;if(rr>lim){p.x=cx+rx/rr*lim;p.y=cy+ry/rr*lim;}});
+    if(!mv)break;}
+  var obs=[];function hit(b){return obs.some(function(o){return b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1];});}
+  RD_CORNER.forEach(function(c){var Q=MF_Q[c[3]],w=rdLen(Q.t)*6.4+17,x0=c[2]==='end'?c[0]-w:c[0];obs.push([x0,c[1]-12,x0+w,c[1]+3]);});
+  RD_AXIS.forEach(function(a){var w=rdLen(a[3])*5.3+4,x0=a[2]==='end'?a[0]-w:a[0];obs.push([x0,a[1]-9,x0+w,a[1]+2]);});
+  M.forEach(function(p){obs.push([p.x-p.b-2,p.y-p.b-2,p.x+p.b+2,p.y+p.b+2]);p.trxy.forEach(function(t){obs.push([t[0]-4,t[1]-4,t[0]+4,t[1]+4]);});});
+  var L={};
+  M.slice().sort(function(a,b){return (b.s===MF.sel)-(a.s===MF.sel)||b.f-a.f;}).forEach(function(p){var m=MF_SEC[p.s]||['📊',p.s,p.s],sel=p.s===MF.sel,w=rdLen(m[2])*5.8+(sel?6:3),b=p.b;
+    var cand=[[0,b+14,'middle',[-w/2,b+2,w/2,b+18]],[0,-b-6,'middle',[-w/2,-b-18,w/2,-b-2]],[b+4,3.5,'start',[b+3,-8,b+3+w,7]],[-b-4,3.5,'end',[-b-3-w,-8,-b-3,7]],
+      [b+2,b+10,'start',[b+1,b-1,b+1+w,b+14]],[-b-2,b+10,'end',[-b-1-w,b-1,-b-1,b+14]],[b+2,-b-3,'start',[b+1,-b-15,b+1+w,-b]],[-b-2,-b-3,'end',[-b-1-w,-b-15,-b-1,-b]],[0,b+26,'middle',[-w/2,b+14,w/2,b+30]],[0,-b-18,'middle',[-w/2,-b-30,w/2,-b-14]],[b+14,3.5,'start',[b+13,-8,b+13+w,7]],[-b-14,3.5,'end',[-b-13-w,-8,-b-13,7]]];
+    var ok=cand.filter(function(c){var bx=[p.x+c[3][0],p.y+c[3][1],p.x+c[3][2],p.y+c[3][3]];return bx[0]>=2&&bx[2]<=328&&bx[1]>=2&&bx[3]<=298&&!hit(bx);})[0];
+    if(!ok){L[p.s]=null;return;}
+    obs.push([p.x+ok[3][0],p.y+ok[3][1],p.x+ok[3][2],p.y+ok[3][3]]);L[p.s]=ok;});
+  return L;}
+function rdDraw(P,L,pos,moved){var h='',labs='';function f1(v){return v.toFixed(1);}
+  P.forEach(function(p){if(!p.none)return;var c=pos[p.s],sel=p.s===MF.sel;
+    h+='<g class="rd-b" data-mf="'+p.s+'" role="button" aria-label="'+esc((MF_SEC[p.s]||['',p.s])[1])+' ยังไม่มีซื้อขาย"><circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="9" fill="transparent"/><circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="4" fill="#6E6C68"'+(sel?' stroke="#F0C978" stroke-width="1.8"':'')+'/></g>';});
+  P.forEach(function(p){if(p.none||!p.trxy.length)return;var Q=MF_Q[p.q],c=pos[p.s],ln=p.trxy.concat([c]);
+    h+='<polyline points="'+ln.map(function(t){return f1(t[0])+','+f1(t[1]);}).join(' ')+'" fill="none" stroke="rgba('+Q.c+',.6)" stroke-width="1.5" stroke-dasharray="3 3"/>'+
+      p.trxy.map(function(t,i){return '<circle cx="'+f1(t[0])+'" cy="'+f1(t[1])+'" r="2.4" fill="rgba('+Q.c+','+(.3+i*.12).toFixed(2)+')"/>';}).join('');});
+  P.forEach(function(p){if(p.none)return;var m=MF_SEC[p.s]||['📊',p.s,p.s],sel=p.s===MF.sel,Q=MF_Q[p.q],c=pos[p.s],x=f1(c[0]),y=f1(c[1]),b=p.b,lb=L[p.s];
+    h+='<g class="rd-b'+(p.thin?' thin':'')+'" data-mf="'+p.s+'" role="button" aria-label="'+esc(m[1])+' '+mfPct(p.d)+'">'+
+      (moved[p.s]?'<circle class="rd-ping" cx="'+x+'" cy="'+y+'" r="'+f1(b+4)+'" fill="none" stroke="rgb('+Q.c+')" stroke-width="1.4"/>':'')+
+      '<circle cx="'+x+'" cy="'+y+'" r="'+f1(b+5)+'" fill="rgba('+Q.c+','+(p.thin?'.08':'.16')+')"/>'+
+      (sel?'<circle cx="'+x+'" cy="'+y+'" r="'+f1(b+4.5)+'" fill="none" stroke="#F0C978" stroke-width="1.8"/>':'')+
+      '<circle cx="'+x+'" cy="'+y+'" r="'+f1(b)+'" fill="#0B0B0D" stroke="rgb('+Q.c+')" stroke-width="2"'+(p.thin?' stroke-dasharray="3 2"':'')+'/>'+
+      '<text x="'+x+'" y="'+f1(c[1]+b*0.42)+'" text-anchor="middle" font-size="'+f1(b*1.15)+'">'+m[0]+'</text></g>';
+    if(lb)labs+='<text x="'+f1(c[0]+lb[0])+'" y="'+f1(c[1]+lb[1])+'" text-anchor="'+lb[2]+'" font-size="9.8" font-weight="'+(sel?800:600)+'" fill="'+(sel?'#F0C978':p.thin?'#8F8B84':'#D8D3CA')+'" stroke="#131417" stroke-width="3" paint-order="stroke">'+esc(m[2])+'</text>';});
+  var g=$('rdDyn');if(g)g.innerHTML=h+labs;}
+function mfShell(){return '<div class="rd-hd"><div><div class="rd-ttl">💸 เรดาร์เงินไหล</div><div class="rd-st" id="mfSt">กำลังโหลด…</div></div>'+
+  '<div class="rd-mode" role="group" aria-label="มุมมอง"><button type="button" data-mm="live" aria-pressed="true"><i id="mfDot"></i>สด</button><button type="button" data-mm="last" aria-pressed="false">ปิดล่าสุด</button></div></div>'+
+  '<div class="rd-prog"><b id="mfProg"></b></div><div class="rd-box">'+rdStatic()+'</div><div class="rd-sel" id="mfSel"></div><div class="rd-tip" id="mfTip"></div><div id="mfEv"></div>'+
+  '<div class="rd-note">เส้นประ = เส้นทาง 30 นาที · ข้อมูล CNBC · ไม่ใช่คำแนะนำการลงทุน</div>';}
+function mfDraw(anim){var F=MF.data,lv=MF.mode==='live';
+  Array.prototype.forEach.call(document.querySelectorAll('#flowCard [data-mm]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mm')===MF.mode);});
+  var dot=$('mfDot');if(dot)dot.className=F&&lv&&/REG|PRE|OVN|POST/.test(F.sess)?'on':'';
+  var st=$('mfSt');if(!st)return;
+  if(!F){st.textContent=MF.err||'กำลังโหลดข้อมูลตลาด…';st.className='rd-st'+(MF.err?' err':'');return;}
+  var P=mfPts(F);if(!P.some(function(p){return p.s===MF.sel;})&&P.length){var bst=P.filter(function(p){return !p.none;}).sort(function(a,b){return Math.abs(b.d)*(b.thin?.2:1)-Math.abs(a.d)*(a.thin?.2:1);})[0]||P[0];MF.sel=bst.s;}
+  var thinN=P.filter(function(p){return p.thin;}).length,quietN=P.filter(function(p){return p.none;}).length,sn=MF_SESS[F.sess]||['📡',F.sess];
+  st.className='rd-st'+(MF.err?' err':'');
+  st.textContent=MF.err?'⚠️ '+MF.err:lv?sn[0]+' '+sn[1]+(thinN>=P.length/2?' · ซื้อขายบาง':'')+' · '+mfClock(F.t)+' น.':'📅 ผลตลาดหลัก '+mfDay(F.ld);
+  var L=rdLayout(P),to={},now=Date.now(),moved={};
+  P.forEach(function(p){to[p.s]=[p.x,p.y];});
+  if(lv)(F.ev||[]).forEach(function(e){if(now-e.t<10*60e3)moved[e.s]=1;});
+  var from=MF.pos;cancelAnimationFrame(MF.anim);
+  if(anim&&Object.keys(from).length){var t0=performance.now(),dur=1100;
+    var step=function(ts){var k=Math.min(1,(ts-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,cur={};
+      P.forEach(function(p){var a=from[p.s]||to[p.s],b=to[p.s];cur[p.s]=[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];});
+      rdDraw(P,L,cur,moved);if(k<1)MF.anim=requestAnimationFrame(step);};
+    MF.anim=requestAnimationFrame(step);}
+  else rdDraw(P,L,to,moved);
+  MF.pos=to;
+  var s0=P.filter(function(p){return p.s===MF.sel;})[0];
+  if(s0){var Q0=MF_Q[s0.q],m0=MF_SEC[s0.s]||['📊',s0.s];
+    var sub=lv?(s0.none?'สัปดาห์นี้ '+mfPct(s0.w)+' · รอบนี้ยังไม่มีซื้อขาย':'สัปดาห์นี้ '+mfPct(s0.w)+' · '+(s0.thin&&s0.lt?'ล่าสุด '+mfClock(s0.lt)+' น.':'ซื้อขาย ×'+(s0.rv||1).toFixed(1))):'สัปดาห์นี้ '+mfPct(s0.w)+' · ซื้อขาย ×'+(s0.rv||1).toFixed(1);
+    $('mfSel').innerHTML='<span class="ic" style="background:rgba('+Q0.c+',.16);box-shadow:inset 0 0 0 1.5px rgb('+Q0.c+')">'+m0[0]+'</span><span class="tx"><b>'+esc(m0[1])+'</b><span class="tk">'+s0.s+'</span><small>'+sub+'</small></span>'+
+      '<span class="rt"><em style="color:'+(s0.d>0?'#5FD08F':s0.d<0?'#FF7B7F':'#A3A09A')+'">'+mfPct(s0.d)+'</em>'+(s0.none?'<small style="color:#A3A09A">💤 ยังนิ่ง</small>':'<small style="color:rgb('+Q0.c+')">'+Q0.ic+' '+Q0.t+'</small>')+'</span>';}
+  $('mfTip').innerHTML=mfTip(P,lv&&thinN>=P.length/2);
+  var ev=(F.ev||[]).slice(0,2);
+  $('mfEv').innerHTML=!lv?'':ev.length?ev.map(function(e){var m=MF_SEC[e.s]||['📊',e.s,e.s];return '<div class="rd-ev"><time>⚡ '+mfClock(e.t)+'</time><span>'+m[0]+' '+esc(m[2])+' ย้าย '+MF_Q[e.f].ic+' → '+MF_Q[e.to].ic+' '+(e.to<2?'เงินเริ่มเข้า':'เงินเริ่มออก')+'</span></div>';}).join(''):'<div class="rd-ev"><time>⚡</time><span>ยังไม่มีกลุ่มไหนย้ายช่อง'+(quietN?' · 💤 ยังนิ่ง '+quietN+' กลุ่ม':' · เช็กทุก '+MF_EVERY+' วิ')+'</span></div>';}
+function mfTip(P,thin){var off=['XLK','XLC','XLY','XLF','XLI','XLB','XLE'],def=['XLU','XLP','XLV','XLRE'];
+  var A=P.filter(function(p){return !p.none;});
+  function av(L){var a=A.filter(function(p){return L.indexOf(p.s)>=0;});return a.length?a.reduce(function(t,p){return t+p.d;},0)/a.length:0;}
+  var df=av(off)-av(def),lim=thin?0.08:0.25,mood=df>lim?'<b>กล้าเสี่ยง</b>':df<-lim?'<b>ระวังตัว</b> หนีไปหุ้นปลอดภัย':'ยังไม่ชัด';
+  var srt=A.slice().sort(function(a,b){return b.d-a.d;}),top=srt[0],bot=srt[srt.length-1];
+  function nm(p){var m=MF_SEC[p.s];return m[0]+' '+m[2];}
+  var t=(top&&top.d>0?'เข้า <b>'+nm(top)+'</b> มากสุด':'')+(bot&&bot.d<0?(top&&top.d>0?' · ':'')+'ออก <b>'+nm(bot)+'</b>':'');
+  return '💡 '+(thin?'ซื้อขายบาง · ':'')+(t||'ทุกกลุ่มยังนิ่ง')+(thin?' → เอนไปทาง':' → ตลาด')+mood;}
+function mfProg(){var b=$('mfProg');if(!b)return;b.style.width=MF.mode==='live'&&MF.t0?Math.min(100,(Date.now()-MF.t0)/(MF_EVERY*10))+'%':'0';}
+async function mfLoad(){if(MF.busy||!window.ARB_CALL)return;MF.busy=true;MF.t0=Date.now();
+  try{var j=await window.ARB_CALL({op:'flow'});if(!j||!Array.isArray(j.rows))throw new Error('bad');var first=!MF.data;MF.data=j;MF.err='';lsSet('flow2',j);MF.busy=false;mfDraw(!first&&MF.mode==='live');}
+  catch(e){MF.busy=false;MF.err='ดึงข้อมูลไม่ได้ จะลองใหม่อัตโนมัติ';mfDraw(false);}}
+function mfTick(){if(S.view!=='news'||S.nmode!=='flow'||document.hidden){mfHide();return;}if(!MF.busy&&Date.now()-MF.t0>=MF_EVERY*1000)mfLoad();mfProg();}
+function mfShow(){var el=$('flowCard');if(!el)return;
+  if(!MF.built){el.innerHTML=mfShell();MF.built=true;if(!MF.data){var c=lsGet('flow2');if(c&&Array.isArray(c.rows))MF.data=c;}
+    el.onclick=function(e){var t=e.target;var mm=t.closest&&t.closest('[data-mm]');if(mm){MF.mode=mm.getAttribute('data-mm');MF.pos={};mfDraw(false);mfProg();return;}
+      var g=t.closest&&t.closest('[data-mf]');if(g){MF.sel=g.getAttribute('data-mf');var keep=MF.pos;mfDraw(false);MF.pos=keep;}};
+    mfDraw(false);}
+  if(!MF.timer)MF.timer=setInterval(mfTick,1000);
+  if(!MF.busy&&Date.now()-MF.t0>=MF_EVERY*1000)mfLoad();}
+function mfHide(){if(MF.timer){clearInterval(MF.timer);MF.timer=null;}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.view==='news'&&S.nmode==='flow')mfShow();});
 function renderNews(){
+  var fm=S.nmode==='flow';$('mNews').setAttribute('aria-selected',!fm);$('mFlow').setAttribute('aria-selected',fm);$('flowView').hidden=!fm;$('newsView').hidden=fm;
+  if(fm&&S.view==='news')mfShow();else mfHide();
+  if(fm)return;
   renderFG();if(S.view==='news'&&!FG_ASKED){FG_ASKED=true;loadFG(false);}
   renderBrief();if(S.view==='news'&&!BRIEF.auto){var c0=lsGet('brief2');var today=S.key;if(!c0||String(c0.u||'').slice(0,10)!==today){BRIEF.auto=true;setTimeout(function(){makeBrief(false);},300);}}
   $('nTech').setAttribute('aria-selected',S.news==='tech');$('nStock').setAttribute('aria-selected',S.news==='stock');
@@ -1321,6 +1485,7 @@ async function makeBrief(force){
   catch(e){var m=String(e&&e.message||'');BRIEF.err=m==='nomcp'?'ยังเชื่อม Make ไม่ได้ (อนุญาตตัวเชื่อม Make ก่อน)':e&&e.code==='rate_limited'?'เรียกบ่อยไป รอสักครู่':e&&e.code==='not_in_manifest'?'ยังไม่ได้อนุญาตให้ ARB ใช้ Make':e&&e.code==='server_not_connected'?'ยังไม่ได้เชื่อม Make ใน claude.ai':'ยังดึงข่าวไม่สำเร็จ ลองใหม่';if(e&&e.code==='not_granted')sampleOff=true;return c;}
   finally{BRIEF.busy=false;renderBrief();}}
 $('briefGo').onclick=function(){makeBrief(true);};
+$('mNews').onclick=function(){S.nmode='news';renderNews();};$('mFlow').onclick=function(){S.nmode='flow';renderNews();};
 $('nTech').onclick=function(){S.news='tech';renderNews();};$('nStock').onclick=function(){S.news='stock';renderNews();};
 
 /* languages */
