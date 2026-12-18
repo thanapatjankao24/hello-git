@@ -15,7 +15,7 @@
 | ส่วน | ที่อยู่ |
 |---|---|
 | แอปหลัก | `index.html` (branch `arb`) |
-| ตัวเปิดแอป | `app.html` → ดึง commit SHA ล่าสุดจาก GitHub API แล้ว redirect ไป `rawcdn.githack.com/.../<sha>/index.html` (กัน cache) |
+| ตัวเปิดแอป | `app.html` → ดึง commit SHA ล่าสุดจาก GitHub API แล้ว redirect ไป `rawcdn.githack.com/.../<sha>/index.html` (กัน cache) · `index.html` มีสคริปต์อัปเดตตัวเองใน `<head>`: รีโหลดหรือเปิดลิงก์ commit เก่า → กระโดดไป commit ล่าสุดของ `arb`; กลับเข้าแอป → ป้าย "✨ มี ARB เวอร์ชันใหม่" (เช็ก GitHub API ไม่ถี่กว่า 5 นาที, ถ้าโดน rate limit 403/429 พัก 15 นาที) |
 | ลิงก์ถาวร (อยู่บนหน้าโฮมแล้ว) | https://raw.githack.com/thanapatjankao24/hello-git/arb/app.html |
 | Backend | Supabase project `etgyoyiwfokjnglsuxqe` · edge function `arb` (verify_jwt=false) · โค้ดอยู่ที่ `supabase/functions/arb/index.ts` |
 | ฐานข้อมูล | ตาราง `public.arb_docs(name pk, data jsonb, updated_at)` RLS เปิด เข้าถึงผ่าน edge function เท่านั้น |
@@ -63,6 +63,6 @@
 - งานแจ้ง Fear & Greed รายวัน (จ.–ศ. 06:35) รันอยู่ใน Claude scheduled task — ถ้าย้ายออกจาก Claude ต้องทำใหม่
 
 ## 6. วิธีทำงานกับโค้ด
-- แก้ `index.html` แล้ว commit + push ไป branch `arb` → เจ้าของเปิด app.html ใหม่ก็เห็นทันที
+- แก้ `index.html` แล้ว commit + push ไป branch `arb` → เจ้าของเปิด app.html ใหม่ รีเฟรช หรือแตะป้ายอัปเดตในแอป ก็เห็นทันที
 - ทดสอบด้วย Playwright screenshot ก่อน push
 - ห้าม: แนะนำบริการเสียเงิน · ให้คำแนะนำซื้อขายหุ้น · แตะ scenario LINE chatbot

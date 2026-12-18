@@ -4,6 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ARB</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ARB"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A0A0C">
+<script>
+/* Auto-update. The launcher (app.html) opens this page pinned to one commit:
+   rawcdn.githack.com/<repo>/<sha>/index.html, so a plain reload would bring back the same commit.
+   On reload or a direct open, jump to the newest commit on branch arb. When the app comes back to the
+   foreground, offer the newest commit with a pill instead of reloading under the user. */
+(function(){
+  var R='thanapatjankao24/hello-git',m=location.pathname.match(/\/hello-git\/([0-9a-f]{7,40})\/index\.html$/i);
+  if(!m)return;
+  var cur=m[1].toLowerCase(),last=0,wait=0,pill=null;
+  function to(sha){return 'https://rawcdn.githack.com/'+R+'/'+sha+'/index.html'+location.hash;}
+  function show(sha){
+    if(!document.body)return;
+    if(!pill){
+      pill=document.createElement('div');pill.id='updPill';pill.setAttribute('role','status');
+      pill.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:400;align-items:center;gap:2px;padding:5px 4px 5px 14px;background:#1B1C20;border:1px solid #3D2F14;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:13.5px;line-height:1.4;color:#EDE7DC;white-space:nowrap';
+      pill.innerHTML='<span>✨ มี ARB เวอร์ชันใหม่</span>'+
+        '<button type="button" data-u style="min-height:34px;margin-left:8px;padding:0 14px;border:none;border-radius:999px;background:var(--acc,#D9A23A);color:var(--bg,#0A0A0C);font:inherit;font-weight:700;cursor:pointer">อัปเดต</button>'+
+        '<button type="button" data-x aria-label="ปิด" style="width:32px;height:34px;border:none;background:none;color:#93918C;font:inherit;font-size:15px;cursor:pointer">✕</button>';
+      pill.addEventListener('click',function(e){
+        if(e.target.closest('[data-x]')){pill.style.display='none';return;}
+        location.replace(pill.dataset.to);
+      });
+      document.body.appendChild(pill);
+    }
+    pill.dataset.to=to(sha);pill.style.display='flex';
+  }
+  function check(now){
+    var t=Date.now();if(t<wait||(!now&&t-last<300000))return;last=t;
+    fetch('https://api.github.com/repos/'+R+'/commits/arb',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}})
+      .then(function(r){if(r.ok)return r.json();if(r.status===403||r.status===429)wait=Date.now()+900000;return null;})
+      .then(function(j){
+        var s=j&&j.sha?String(j.sha).toLowerCase():'';
+        if(!/^[0-9a-f]{40}$/.test(s)||s.indexOf(cur)===0)return;
+        if(now)location.replace(to(s));else show(s);
+      })
+      .catch(function(){});
+  }
+  var nav=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
+  /* the launcher (or our own jump) has just resolved the newest commit: skip the duplicate lookup */
+  if(!(nav.type==='navigate'&&/githack\.com/.test(document.referrer)))check(true);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check(false);});
+})();
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#0A0A0C;--card:#131417;--line:#25262B;--line2:#34353B;--txt:#EDE7DC;--sub:#CBC6BD;--mut:#93918C;--acc:#D9A23A;--acc2:#F0C978;--bad:#E07A6A;--blue:#9DB4C8;--brick:#C98B7A}
