@@ -159,7 +159,7 @@ h1 small{display:block;font-size:17px;color:var(--mut);font-weight:500}
 .sec-tt{flex:1;min-width:0}
 .sec-nm{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sec-nm small{font-size:12px;color:var(--mut);font-weight:600;margin-left:4px}
 .sec-sub{font-size:12.5px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sec-sub b{font-variant-numeric:tabular-nums}
-.sec-st{font-size:11.5px;color:var(--mut);margin:10px 2px 0;font-variant-numeric:tabular-nums}.sec-st.err{color:#FF8A8E}
+.sec-st{font-size:11.5px;color:var(--mut);margin:10px 2px 0;font-variant-numeric:tabular-nums}.sec-dm{font-size:11.5px;color:var(--sub);margin:4px 2px 0;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sec-dm b{color:var(--acc2);font-weight:700}.sec-st.err{color:#FF8A8E}
 .sec-tip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.55;color:var(--sub);margin-top:10px}.sec-tip b{color:var(--acc2)}
 .sec-lh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 6px;font-size:12px;color:var(--mut)}
 .sec-so{display:flex;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:2px;gap:2px;flex-shrink:0}
@@ -1513,6 +1513,21 @@ function mfShow(){var el=$('flowCard');if(!el)return;
 var SEC={sym:'',data:{},busy:false,t0:0,timer:null,sort:'wt',err:''};
 function mfCol(v){return v>0?'#5FD08F':v<0?'#FF7B7F':'#A3A09A';}
 function secUsd(v){return '$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+var ET_FMT=null;
+function etNow(t){if(!ET_FMT)ET_FMT=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour12:false,weekday:'short',hour:'2-digit',minute:'2-digit'});
+  var p={};ET_FMT.formatToParts(new Date(t)).forEach(function(x){p[x.type]=x.value;});
+  return {d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),m:(+p.hour%24)*60+(+p.minute)};}
+/* Dime! trades US stocks 24/5 since 7 Dec 2026. Session -> [name, ends at (minutes, US Eastern), order rule] */
+var DIME={PAUSE:['Extra Hour',1260,'สั่งแบบ Limit เท่านั้น'],OVN:['Overnight',240,'Limit · เฉพาะหุ้นที่กำหนด'],PRE:['Pre-market',570,'สั่งแบบ Limit เท่านั้น'],REG:['ตลาดเปิด',960,'สั่งได้ทุกแบบ'],POST:['After-hours',1200,'สั่งแบบ Limit เท่านั้น']};
+function dimeLine(sess,now){var t=now||Date.now(),e=etNow(t);
+  if(sess==='CLOSED'&&e.d===0&&e.m>=1200&&e.m<1260)sess='PAUSE';
+  var x=DIME[sess];
+  if(!x){var wk=e.d===6||e.d===0||(e.d===5&&e.m>=1200);
+    if(!wk)return '🛒 Dime! <b>ปิด</b> · ตลาดสหรัฐฯ หยุด';
+    var op=t+(((7-e.d)%7)*1440+1200-e.m)*60000;
+    return '🛒 Dime! <b>ปิด</b> · เปิดอีกที '+TH_SHORT[new Date(op).getDay()]+'. '+mfClock(op)+' น.';}
+  var until=((x[1]-e.m)%1440+1440)%1440||1440;
+  return '🛒 Dime! <b>'+x[0]+'</b> ถึง '+mfClock(t+until*60000)+' · '+x[2];}
 function secPx(r,lv,sess){var px=r.px,d=r.d;if(px==null||d==null)return null;var ref=px/(1+d/100);if(lv)return {p:px,ch:px-ref};if(r.d0==null)return null;var p0=/POST|CLOSED|PAUSE/.test(sess)?ref*(1+r.d0/100):ref;return {p:p0,ch:p0-p0/(1+r.d0/100)};}
 function secName(r){var n=String(r.n||r.t);if(r.t!=='GOOGL'&&r.t!=='GOOG')n=n.replace(/\s+\(?[A-C]\)?$/,'');return n.replace(/\b(OF|AND|THE|FOR)\b/g,function(w){return w.toLowerCase();});}
 function secOpen(sym){if(!sym)return;SEC.sym=sym;SEC.err='';var o=$('secO');
@@ -1539,7 +1554,7 @@ function secDraw(){var o=$('secO');if(!o||!SEC.sym)return;var sym=SEC.sym,m=MF_S
     '<div class="sec-sub">'+(d!=null?'<b style="color:'+mfCol(d)+'">'+mfPct(d)+'</b>':'')+(q?' · <span style="color:rgb('+q.c+')">'+q.ic+' '+q.t+'</span>':'')+'</div></div>'+
     '<div class="rd-mode" role="group" aria-label="มุมมอง"><button type="button" data-sm="live" aria-pressed="'+lv+'"><i class="'+(on?'on':'')+'"></i>สด</button><button type="button" data-sm="last" aria-pressed="'+(!lv)+'">ปิดล่าสุด</button></div></div>';
   var sn=j?(MF_SESS[j.sess]||['📡',j.sess]):['',''];
-  var stat='<div class="sec-st'+(SEC.err?' err':'')+'">'+(SEC.err?'⚠️ '+SEC.err:!j?'กำลังโหลดรายชื่อหุ้น…':lv?sn[0]+' '+sn[1]+' · '+mfClock(j.t)+' น.':'📅 ผลตลาดหลัก '+mfDay(MF.data&&MF.data.ld))+(j&&w!=null?' · สัปดาห์นี้ '+mfPct(w):'')+'</div><div class="rd-prog"><b id="secProg"></b></div>';
+  var stat='<div class="sec-st'+(SEC.err?' err':'')+'">'+(SEC.err?'⚠️ '+SEC.err:!j?'กำลังโหลดรายชื่อหุ้น…':lv?sn[0]+' '+sn[1]+' · '+mfClock(j.t)+' น.':'📅 ผลตลาดหลัก '+mfDay(MF.data&&MF.data.ld))+(j&&w!=null?' · สัปดาห์นี้ '+mfPct(w):'')+'</div>'+(j?'<div class="sec-dm">'+dimeLine(j.sess)+'</div>':'')+'<div class="rd-prog"><b id="secProg"></b></div>';
   if(!j){o.innerHTML='<div class="sec-in">'+head+stat+'<div class="sec-sk"></div><div class="sec-sk"></div><div class="sec-sk"></div><div class="sec-sk"></div></div>';secTick();return;}
   var rows=j.rows.map(function(r,i){return {r:r,i:i+1,d:lv?r.d:r.d0,c:lv?r.c:r.c0,none:lv&&!!r.thin&&r.d===0};});
   var mv=rows.filter(function(x){return x.c!=null&&!x.none;}),up=mv.slice().sort(function(a,b){return b.c-a.c;})[0],dn=mv.slice().sort(function(a,b){return a.c-b.c;})[0];
