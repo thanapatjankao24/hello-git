@@ -123,12 +123,14 @@ h1 small{display:block;font-size:17px;color:var(--mut);font-weight:500}
 .sec-so button{min-height:28px;padding:0 10px;border:none;border-radius:10px;background:transparent;color:var(--mut);font-size:11.5px;font-weight:700;cursor:pointer}
 .sec-so button[aria-pressed="true"]{background:var(--line2);color:var(--txt)}
 .sec-l{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.sec-r{display:flex;align-items:center;gap:10px;padding:5px 12px;min-height:46px;border-top:1px solid var(--line)}.sec-r:first-child{border-top:none}
+.sec-r{display:flex;align-items:center;gap:10px;padding:4px 12px;min-height:44px;border-top:1px solid var(--line)}.sec-r:first-child{border-top:none}
 .sec-r.dim{opacity:.6}
 .sec-no{width:16px;font-size:11px;color:var(--mut);text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
-.sec-id{flex:1;min-width:0;display:flex;flex-direction:column}.sec-id b{font-size:13.5px;letter-spacing:.02em}.sec-id small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-id{flex:1;min-width:0;display:flex;flex-direction:column}.sec-id b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sec-id b small{font-weight:500;margin-left:3px}.sec-id b{font-size:13.5px;letter-spacing:.02em}.sec-id small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-px{width:76px;flex-shrink:0;text-align:right;display:flex;flex-direction:column}.sec-px b{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--txt)}.sec-px small{font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.sec-wl{display:flex;align-items:center;gap:6px;margin-top:3px}.sec-wl i{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--acc2));flex-shrink:0}.sec-wl span{font-size:10.5px;color:var(--acc2);font-variant-numeric:tabular-nums}
 .sec-wt{width:62px;flex-shrink:0;display:flex;flex-direction:column;gap:3px}.sec-wt i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2))}.sec-wt small{font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums}
-.sec-ch{width:76px;flex-shrink:0;text-align:right;display:flex;flex-direction:column}.sec-ch em{font-style:normal;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}.sec-ch small{font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.sec-ch{width:70px;flex-shrink:0;text-align:right;display:flex;flex-direction:column}.sec-ch em{font-style:normal;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}.sec-ch small{font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
 .sec-nt{font-size:10.5px;color:var(--mut);line-height:1.5;margin:10px 2px 0}
 .sec-sk{height:49px;border-radius:12px;background:linear-gradient(90deg,var(--card),#1B1C20,var(--card));background-size:200% 100%;animation:bfsk 1.2s infinite;margin-top:8px}
 .bf-note{font-size:11px;color:var(--mut);margin-top:8px}
@@ -1467,6 +1469,8 @@ function mfShow(){var el=$('flowCard');if(!el)return;
 /* sector detail sheet: top 10 holdings of one sector ETF with live moves (op 'sector') */
 var SEC={sym:'',data:{},busy:false,t0:0,timer:null,sort:'wt',err:''};
 function mfCol(v){return v>0?'#5FD08F':v<0?'#FF7B7F':'#A3A09A';}
+function secUsd(v){return '$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function secPx(r,lv,sess){var px=r.px,d=r.d;if(px==null||d==null)return null;var ref=px/(1+d/100);if(lv)return {p:px,ch:px-ref};if(r.d0==null)return null;var p0=/POST|CLOSED|PAUSE/.test(sess)?ref*(1+r.d0/100):ref;return {p:p0,ch:p0-p0/(1+r.d0/100)};}
 function secName(r){var n=String(r.n||r.t);if(r.t!=='GOOGL'&&r.t!=='GOOG')n=n.replace(/\s+\(?[A-C]\)?$/,'');return n.replace(/\b(OF|AND|THE|FOR)\b/g,function(w){return w.toLowerCase();});}
 function secOpen(sym){if(!sym)return;SEC.sym=sym;SEC.err='';var o=$('secO');
   if(!o){o=document.createElement('div');o.id='secO';o.className='sec';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);o.onclick=secClick;}
@@ -1501,12 +1505,14 @@ function secDraw(){var o=$('secO');if(!o||!SEC.sym)return;var sym=SEC.sym,m=MF_S
   if(SEC.sort==='mv')rows.sort(function(a,b){return Math.abs(b.c||0)-Math.abs(a.c||0);});
   var mxw=Math.max.apply(null,j.rows.map(function(r){return r.wt||0;}).concat([1]));
   var list=rows.map(function(x){var r=x.r;
-    return '<div class="sec-r'+(x.none?' dim':'')+'"><span class="sec-no">'+x.i+'</span><span class="sec-id"><b>'+esc(r.t)+'</b><small>'+esc(secName(r))+'</small></span>'+
-      '<span class="sec-wt"><i style="width:'+Math.max(6,Math.round((r.wt||0)/mxw*100))+'%"></i><small>'+(r.wt||0).toFixed(1)+'%</small></span>'+
+    var pp=secPx(r,lv,j.sess);
+    return '<div class="sec-r'+(x.none?' dim':'')+'"><span class="sec-no">'+x.i+'</span><span class="sec-id"><b>'+esc(r.t)+' <small style="display:inline">'+esc(secName(r))+'</small></b>'+
+      '<span class="sec-wl"><i style="width:'+Math.max(4,Math.round((r.wt||0)/mxw*44))+'px"></i><span>'+(r.wt||0).toFixed(1)+'%</span></span></span>'+
+      '<span class="sec-px">'+(pp?'<b>'+secUsd(pp.p)+'</b><small>'+(x.none||Math.abs(pp.ch)<0.005?'':(pp.ch>0?'+':'−')+Math.abs(pp.ch).toFixed(2))+'</small>':'<b>–</b>')+'</span>'+
       '<span class="sec-ch">'+(x.none?'<em style="color:#8F8B84;font-size:11.5px;font-weight:700">ยังไม่ซื้อขาย</em><small>รอบนี้</small>':x.d==null?'<em>–</em>':'<em style="color:'+mfCol(x.d)+'">'+mfPct(x.d)+'</em><small>'+(Math.abs(x.c||0)<0.005?'แทบไม่มีผล':(x.c>0?'ดัน +':'ฉุด −')+Math.abs(x.c).toFixed(2))+'</small>')+'</span></div>';}).join('');
   o.innerHTML='<div class="sec-in">'+head+stat+'<div class="sec-tip">💡 '+(thinAll?'ซื้อขายบาง · ':'')+(tip||'ยังไม่มีตัวไหนขยับชัด')+'</div>'+
     '<div class="sec-lh"><span>หุ้นใหญ่ 10 ตัว = '+Math.round(j.cover||0)+'% ของกองทุน</span><span class="sec-so" role="group" aria-label="เรียง"><button type="button" data-so="wt" aria-pressed="'+(SEC.sort==='wt')+'">น้ำหนัก</button><button type="button" data-so="mv" aria-pressed="'+(SEC.sort==='mv')+'">ขยับแรง</button></span></div>'+
-    '<div class="sec-l">'+list+'</div><div class="sec-nt">น้ำหนัก = สัดส่วนในกองทุน '+sym+' (State Street '+esc(j.asof||'')+') · ดัน/ฉุด = หุ้นตัวนั้นทำให้ '+sym+' ขึ้น/ลงกี่ % · ราคา CNBC · ไม่ใช่คำแนะนำการลงทุน</div></div>';
+    '<div class="sec-l">'+list+'</div><div class="sec-nt">แถบทอง = น้ำหนักในกองทุน · ดัน/ฉุด = ทำให้ '+sym+' ขึ้น/ลงกี่ % · '+(lv?'ราคาล่าสุด (รวมนอกเวลา)':'ราคาปิดตลาดหลัก')+' · State Street '+esc(j.asof||'')+' · ไม่ใช่คำแนะนำลงทุน</div></div>';
   secTick();}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SEC.sym)secClose();});
 function mfHide(keep){if(MF.timer){clearInterval(MF.timer);MF.timer=null;}if(!keep&&SEC.sym)secClose();}
