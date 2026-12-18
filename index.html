@@ -107,6 +107,30 @@ h1 small{display:block;font-size:17px;color:var(--mut);font-weight:500}
 .rd-ev{display:flex;gap:8px;font-size:12px;color:var(--sub);margin:5px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rd-ev time{color:var(--mut);font-variant-numeric:tabular-nums;flex-shrink:0}
 .rd-note{font-size:10.5px;line-height:1.5;color:var(--mut);margin:7px 2px 0}
+.rd-sel{cursor:pointer}.rd-go{font-size:22px;line-height:1;color:var(--mut);margin-left:2px;flex-shrink:0}
+.sec{position:fixed;inset:0;z-index:190;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;color:var(--txt)}
+.sec[hidden]{display:none}
+.sec-in{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 28px}
+.sec-hd{display:flex;align-items:center;gap:10px}
+.sec-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-size:26px;line-height:1;cursor:pointer;flex-shrink:0;display:grid;place-items:center;padding:0 0 3px}
+.sec-tt{flex:1;min-width:0}
+.sec-nm{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sec-nm small{font-size:12px;color:var(--mut);font-weight:600;margin-left:4px}
+.sec-sub{font-size:12.5px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sec-sub b{font-variant-numeric:tabular-nums}
+.sec-st{font-size:11.5px;color:var(--mut);margin:10px 2px 0;font-variant-numeric:tabular-nums}.sec-st.err{color:#FF8A8E}
+.sec-tip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.55;color:var(--sub);margin-top:10px}.sec-tip b{color:var(--acc2)}
+.sec-lh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 6px;font-size:12px;color:var(--mut)}
+.sec-so{display:flex;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:2px;gap:2px;flex-shrink:0}
+.sec-so button{min-height:28px;padding:0 10px;border:none;border-radius:10px;background:transparent;color:var(--mut);font-size:11.5px;font-weight:700;cursor:pointer}
+.sec-so button[aria-pressed="true"]{background:var(--line2);color:var(--txt)}
+.sec-l{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.sec-r{display:flex;align-items:center;gap:10px;padding:5px 12px;min-height:46px;border-top:1px solid var(--line)}.sec-r:first-child{border-top:none}
+.sec-r.dim{opacity:.6}
+.sec-no{width:16px;font-size:11px;color:var(--mut);text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+.sec-id{flex:1;min-width:0;display:flex;flex-direction:column}.sec-id b{font-size:13.5px;letter-spacing:.02em}.sec-id small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-wt{width:62px;flex-shrink:0;display:flex;flex-direction:column;gap:3px}.sec-wt i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2))}.sec-wt small{font-size:10.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.sec-ch{width:76px;flex-shrink:0;text-align:right;display:flex;flex-direction:column}.sec-ch em{font-style:normal;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}.sec-ch small{font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.sec-nt{font-size:10.5px;color:var(--mut);line-height:1.5;margin:10px 2px 0}
+.sec-sk{height:49px;border-radius:12px;background:linear-gradient(90deg,var(--card),#1B1C20,var(--card));background-size:200% 100%;animation:bfsk 1.2s infinite;margin-top:8px}
 .bf-note{font-size:11px;color:var(--mut);margin-top:8px}
 #gate{position:fixed;inset:0;z-index:9999;background:#0A0A0C;display:grid;place-items:center;padding:24px}.gate-in{width:100%;max-width:340px;text-align:center}#gate input{width:100%;min-height:52px;border-radius:16px;border:1px solid var(--line2);background:var(--card);color:var(--txt);font-size:17px;padding:0 16px;text-align:center}
 /* ===== ARB Path (lesson path, XP, streak, hearts) ===== */
@@ -1389,8 +1413,8 @@ function rdDraw(P,L,pos,moved){var h='',labs='';function f1(v){return v.toFixed(
   var g=$('rdDyn');if(g)g.innerHTML=h+labs;}
 function mfShell(){return '<div class="rd-hd"><div><div class="rd-ttl">💸 เรดาร์เงินไหล</div><div class="rd-st" id="mfSt">กำลังโหลด…</div></div>'+
   '<div class="rd-mode" role="group" aria-label="มุมมอง"><button type="button" data-mm="live" aria-pressed="true"><i id="mfDot"></i>สด</button><button type="button" data-mm="last" aria-pressed="false">ปิดล่าสุด</button></div></div>'+
-  '<div class="rd-prog"><b id="mfProg"></b></div><div class="rd-box">'+rdStatic()+'</div><div class="rd-sel" id="mfSel"></div><div class="rd-tip" id="mfTip"></div><div id="mfEv"></div>'+
-  '<div class="rd-note">เส้นประ = เส้นทาง 30 นาที · ข้อมูล CNBC · ไม่ใช่คำแนะนำการลงทุน</div>';}
+  '<div class="rd-prog"><b id="mfProg"></b></div><div class="rd-box">'+rdStatic()+'</div><div class="rd-sel" id="mfSel" role="button" aria-label="ดูหุ้นในกลุ่มนี้"></div><div class="rd-tip" id="mfTip"></div><div id="mfEv"></div>'+
+  '<div class="rd-note">แตะจุดเพื่อดูหุ้นในกลุ่ม · ข้อมูล CNBC · ไม่ใช่คำแนะนำการลงทุน</div>';}
 function mfDraw(anim){var F=MF.data,lv=MF.mode==='live';
   Array.prototype.forEach.call(document.querySelectorAll('#flowCard [data-mm]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mm')===MF.mode);});
   var dot=$('mfDot');if(dot)dot.className=F&&lv&&/REG|PRE|OVN|POST/.test(F.sess)?'on':'';
@@ -1415,7 +1439,7 @@ function mfDraw(anim){var F=MF.data,lv=MF.mode==='live';
   if(s0){var Q0=MF_Q[s0.q],m0=MF_SEC[s0.s]||['📊',s0.s];
     var sub=lv?(s0.none?'สัปดาห์นี้ '+mfPct(s0.w)+' · รอบนี้ยังไม่มีซื้อขาย':'สัปดาห์นี้ '+mfPct(s0.w)+' · '+(s0.thin&&s0.lt?'ล่าสุด '+mfClock(s0.lt)+' น.':'ซื้อขาย ×'+(s0.rv||1).toFixed(1))):'สัปดาห์นี้ '+mfPct(s0.w)+' · ซื้อขาย ×'+(s0.rv||1).toFixed(1);
     $('mfSel').innerHTML='<span class="ic" style="background:rgba('+Q0.c+',.16);box-shadow:inset 0 0 0 1.5px rgb('+Q0.c+')">'+m0[0]+'</span><span class="tx"><b>'+esc(m0[1])+'</b><span class="tk">'+s0.s+'</span><small>'+sub+'</small></span>'+
-      '<span class="rt"><em style="color:'+(s0.d>0?'#5FD08F':s0.d<0?'#FF7B7F':'#A3A09A')+'">'+mfPct(s0.d)+'</em>'+(s0.none?'<small style="color:#A3A09A">💤 ยังนิ่ง</small>':'<small style="color:rgb('+Q0.c+')">'+Q0.ic+' '+Q0.t+'</small>')+'</span>';}
+      '<span class="rt"><em style="color:'+(s0.d>0?'#5FD08F':s0.d<0?'#FF7B7F':'#A3A09A')+'">'+mfPct(s0.d)+'</em>'+(s0.none?'<small style="color:#A3A09A">💤 ยังนิ่ง</small>':'<small style="color:rgb('+Q0.c+')">'+Q0.ic+' '+Q0.t+'</small>')+'</span><span class="rd-go" aria-hidden="true">›</span>';}
   $('mfTip').innerHTML=mfTip(P,lv&&thinN>=P.length/2);
   var ev=(F.ev||[]).slice(0,2);
   $('mfEv').innerHTML=!lv?'':ev.length?ev.map(function(e){var m=MF_SEC[e.s]||['📊',e.s,e.s];return '<div class="rd-ev"><time>⚡ '+mfClock(e.t)+'</time><span>'+m[0]+' '+esc(m[2])+' ย้าย '+MF_Q[e.f].ic+' → '+MF_Q[e.to].ic+' '+(e.to<2?'เงินเริ่มเข้า':'เงินเริ่มออก')+'</span></div>';}).join(''):'<div class="rd-ev"><time>⚡</time><span>ยังไม่มีกลุ่มไหนย้ายช่อง'+(quietN?' · 💤 ยังนิ่ง '+quietN+' กลุ่ม':' · เช็กทุก '+MF_EVERY+' วิ')+'</span></div>';}
@@ -1429,17 +1453,63 @@ function mfTip(P,thin){var off=['XLK','XLC','XLY','XLF','XLI','XLB','XLE'],def=[
   return '💡 '+(thin?'ซื้อขายบาง · ':'')+(t||'ทุกกลุ่มยังนิ่ง')+(thin?' → เอนไปทาง':' → ตลาด')+mood;}
 function mfProg(){var b=$('mfProg');if(!b)return;b.style.width=MF.mode==='live'&&MF.t0?Math.min(100,(Date.now()-MF.t0)/(MF_EVERY*10))+'%':'0';}
 async function mfLoad(){if(MF.busy||!window.ARB_CALL)return;MF.busy=true;MF.t0=Date.now();
-  try{var j=await window.ARB_CALL({op:'flow'});if(!j||!Array.isArray(j.rows))throw new Error('bad');var first=!MF.data;MF.data=j;MF.err='';lsSet('flow2',j);MF.busy=false;mfDraw(!first&&MF.mode==='live');}
+  try{var j=await window.ARB_CALL({op:'flow'});if(!j||!Array.isArray(j.rows))throw new Error('bad');var first=!MF.data;MF.data=j;MF.err='';lsSet('flow2',j);MF.busy=false;mfDraw(!first&&MF.mode==='live');if(SEC.sym)secDraw();}
   catch(e){MF.busy=false;MF.err='ดึงข้อมูลไม่ได้ จะลองใหม่อัตโนมัติ';mfDraw(false);}}
-function mfTick(){if(S.view!=='news'||S.nmode!=='flow'||document.hidden){mfHide();return;}if(!MF.busy&&Date.now()-MF.t0>=MF_EVERY*1000)mfLoad();mfProg();}
+function mfTick(){if(document.hidden){mfHide(true);return;}if(S.view!=='news'||S.nmode!=='flow'){mfHide();return;}if(!MF.busy&&Date.now()-MF.t0>=MF_EVERY*1000)mfLoad();mfProg();}
 function mfShow(){var el=$('flowCard');if(!el)return;
   if(!MF.built){el.innerHTML=mfShell();MF.built=true;if(!MF.data){var c=lsGet('flow2');if(c&&Array.isArray(c.rows))MF.data=c;}
     el.onclick=function(e){var t=e.target;var mm=t.closest&&t.closest('[data-mm]');if(mm){MF.mode=mm.getAttribute('data-mm');MF.pos={};mfDraw(false);mfProg();return;}
-      var g=t.closest&&t.closest('[data-mf]');if(g){MF.sel=g.getAttribute('data-mf');var keep=MF.pos;mfDraw(false);MF.pos=keep;}};
+      var g=t.closest&&t.closest('[data-mf]');if(g){MF.sel=g.getAttribute('data-mf');var keep=MF.pos;mfDraw(false);MF.pos=keep;secOpen(MF.sel);return;}
+      if(t.closest&&t.closest('#mfSel')&&MF.sel)secOpen(MF.sel);};
     mfDraw(false);}
   if(!MF.timer)MF.timer=setInterval(mfTick,1000);
   if(!MF.busy&&Date.now()-MF.t0>=MF_EVERY*1000)mfLoad();}
-function mfHide(){if(MF.timer){clearInterval(MF.timer);MF.timer=null;}}
+/* sector detail sheet: top 10 holdings of one sector ETF with live moves (op 'sector') */
+var SEC={sym:'',data:{},busy:false,t0:0,timer:null,sort:'wt',err:''};
+function mfCol(v){return v>0?'#5FD08F':v<0?'#FF7B7F':'#A3A09A';}
+function secName(r){var n=String(r.n||r.t);if(r.t!=='GOOGL'&&r.t!=='GOOG')n=n.replace(/\s+\(?[A-C]\)?$/,'');return n.replace(/\b(OF|AND|THE|FOR)\b/g,function(w){return w.toLowerCase();});}
+function secOpen(sym){if(!sym)return;SEC.sym=sym;SEC.err='';var o=$('secO');
+  if(!o){o=document.createElement('div');o.id='secO';o.className='sec';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);o.onclick=secClick;}
+  o.hidden=false;o.scrollTop=0;document.body.style.overflow='hidden';secDraw();
+  var c=SEC.data[sym];if(!c||Date.now()-c._at>MF_EVERY*1000)secLoad();else SEC.t0=c._at;
+  if(!SEC.timer)SEC.timer=setInterval(secTick,1000);}
+function secClose(){var o=$('secO');if(o)o.hidden=true;document.body.style.overflow='';if(SEC.timer){clearInterval(SEC.timer);SEC.timer=null;}SEC.sym='';}
+function secTick(){if(!SEC.sym)return;if(!document.hidden&&MF.mode==='live'&&!SEC.busy&&Date.now()-SEC.t0>=MF_EVERY*1000)secLoad();
+  var b=$('secProg');if(b)b.style.width=MF.mode==='live'&&SEC.t0?Math.min(100,(Date.now()-SEC.t0)/(MF_EVERY*10))+'%':'0';}
+async function secLoad(){var sym=SEC.sym;if(!sym||SEC.busy||!window.ARB_CALL)return;SEC.busy=true;SEC.t0=Date.now();
+  try{var j=await window.ARB_CALL({op:'sector',sym:sym});if(!j||!Array.isArray(j.rows))throw new Error('bad');j._at=Date.now();SEC.data[sym]=j;SEC.err='';}
+  catch(e){SEC.err='ดึงข้อมูลไม่ได้ จะลองใหม่อัตโนมัติ';}
+  SEC.busy=false;if(SEC.sym===sym)secDraw();}
+function secClick(e){var t=e.target;if(!t.closest)return;
+  if(t.closest('[data-sx]')){secClose();return;}
+  var mm=t.closest('[data-sm]');if(mm){MF.mode=mm.getAttribute('data-sm');MF.pos={};mfDraw(false);secDraw();return;}
+  var so=t.closest('[data-so]');if(so){SEC.sort=so.getAttribute('data-so');secDraw();}}
+function secDraw(){var o=$('secO');if(!o||!SEC.sym)return;var sym=SEC.sym,m=MF_SEC[sym]||['📊',sym,sym],lv=MF.mode==='live',j=SEC.data[sym];
+  var fr=(MF.data&&MF.data.rows||[]).filter(function(r){return r.s===sym;})[0];
+  var d=fr?(lv?fr.d:fr.d0):(j&&j.etf?(lv?j.etf.d:j.etf.d0):null),w=fr?(lv?fr.w:fr.w0):null;
+  var q=d!=null&&w!=null?MF_Q[lv&&fr&&fr.q!=null?fr.q:mfQuad(d,w)]:null,on=!!(j&&lv&&/REG|PRE|OVN|POST/.test(j.sess));
+  var head='<div class="sec-hd"><button type="button" class="sec-x" data-sx aria-label="กลับ">‹</button><div class="sec-tt"><div class="sec-nm">'+m[0]+' '+esc(m[1])+'<small>'+sym+'</small></div>'+
+    '<div class="sec-sub">'+(d!=null?'<b style="color:'+mfCol(d)+'">'+mfPct(d)+'</b>':'')+(q?' · <span style="color:rgb('+q.c+')">'+q.ic+' '+q.t+'</span>':'')+'</div></div>'+
+    '<div class="rd-mode" role="group" aria-label="มุมมอง"><button type="button" data-sm="live" aria-pressed="'+lv+'"><i class="'+(on?'on':'')+'"></i>สด</button><button type="button" data-sm="last" aria-pressed="'+(!lv)+'">ปิดล่าสุด</button></div></div>';
+  var sn=j?(MF_SESS[j.sess]||['📡',j.sess]):['',''];
+  var stat='<div class="sec-st'+(SEC.err?' err':'')+'">'+(SEC.err?'⚠️ '+SEC.err:!j?'กำลังโหลดรายชื่อหุ้น…':lv?sn[0]+' '+sn[1]+' · '+mfClock(j.t)+' น.':'📅 ผลตลาดหลัก '+mfDay(MF.data&&MF.data.ld))+(j&&w!=null?' · สัปดาห์นี้ '+mfPct(w):'')+'</div><div class="rd-prog"><b id="secProg"></b></div>';
+  if(!j){o.innerHTML='<div class="sec-in">'+head+stat+'<div class="sec-sk"></div><div class="sec-sk"></div><div class="sec-sk"></div><div class="sec-sk"></div></div>';secTick();return;}
+  var rows=j.rows.map(function(r,i){return {r:r,i:i+1,d:lv?r.d:r.d0,c:lv?r.c:r.c0,none:lv&&!!r.thin&&r.d===0};});
+  var mv=rows.filter(function(x){return x.c!=null&&!x.none;}),up=mv.slice().sort(function(a,b){return b.c-a.c;})[0],dn=mv.slice().sort(function(a,b){return a.c-b.c;})[0];
+  var tip=(dn&&dn.c<0?'ฉุดกลุ่มลงมากสุด <b>'+esc(dn.r.t)+'</b> '+mfPct(dn.d):'')+(up&&up.c>0?(dn&&dn.c<0?' · ':'')+'ดันขึ้นมากสุด <b>'+esc(up.r.t)+'</b> '+mfPct(up.d):'');
+  var thinAll=lv&&j.rows.every(function(r){return r.thin;});
+  if(SEC.sort==='mv')rows.sort(function(a,b){return Math.abs(b.c||0)-Math.abs(a.c||0);});
+  var mxw=Math.max.apply(null,j.rows.map(function(r){return r.wt||0;}).concat([1]));
+  var list=rows.map(function(x){var r=x.r;
+    return '<div class="sec-r'+(x.none?' dim':'')+'"><span class="sec-no">'+x.i+'</span><span class="sec-id"><b>'+esc(r.t)+'</b><small>'+esc(secName(r))+'</small></span>'+
+      '<span class="sec-wt"><i style="width:'+Math.max(6,Math.round((r.wt||0)/mxw*100))+'%"></i><small>'+(r.wt||0).toFixed(1)+'%</small></span>'+
+      '<span class="sec-ch">'+(x.none?'<em style="color:#8F8B84;font-size:11.5px;font-weight:700">ยังไม่ซื้อขาย</em><small>รอบนี้</small>':x.d==null?'<em>–</em>':'<em style="color:'+mfCol(x.d)+'">'+mfPct(x.d)+'</em><small>'+(Math.abs(x.c||0)<0.005?'แทบไม่มีผล':(x.c>0?'ดัน +':'ฉุด −')+Math.abs(x.c).toFixed(2))+'</small>')+'</span></div>';}).join('');
+  o.innerHTML='<div class="sec-in">'+head+stat+'<div class="sec-tip">💡 '+(thinAll?'ซื้อขายบาง · ':'')+(tip||'ยังไม่มีตัวไหนขยับชัด')+'</div>'+
+    '<div class="sec-lh"><span>หุ้นใหญ่ 10 ตัว = '+Math.round(j.cover||0)+'% ของกองทุน</span><span class="sec-so" role="group" aria-label="เรียง"><button type="button" data-so="wt" aria-pressed="'+(SEC.sort==='wt')+'">น้ำหนัก</button><button type="button" data-so="mv" aria-pressed="'+(SEC.sort==='mv')+'">ขยับแรง</button></span></div>'+
+    '<div class="sec-l">'+list+'</div><div class="sec-nt">น้ำหนัก = สัดส่วนในกองทุน '+sym+' (State Street '+esc(j.asof||'')+') · ดัน/ฉุด = หุ้นตัวนั้นทำให้ '+sym+' ขึ้น/ลงกี่ % · ราคา CNBC · ไม่ใช่คำแนะนำการลงทุน</div></div>';
+  secTick();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SEC.sym)secClose();});
+function mfHide(keep){if(MF.timer){clearInterval(MF.timer);MF.timer=null;}if(!keep&&SEC.sym)secClose();}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.view==='news'&&S.nmode==='flow')mfShow();});
 function renderNews(){
   var fm=S.nmode==='flow';$('mNews').setAttribute('aria-selected',!fm);$('mFlow').setAttribute('aria-selected',fm);$('flowView').hidden=!fm;$('newsView').hidden=fm;

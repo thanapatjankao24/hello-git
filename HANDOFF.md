@@ -22,12 +22,16 @@
 | AI | Google Gemini (ฟรี) — **ห้ามเปลี่ยนไปใช้บริการเสียเงิน เจ้าของจ่ายไม่ได้** |
 
 ### Edge function `arb` — ops
-- ทุก request (ยกเว้น `flow`) ต้องมี header `x-arb-pass` (passcode เก็บเป็น SHA-256 ใน doc `__pass`, ฝั่งแอปเก็บใน localStorage `arb:pass`) — **อย่าใส่ passcode จริงลงใน repo นี้ (repo เป็น public)**
+- ทุก request (ยกเว้น `flow` และ `sector`) ต้องมี header `x-arb-pass` (passcode เก็บเป็น SHA-256 ใน doc `__pass`, ฝั่งแอปเก็บใน localStorage `arb:pass`) — **อย่าใส่ passcode จริงลงใน repo นี้ (repo เป็น public)**
 - `ping` · `get` / `set` (ชื่อ doc ขึ้นต้น `__` สงวนไว้) · `gemini` (gemini-flash-lite-latest timeout 9s → fallback flash models 14s; log ล่าสุดที่ `__lastgem`) · `fg` (CNN Fear & Greed, cache 30 นาทีใน `__fg3`) · `news` (CNBC RSS)
 - `flow` (**ไม่ต้องใช้ passcode** เพราะเป็นข้อมูลตลาดสาธารณะ): ดึงราคา ETF 11 กลุ่ม (XLK…XLRE) จาก CNBC quote API ทีเดียวทั้ง 11 ตัว + แท่งรายวันจาก `ts-api.cnbc.com` (ใช้คำนวณ "สัปดาห์นี้") · แคช 12 วิใน `__flow` · ราคาปิดรายวันใน `__flowd` (โหลดใหม่วันละครั้ง) · เส้นทาง 30 นาที + เหตุการณ์ย้ายช่องใน `__flowh`
   - รองรับตลาด US 23/5 (เริ่ม 6 ธ.ค. 2026): `sess` = REG/PRE/OVN/POST/PAUSE/CLOSED ตามเวลานิวยอร์ก · "วันนี้" นับตาม trade date (เริ่ม 20:00 ET ของคืนก่อน) · `thin` = ซื้อขายน้อยกว่า 5% ของวันปกติ
   - คืนค่าแต่ละกลุ่ม: `d` (วันนี้ %), `w` (สัปดาห์นี้ %), `d0`/`w0` (ผลตลาดหลักรอบล่าสุด), `rv`/`rv0` (ปริมาณซื้อขายเทียบปกติ), `thin`, `lt` (เวลาซื้อขายล่าสุด), `q` (ช่อง 0–3), `tr` (เส้นทาง)
   - Yahoo Finance ใช้ไม่ได้ (โดน 429 จากเซิร์ฟเวอร์ Supabase)
+- `sector` (**ไม่ต้องใช้ passcode**, body `{op:"sector", sym:"XLK"}` เฉพาะ 11 ตัวใน `FLOW_SYMS`): หุ้นใหญ่ 10 ตัวของกองทุนนั้น + ราคาสด
+  - รายชื่อ/น้ำหนักจากไฟล์ holdings รายวันของ State Street (`ssga.com/.../holdings-daily-us-en-<sym>.xlsx`) แกะ xlsx เองด้วย `unzip` + `xlsxRows` (ไม่ใช้ npm) · แคชรายวันใน `__hold_<SYM>` (ถ้าโหลดไม่ได้ใช้ของเก่าและลองใหม่ทุก 30 นาที)
+  - ราคาจาก CNBC quote (ใช้ `liveOf` ตรรกะเดียวกับ flow) · ช่วงตลาดหลักใช้แท่งรายวันใน `__holdd_<SYM>` คำนวณ "ปิดล่าสุด" · แคช 12 วิใน `__sec_<SYM>`
+  - คืนค่า: `rows[{t, n, wt (น้ำหนัก %), d, d0, c/c0 (จุด % ที่ดัน/ฉุดกองทุน = wt×d/100), px, lt, thin}]`, `cover` (น้ำหนักรวม 10 ตัว), `asof`, `etf`
 - Secret: `Gemini API Key` หรือ `GEMINI_API_KEY` (อยู่ใน Supabase secrets เท่านั้น **ห้ามขอให้เจ้าของวาง key ในแชท**)
 
 ### `window.claude` shim ใน index.html
@@ -38,6 +42,7 @@
 - แชทกับ ARB ทุกหน้า, ตารางชีวิต, หน้าโฮม
 - 📰 ข่าวเทค/หุ้น US + การ์ด **Fear & Greed** (เกจ + timeline 30/90/180/365 วัน + 7 ตัวชี้วัด)
 - 💸 หน้า ข่าว → แท็บ **เงินไหล**: เรดาร์ 4 ช่อง (แกนตั้ง = วันนี้, แกนนอน = สัปดาห์นี้) ของ 11 กลุ่มหุ้น S&P 500 · ดึงข้อมูลทุก 15 วิตอนเปิดหน้านี้อยู่ (`mfShow`/`mfLoad`) · จุดเลื่อนนุ่ม 1.1 วิ · มุมมอง "สด" / "ปิดล่าสุด" · กลุ่มที่ยังไม่มีซื้อขายในรอบนี้ = จุดเทาบนแกน · สรุป 1 บรรทัดแบบกฎ (ไม่ใช้ AI) · cache ฝั่งแอปใน localStorage `flow2`
+  - แตะจุด (หรือแถบรายละเอียดใต้เรดาร์) → หน้าแยก `#secO` (`secOpen`/`secDraw`): หุ้นใหญ่ 10 ตัว + น้ำหนัก + % วันนี้ + ดัน/ฉุดกลุ่ม · เรียงตามน้ำหนัก/ขยับแรง · สด/ปิดล่าสุด · อัปเดตทุก 15 วิ · ปุ่ม ‹ หรือ Esc ปิด
 - 🗺️ ภาษาอังกฤษแบบ Duolingo: `DUO_UNITS` (A1–A2 5 ยูนิต + B1 10 ยูนิต งาน/ชีวิตประจำวันสลับกัน) + สเปน 2 ยูนิต · แบบฝึก mc/build/listen/match/speak/word/gap/fix · progress ใน doc `duo`
 - 🍽️ แคลอรี่: แท็บ วันนี้ / บันทึกทั้งวัน / เป้าหมาย
   - `kcTarget()` Mifflin-St Jeor · เป้า ลด/คง/เพิ่ม · ความเร็ว ช้า/ปกติ/เร็ว (250/500/750 kcal)

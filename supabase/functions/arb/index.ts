@@ -52,8 +52,8 @@ function sessionOf(ms: number, cn: string) {
   if (m >= 240 && m < 570) return "PRE";
   return "OVN";
 }
-async function cnbcQuotes() {
-  const u = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=" + encodeURIComponent(FLOW_SYMS.join("|")) + "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1";
+async function cnbcQuotes(syms: string[] = FLOW_SYMS) {
+  const u = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=" + encodeURIComponent(syms.join("|")) + "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1";
   const r = await fetch(u, { headers: UA_H, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error("quote HTTP " + r.status);
   const j = await r.json();
@@ -146,12 +146,160 @@ async function flow() {
   return out;
 }
 
+/* ---------- sector holdings (State Street daily file) + live quotes ---------- */
+function liveOf(q: any, sess: string, wstart: number, cn: string) {
+  const last = fnum(q.last), chg = fnum(q.change), prev = last - chg;
+  const x = q.ExtendedMktQuote || null, st = String(q.curmktstatus || cn);
+  const xms = x && x.last_time ? Date.parse(String(x.last_time)) : NaN;
+  const xok = !!x && Number.isFinite(xms) && xms >= wstart && fnum(x.last) > 0;
+  const early = sess === "OVN" || sess === "PRE" || (sess === "REG" && st !== "REG_MKT");
+  let live = last, ref = prev, lt: string | null = null, vol: number;
+  if (early) { ref = last; if (xok && x.type === "PRE_MKT") { live = fnum(x.last); lt = String(x.last_time); } vol = xok && x.type === "PRE_MKT" ? vnum(x.volume) : 0; }
+  else if (sess === "REG") { vol = vnum(q.volume); }
+  else { if (xok && x.type === "POST_MKT") { live = fnum(x.last); lt = String(x.last_time); } vol = vnum(q.volume); }
+  return { last, prev, live, ref, lt, vol, st, avg: vnum(q.tendayavgvol) };
+}
+async function inflateRaw(u8: Uint8Array) {
+  const out = new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw")));
+  return new Uint8Array(await out.arrayBuffer());
+}
+async function unzip(buf: Uint8Array, want: (n: string) => boolean) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), dec = new TextDecoder();
+  let eo = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+  if (eo < 0) throw new Error("zip: no end record");
+  const cnt = dv.getUint16(eo + 10, true);
+  let p = dv.getUint32(eo + 16, true);
+  const out: Record<string, string> = {};
+  for (let k = 0; k < cnt; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = dec.decode(buf.subarray(p + 46, p + 46 + nl));
+    if (want(name)) {
+      const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = buf.subarray(ds, ds + csz);
+      out[name] = dec.decode(meth === 8 ? await inflateRaw(raw) : raw);
+    }
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+const xdec = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_m, d) => String.fromCharCode(+d)).replace(/&amp;/g, "&");
+function xlsxRows(files: Record<string, string>) {
+  const ss = [...(files["xl/sharedStrings.xml"] || "").matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => xdec([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join("")));
+  const sheet = Object.keys(files).filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0];
+  const xml = sheet ? files[sheet] : "";
+  const col = (r: string) => { let n = 0; for (const ch of r.replace(/\d+/g, "")) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
+  return [...xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)].map((rm) => {
+    const row: (string | number)[] = [];
+    for (const cm of rm[1].matchAll(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const t = (cm[2].match(/t="(\w+)"/) || [])[1] || "", inner = cm[3] || "", v = (inner.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+      let val: string | number = "";
+      if (t === "s") val = ss[Number(v)] ?? "";
+      else if (t === "inlineStr") val = xdec([...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join(""));
+      else if (t === "str") val = xdec(v || "");
+      else if (v !== undefined) val = Number(v);
+      row[col(cm[1])] = val;
+    }
+    return row;
+  });
+}
+const NAME_FIX: Record<string, string> = { JPM: "JPMorgan Chase", T: "AT&T", "BRK.B": "Berkshire Hathaway", GOOGL: "Alphabet (A)", GOOG: "Alphabet (C)", KO: "Coca-Cola", PG: "Procter & Gamble", XOM: "Exxon Mobil", LLY: "Eli Lilly", UNH: "UnitedHealth", MA: "Mastercard", V: "Visa", NFLX: "Netflix" };
+const ACR = new Set(["IBM", "KLA", "CVS", "HCA", "AES", "CME", "EOG", "DTE", "AEP", "MSCI", "ADM", "NXP", "TJX", "AIG", "PNC", "ICE"]);
+function cleanName(n: string, t = "") {
+  if (NAME_FIX[t]) return NAME_FIX[t];
+  const s = String(n || "").replace(/^THE\s+/i, "").replace(/\s*\+\s*/g, " & ").replace(/\s+CL(ASS)?\s+([A-C])\b/i, " ($2)")
+    .replace(/[\s,]+(INC|CORP|CORPORATION|CO|COS|LTD|PLC|N\.?V|S\.?A|AG|HOLDINGS?|GROUP|COMPANY|THE|LP|LLC|TRUST|REIT)\b\.?/gi, " ")
+    .replace(/\s*&\s*$/, "").replace(/\s+/g, " ").trim();
+  return s.split(" ").map((w) => (w.length <= 2 || ACR.has(w.toUpperCase()) || (w.length <= 4 && !/[AEIOU]/i.test(w)) || /^\(.\)$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())).join(" ");
+}
+async function holdingsOf(sym: string, td: string) {
+  const key = "__hold_" + sym, now = Date.now();
+  const { data: c } = await sb.from("arb_docs").select("data").eq("name", key).maybeSingle();
+  const old: any = c && c.data;
+  const okOld = old && Array.isArray(old.rows) && old.rows.length >= 5;
+  if (okOld && (old.td === td || (old.tryAt && now - old.tryAt < 30 * 60e3))) return old;
+  try {
+    const r = await fetch(`https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-${sym.toLowerCase()}.xlsx`, { headers: UA_H, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error("holdings HTTP " + r.status);
+    const rows = xlsxRows(await unzip(new Uint8Array(await r.arrayBuffer()), (n) => n === "xl/sharedStrings.xml" || /^xl\/worksheets\/sheet\d+\.xml$/.test(n)));
+    const hi = rows.findIndex((rw) => rw.some((v) => String(v ?? "").trim().toLowerCase() === "ticker") && rw.some((v) => /weight/i.test(String(v ?? ""))));
+    if (hi < 0) throw new Error("holdings: no header");
+    const H = rows[hi].map((v) => String(v ?? "").trim().toLowerCase());
+    const it = H.indexOf("ticker"), iw = H.findIndex((v) => v.startsWith("weight")), inm = H.indexOf("name");
+    const asof = String(rows.slice(0, hi).flat().find((v) => /as of/i.test(String(v ?? ""))) ?? "").replace(/^.*as of:?\s*/i, "").trim();
+    const list = rows.slice(hi + 1)
+      .map((rw) => [String(rw[it] ?? "").trim().toUpperCase(), String(rw[inm] ?? "").trim(), Number(rw[iw])] as [string, string, number])
+      .filter((x) => /^[A-Z][A-Z.\-]{0,6}$/.test(x[0]) && Number.isFinite(x[2]) && x[2] > 0)
+      .sort((a, b) => b[2] - a[2]).slice(0, 25)
+      .map((x) => [x[0], cleanName(x[1], x[0]), Math.round(x[2] * 100) / 100]);
+    if (list.length < 5) throw new Error("holdings: too few rows");
+    const out = { td, at: now, asof, rows: list };
+    await sb.from("arb_docs").upsert({ name: key, data: out, updated_at: new Date().toISOString() });
+    return out;
+  } catch (e) {
+    if (okOld) { const o = { ...old, tryAt: now, err: String((e as Error).message || e) }; await sb.from("arb_docs").upsert({ name: key, data: o, updated_at: new Date().toISOString() }); return o; }
+    throw e;
+  }
+}
+async function sector(sym: string) {
+  const now = Date.now(), ck = "__sec_" + sym;
+  const { data: c } = await sb.from("arb_docs").select("data,updated_at").eq("name", ck).maybeSingle();
+  if (c && now - new Date(c.updated_at).getTime() < 12000) return c.data;
+  const td = tradeDay(now);
+  const Hd: any = await holdingsOf(sym, td);
+  const top: any[] = Hd.rows.slice(0, 10);
+  const Q = await cnbcQuotes([sym, ...top.map((r) => r[0])]);
+  const cn = String((Q[sym] || {}).curmktstatus || "");
+  const sess = sessionOf(now, cn);
+  const e = et(now), mins = e.h * 60 + e.mi;
+  const offH = Math.round((Date.UTC(e.y, e.mo - 1, e.d, e.h, e.mi) - now) / 3600e3);
+  const wstart = Date.parse(td) - 4 * 3600e3 - offH * 3600e3;
+  const frac = sess === "REG" ? Math.min(1, Math.max(0.04, (mins - 570) / 390)) : 1;
+  let B: any = null;
+  if (sess === "REG") {
+    const bk = "__holdd_" + sym;
+    const { data: bd } = await sb.from("arb_docs").select("data").eq("name", bk).maybeSingle();
+    B = bd && bd.data && bd.data.td === td ? bd.data : null;
+    if (!B) {
+      const res = await Promise.all(top.map((r) => dailyBars(r[0], td).catch(() => [])));
+      B = { td, S: {} as Record<string, unknown> };
+      top.forEach((r, i) => { B.S[r[0]] = res[i]; });
+      await sb.from("arb_docs").upsert({ name: bk, data: B, updated_at: new Date().toISOString() });
+    }
+  }
+  const calc = (t: string) => {
+    const q = Q[t];
+    if (!q) return null;
+    const L = liveOf(q, sess, wstart, cn);
+    const d = (L.live / L.ref - 1) * 100;
+    let d0 = (L.last / L.prev - 1) * 100;
+    if (sess === "REG" && L.st === "REG_MKT") { const S: any[] = (B && B.S[t]) || [], n = S.length; d0 = n >= 2 ? (S[n - 1][1] / S[n - 2][1] - 1) * 100 : NaN; }
+    const rv = L.avg > 0 && Number.isFinite(L.vol) ? L.vol / (L.avg * frac) : NaN;
+    return { d, d0, px: L.live, lt: L.lt, thin: sess === "PRE" || sess === "OVN" ? !(rv >= 0.05) : false };
+  };
+  const ok = (v: number) => (Number.isFinite(v) ? r3(v) : null);
+  const etf = calc(sym);
+  const rows = top.map((r) => {
+    const v = calc(r[0]);
+    if (!v) return { t: r[0], n: r[1], wt: r[2], d: null, d0: null, c: null, c0: null, px: null, lt: null, thin: true };
+    return { t: r[0], n: r[1], wt: r[2], d: ok(v.d), d0: ok(v.d0), c: ok((r[2] * v.d) / 100), c0: ok((r[2] * v.d0) / 100), px: Number.isFinite(v.px) ? Math.round(v.px * 100) / 100 : null, lt: v.lt, thin: v.thin };
+  });
+  const out = { sym, t: new Date(now).toISOString(), td, sess, asof: Hd.asof || "", stale: !!Hd.err, cover: r3(top.reduce((s, r) => s + r[2], 0)), etf: etf ? { d: ok(etf.d), d0: ok(etf.d0) } : null, rows, src: "State Street + CNBC" };
+  await sb.from("arb_docs").upsert({ name: ck, data: out, updated_at: new Date().toISOString() });
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let b: any;
   try { b = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
   if (b && b.op === "flow") {
     try { return json(await flow()); } catch (e) { return json({ error: String((e as Error).message || e) }, 502); }
+  }
+  if (b && b.op === "sector") {
+    const sym = String(b.sym || "").toUpperCase();
+    if (!FLOW_SYMS.includes(sym)) return json({ error: "bad_sym" }, 400);
+    try { return json(await sector(sym)); } catch (e) { return json({ error: String((e as Error).message || e) }, 502); }
   }
   const got = (req.headers.get("x-arb-pass") || "").trim().toLowerCase();
   const envPass = (Deno.env.get("ARB_PASS") || "").trim().toLowerCase();
