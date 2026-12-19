@@ -328,6 +328,111 @@ async function sector(sym: string) {
   return out;
 }
 
+/* ---------- news on the watchlist: Yahoo Finance RSS per ticker -> Gemini keeps price-moving items, writes Thai ---------- */
+const NEWS_HOT = /(earn|revenue|guidance|forecast|outlook|quarter|results|beat|miss|upgrade|downgrade|price target|initiat|rating|acqui|merger|buyout|deal|contract|award|order|partner|agreement|fda|approv|clinical|trial|lawsuit|sues?\b|probe|investigat|\bsec\b|doj|antitrust|offering|dilut|buyback|repurchase|split|dividend|layoff|job cuts|\bceo\b|\bcfo\b|resign|appoint|launch|unveil|recall|tariff|export|ban\b|sanction|stake|insider|short seller|halt|delist|bankrupt|debt|surge|soar|plunge|tumble|jump|sink|slide|rall|record|\bipo\b|lockup|inclusion)/i;
+const NEWS_FLUFF = /(should you|is it time to|is .{1,40} a buy|buy now\?|prediction:|\$[\d,]+ invested|could make you|millionaire|forever|best .{1,30} stocks? to|top \d+ .{0,20}stocks|which .{1,40} better|vs\.)/i;
+async function watchAll(): Promise<[string, string][]> {
+  const { data } = await sb.from("arb_docs").select("data").eq("name", "__watch").maybeSingle();
+  const W: any = (data && data.data && data.data.W) || WATCH;
+  const out: Record<string, [string, string]> = {};
+  for (const g of Object.keys(W)) for (const x of W[g] || []) if (Array.isArray(x) && /^[A-Z][A-Z.\-]{0,6}$/.test(String(x[0])) && !out[x[0]]) out[x[0]] = [String(x[0]), String(x[1] || x[0])];
+  return Object.values(out);
+}
+async function rssItems(t: string) {
+  const r = await fetch(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(t)}&region=US&lang=en-US`, { headers: UA_H, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) return [];
+  const x = await r.text();
+  return [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => {
+    const g = (k: string) => strip((m[1].match(new RegExp(`<${k}>([\\s\\S]*?)</${k}>`)) || [])[1] || "");
+    return { t, h: g("title"), d: g("description").slice(0, 240), u: g("link"), ts: Date.parse(g("pubDate")) };
+  }).filter((it) => it.h && it.u && Number.isFinite(it.ts));
+}
+async function gemJson(prompt: string) {
+  const key = (Deno.env.get("GEMINI_API_KEY") || Deno.env.get("Gemini API Key") || Deno.env.get("GEMINI API KEY") || "").trim();
+  if (!key) throw new Error("no gemini key");
+  let last = "";
+  for (const m of [Deno.env.get("GEMINI_MODEL") || "gemini-flash-lite-latest", "gemini-flash-latest"]) {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!r.ok) { last = m + ":" + r.status; continue; }
+      const j = await r.json();
+      const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((p: any) => p.text || "").join("");
+      return JSON.parse(t);
+    } catch (e) { last = m + ":" + String((e as Error).message || e); }
+  }
+  throw new Error("gemini " + last);
+}
+async function buildSnews() {
+  const now = Date.now(), L = await watchAll(), res: any[][] = [];
+  for (let i = 0; i < L.length; i += 12) res.push(...(await Promise.all(L.slice(i, i + 12).map((w) => rssItems(w[0]).catch(() => [])))));
+  const since = now - 72 * 3600e3, M = new Map<string, any>();
+  for (const arr of res) for (const it of arr) {
+    if (it.ts < since || it.ts > now + 3600e3) continue;
+    const k = it.h.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 90);
+    const o = M.get(k);
+    if (o) { if (!o.tk.includes(it.t)) o.tk.push(it.t); } else M.set(k, { tk: [it.t], h: it.h, d: it.d, u: it.u, ts: it.ts });
+  }
+  const C = [...M.values()].filter((x) => !NEWS_FLUFF.test(x.h));
+  for (const x of C) x.sc = (NEWS_HOT.test(x.h) ? 2 : 0) + (NEWS_HOT.test(x.d) ? 1 : 0) + Math.max(0, 1 - (now - x.ts) / (72 * 3600e3));
+  C.sort((a, b) => b.sc - a.sc);
+  const per: Record<string, number> = {}, pick: any[] = [];
+  for (const x of C) { const k = x.tk[0]; if ((per[k] || 0) >= 3) continue; per[k] = (per[k] || 0) + 1; pick.push(x); if (pick.length >= 45) break; }
+  let G: any[] = [], gerr = "";
+  if (pick.length) {
+    try {
+      const lines = pick.map((x, i) => JSON.stringify({ id: i, tk: x.tk.join(","), title: x.h, desc: x.d.slice(0, 200) })).join("\n");
+      const v = await gemJson(
+        "คุณคือผู้ช่วยคัดข่าวหุ้นสหรัฐฯ ให้นักลงทุนรายย่อยชาวไทย ข้างล่างคือข่าว (JSON บรรทัดละข่าว) ของหุ้นที่เขาติดตาม\n" +
+        "ตอบเป็น JSON array เท่านั้น ข่าวละ 1 ออบเจกต์: {\"id\":เลขเดิม,\"keep\":true หรือ false,\"th\":\"หัวข้อข่าวภาษาไทย กระชับ ไม่เกิน 70 ตัวอักษร คงชื่อหุ้นและตัวเลขสำคัญ\",\"tag\":\"บวก\" หรือ \"ลบ\" หรือ \"จับตา\",\"why\":\"ข่าวนี้กระทบราคาหุ้นอย่างไร ภาษาไทยง่าย ๆ ไม่เกิน 80 ตัวอักษร\"}\n" +
+        "keep=true เฉพาะข่าวที่มีข้อเท็จจริงใหม่ซึ่งส่งผลต่อราคาหุ้นได้ เช่น ผลประกอบการหรือคาดการณ์ ดีลซื้อกิจการ สัญญาหรือคำสั่งซื้อใหม่ นักวิเคราะห์ปรับเรตติ้งหรือราคาเป้าหมาย กฎหมาย คดี หน่วยงานรัฐ การเพิ่มทุนหรือซื้อหุ้นคืน ผู้บริหารเปลี่ยน สินค้าใหม่ หรือหุ้นขึ้นลงแรงพร้อมเหตุผล\n" +
+        "keep=false สำหรับบทความความเห็น ชวนซื้อ จัดอันดับ เปรียบเทียบทั่วไป และข่าวซ้ำเรื่องเดียวกัน (เก็บแค่ข่าวที่ดีที่สุดของเรื่องนั้น)\n" +
+        "tag: บวก = น่าจะดันราคาขึ้น, ลบ = น่าจะกดราคาลง, จับตา = ยังไม่ชัด · ห้ามแนะนำให้ซื้อหรือขาย\n\n" + lines);
+      G = Array.isArray(v) ? v : (v && Array.isArray(v.items) ? v.items : []);
+    } catch (e) { gerr = String((e as Error).message || e); }
+  }
+  const byId: Record<number, any> = {};
+  for (const g of G) if (g && Number.isFinite(+g.id)) byId[+g.id] = g;
+  const TAGS = ["บวก", "ลบ", "จับตา"];
+  const items = pick.map((x, i) => {
+    const g = byId[i];
+    if (G.length && (!g || g.keep === false)) return null;
+    let src = ""; try { src = new URL(x.u).hostname.replace(/^www\./, ""); } catch (_) { /* */ }
+    return { tk: x.tk.slice(0, 4), h: x.h, th: g && g.th ? String(g.th).slice(0, 120) : null, tag: g && TAGS.includes(g.tag) ? g.tag : "จับตา", why: g && g.why ? String(g.why).slice(0, 140) : null, u: x.u, ts: x.ts, src };
+  }).filter(Boolean).sort((a: any, b: any) => b.ts - a.ts).slice(0, 40);
+  const D = { t: new Date(now).toISOString(), n: L.length, items, gem: !!G.length, gerr };
+  await sb.from("arb_docs").upsert({ name: "__snews", data: D, updated_at: new Date().toISOString() });
+  return D;
+}
+async function snews(force: boolean) {
+  const now = Date.now(), g: any = globalThis;
+  const { data: c } = await sb.from("arb_docs").select("data,updated_at").eq("name", "__snews").maybeSingle();
+  const age = c ? now - new Date(c.updated_at).getTime() : Infinity;
+  let D: any = c && c.data;
+  if (!D || !Array.isArray(D.items) || (force && age > 180e3)) D = await buildSnews();
+  else if (age > 20 * 60e3 && !g.__snBusy) {
+    g.__snBusy = true;
+    const p = buildSnews().catch(() => null).finally(() => { g.__snBusy = false; });
+    try { g.EdgeRuntime && g.EdgeRuntime.waitUntil(p); } catch (_) { /* */ }
+  }
+  const px: Record<string, number> = {};
+  try {
+    const tks = [...new Set((D.items || []).flatMap((x: any) => x.tk.slice(0, 3)))].slice(0, 60) as string[];
+    if (tks.length) {
+      const Q = await cnbcQuotes(tks), td = tradeDay(now), e = et(now);
+      const offH = Math.round((Date.UTC(e.y, e.mo - 1, e.d, e.h, e.mi) - now) / 3600e3);
+      const wstart = Date.parse(td) - 4 * 3600e3 - offH * 3600e3;
+      const cn = String(((Object.values(Q)[0] || {}) as any).curmktstatus || ""), sess = sessionOf(now, cn);
+      for (const t of tks) { const q = Q[t]; if (!q) continue; const Lq = liveOf(q, sess, wstart, cn); const d = (Lq.live / Lq.ref - 1) * 100; if (Number.isFinite(d)) px[t] = r3(d); }
+    }
+  } catch (_) { /* prices are optional */ }
+  return { ...D, px };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let b: any;
@@ -339,6 +444,9 @@ Deno.serve(async (req) => {
     const sym = String(b.sym || "").toUpperCase();
     if (!FLOW_SYMS.includes(sym)) return json({ error: "bad_sym" }, 400);
     try { return json(await sector(sym)); } catch (e) { return json({ error: String((e as Error).message || e) }, 502); }
+  }
+  if (b && b.op === "snews" && !b.force) {
+    try { return json(await snews(false)); } catch (e) { return json({ error: String((e as Error).message || e) }, 502); }
   }
   const got = (req.headers.get("x-arb-pass") || "").trim().toLowerCase();
   const envPass = (Deno.env.get("ARB_PASS") || "").trim().toLowerCase();
@@ -431,6 +539,8 @@ Deno.serve(async (req) => {
         await sb.from("arb_docs").upsert({ name: "__fg3", data: out, updated_at: new Date().toISOString() });
         return json(out);
       }
+      case "snews":
+        return json(await snews(!!b.force));
       case "news": {
         const [tech, markets] = await Promise.all([
           rss("https://www.cnbc.com/id/19854910/device/rss/rss.html"),

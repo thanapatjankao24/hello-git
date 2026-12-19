@@ -94,7 +94,7 @@ h1 small{display:block;font-size:17px;color:var(--mut);font-weight:500}
 .bf-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.bf-top>div{flex:1}
 .bf-ttl{font-size:20px;font-weight:800;letter-spacing:-.2px}.bf-meta{font-size:12px;color:var(--mut);margin-top:2px}
 .bf-ref{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--acc2);display:grid;place-items:center;cursor:pointer}
-.bf-ref.spin svg{animation:bfspin 1s linear infinite}@keyframes bfspin{to{transform:rotate(360deg)}}
+.bf-ref.spin svg{animation:bfspin 1s linear infinite}.sn-rf{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--bg);color:var(--acc2);font-size:19px;line-height:1;cursor:pointer;flex-shrink:0}.sn-rf.spin{animation:bfspin 1s linear infinite}.sn-f{margin:10px 0 6px}.sn-f button{font-size:12px;padding:0 4px}.sn-l{max-height:calc(100dvh - 458px);min-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.sn-it{display:flex;gap:10px;padding:11px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none}.sn-it:first-child{border-top:none}.sn-b{flex:1;min-width:0}.sn-top{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:4px}.sn-tk{font-size:11px;font-weight:800;color:var(--txt);background:var(--bg);border:1px solid var(--line2);border-radius:7px;padding:1px 6px;font-variant-numeric:tabular-nums}.sn-tk i{font-style:normal;font-weight:700}.sn-top .bf-tag{padding:1px 7px;font-size:10.5px}.sn-h{font-size:14px;font-weight:700;line-height:1.45;color:var(--txt)}.sn-w{font-size:12.5px;line-height:1.45;color:var(--sub);margin-top:2px}.sn-m{font-size:10.5px;color:var(--mut);margin-top:4px}@keyframes bfspin{to{transform:rotate(360deg)}}
 .bf-hero{position:relative;overflow:hidden;border-radius:22px;padding:16px 16px 18px;background:linear-gradient(140deg,#2A1F0B 0%,#15120C 55%,#101012 100%);border:1px solid #4A3814}
 .bf-hero:after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(217,162,58,.35),transparent 70%)}
 .bf-hero .lb{font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--acc);text-transform:uppercase}
@@ -489,7 +489,8 @@ nav .nb[aria-current="page"]{color:var(--acc);font-weight:600}
 </section>
 
 <section class="view" id="v-news" hidden>
-  <div class="mode2" role="tablist" aria-label="โหมดข่าวสาร"><button type="button" role="tab" id="mNews" aria-selected="true">📰 ข่าว</button><button type="button" role="tab" id="mFlow" aria-selected="false">💸 เงินไหล</button></div>
+  <div class="mode2" role="tablist" aria-label="โหมดข่าวสาร"><button type="button" role="tab" id="mNews" aria-selected="true">📰 ข่าว</button><button type="button" role="tab" id="mMine" aria-selected="false">⭐ หุ้นฉัน</button><button type="button" role="tab" id="mFlow" aria-selected="false">💸 เงินไหล</button></div>
+  <div id="mineView" class="vstack" hidden><div id="snCard" class="rd"></div></div>
   <div id="flowView" class="vstack" hidden><div id="flowCard" class="rd"></div></div>
   <div id="newsView" class="vstack">
   <div class="seg" role="tablist" aria-label="หมวดข่าว"><button type="button" role="tab" id="nTech" aria-selected="true">เทคโนโลยี</button><button type="button" role="tab" id="nStock" aria-selected="false">หุ้นสหรัฐ</button></div>
@@ -1634,10 +1635,36 @@ function secDraw(){var o=$('secO');if(!o||!SEC.sym)return;var sym=SEC.sym,m=MF_S
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SEC.sym)secClose();});
 function mfHide(keep){if(MF.timer){clearInterval(MF.timer);MF.timer=null;}if(!keep&&SEC.sym)secClose();}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.view==='news'&&S.nmode==='flow')mfShow();});
+/* news on the owner's stocks (op 'snews': Yahoo Finance headlines, AI keeps price-moving ones and writes Thai) */
+var SN={data:null,busy:false,err:'',f:'all',t0:0};
+function snAgo(ts){var m=Math.max(1,Math.round((Date.now()-ts)/60000));return m<60?m+' นาที':m<1440?Math.round(m/60)+' ชม.':Math.round(m/1440)+' วัน';}
+function snDraw(){var el=$('snCard');if(!el)return;var j=SN.data,f=SN.f;
+  var head='<div class="rd-hd"><div><div class="rd-ttl">⭐ ข่าวหุ้นของฉัน</div><div class="rd-st">'+(SN.busy?'กำลังอัปเดต… · ':'')+(j?'อัปเดต '+mfClock(j.t)+' น. · '+j.items.length+' ข่าวที่กระทบราคา':esc(SN.err||'กำลังโหลดข่าว…'))+'</div></div><button type="button" class="sn-rf'+(SN.busy?' spin':'')+'" data-snr aria-label="อัปเดตข่าว">↻</button></div>';
+  if(!j){el.innerHTML=head+(SN.busy||!SN.err?'<div class="bf-sk"></div><div class="bf-sk"></div><div class="bf-sk"></div>':'');return;}
+  var cnt={all:j.items.length};j.items.forEach(function(x){cnt[x.tag]=(cnt[x.tag]||0)+1;});
+  var chips='<div class="bf-seg sn-f" role="group" aria-label="กรองข่าว">'+[['all','ทั้งหมด'],['บวก','▲ บวก'],['ลบ','▼ ลบ'],['จับตา','◉ จับตา']].map(function(o){return '<button type="button" data-snf="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+' '+(cnt[o[0]]||0)+'</button>';}).join('')+'</div>';
+  var p=j.px||{},L=j.items.filter(function(x){return f==='all'||x.tag===f;});
+  var list=L.length?L.map(function(x){var t=BF_TAG[x.tag]||BF_TAG['จับตา'];
+    return '<a class="sn-it" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+lgHtml(x.tk[0])+'<div class="sn-b"><div class="sn-top">'+
+      x.tk.slice(0,3).map(function(k){var d=p[k];return '<span class="sn-tk">'+esc(k)+(d!=null?' <i style="color:'+mfCol(d)+'">'+mfPct(d)+'</i>':'')+'</span>';}).join('')+'<span class="bf-tag '+t[0]+'">'+t[1]+'</span></div>'+
+      '<div class="sn-h">'+esc(x.th||x.h)+'</div>'+(x.why?'<div class="sn-w">'+esc(x.why)+'</div>':'')+'<div class="sn-m">'+esc(x.src||'')+' · '+snAgo(x.ts)+'ที่แล้ว</div></div></a>';}).join('')
+    :'<div class="sec-emp">ยังไม่มีข่าวในหมวดนี้</div>';
+  var ol=el.querySelector('.sn-l'),keep=ol?ol.scrollTop:0;
+  el.innerHTML=head+chips+'<div class="sn-l">'+list+'</div><div class="rd-note">'+(j.gem?'สรุปไทยโดย AI จากหัวข่าว Yahoo Finance':'ข่าวจาก Yahoo Finance')+' · ข่าว 3 วันล่าสุดของหุ้นในรายการโปรด · แตะข่าวเพื่ออ่านต้นฉบับ · ไม่ใช่คำแนะนำการลงทุน</div>';
+  var nl=el.querySelector('.sn-l');if(nl&&keep)nl.scrollTop=keep;lgKick(el);}
+async function snLoad(force){if(SN.busy||!window.ARB_CALL)return;SN.busy=true;SN.err='';snDraw();
+  try{var j=await window.ARB_CALL({op:'snews',force:!!force});if(!j||!Array.isArray(j.items))throw new Error('bad');SN.data=j;SN.t0=Date.now();lsSet('snews1',j);}
+  catch(e){SN.err='ดึงข่าวไม่ได้ แตะ ↻ เพื่อลองใหม่';}
+  SN.busy=false;snDraw();}
+function snShow(){var el=$('snCard');if(!el)return;if(!SN.data){var c=lsGet('snews1');if(c&&Array.isArray(c.items))SN.data=c;}
+  if(!el.onclick)el.onclick=function(e){var t=e.target;if(!t.closest)return;if(t.closest('[data-snr]')){snLoad(true);return;}
+    var b=t.closest('[data-snf]');if(b){SN.f=b.getAttribute('data-snf');snDraw();var nl=el.querySelector('.sn-l');if(nl)nl.scrollTop=0;}};
+  snDraw();if(!SN.busy&&Date.now()-SN.t0>5*60e3)snLoad(false);}
 function renderNews(){
-  var fm=S.nmode==='flow';$('mNews').setAttribute('aria-selected',!fm);$('mFlow').setAttribute('aria-selected',fm);$('flowView').hidden=!fm;$('newsView').hidden=fm;
+  var fm=S.nmode==='flow',mn=S.nmode==='mine';$('mNews').setAttribute('aria-selected',!fm&&!mn);$('mMine').setAttribute('aria-selected',mn);$('mFlow').setAttribute('aria-selected',fm);$('flowView').hidden=!fm;$('mineView').hidden=!mn;$('newsView').hidden=fm||mn;
   if(fm&&S.view==='news')mfShow();else mfHide();
-  if(fm)return;
+  if(mn&&S.view==='news')snShow();
+  if(fm||mn)return;
   renderFG();if(S.view==='news'&&!FG_ASKED){FG_ASKED=true;loadFG(false);}
   renderBrief();if(S.view==='news'&&!BRIEF.auto){var c0=lsGet('brief2');var today=S.key;if(!c0||String(c0.u||'').slice(0,10)!==today){BRIEF.auto=true;setTimeout(function(){makeBrief(false);},300);}}
   $('nTech').setAttribute('aria-selected',S.news==='tech');$('nStock').setAttribute('aria-selected',S.news==='stock');
@@ -1678,7 +1705,7 @@ async function makeBrief(force){
   catch(e){var m=String(e&&e.message||'');BRIEF.err=m==='nomcp'?'ยังเชื่อม Make ไม่ได้ (อนุญาตตัวเชื่อม Make ก่อน)':e&&e.code==='rate_limited'?'เรียกบ่อยไป รอสักครู่':e&&e.code==='not_in_manifest'?'ยังไม่ได้อนุญาตให้ ARB ใช้ Make':e&&e.code==='server_not_connected'?'ยังไม่ได้เชื่อม Make ใน claude.ai':'ยังดึงข่าวไม่สำเร็จ ลองใหม่';if(e&&e.code==='not_granted')sampleOff=true;return c;}
   finally{BRIEF.busy=false;renderBrief();}}
 $('briefGo').onclick=function(){makeBrief(true);};
-$('mNews').onclick=function(){S.nmode='news';renderNews();};$('mFlow').onclick=function(){S.nmode='flow';renderNews();};
+$('mNews').onclick=function(){S.nmode='news';renderNews();};$('mMine').onclick=function(){S.nmode='mine';renderNews();};$('mFlow').onclick=function(){S.nmode='flow';renderNews();};
 $('nTech').onclick=function(){S.news='tech';renderNews();};$('nStock').onclick=function(){S.news='stock';renderNews();};
 
 /* languages */
