@@ -453,8 +453,61 @@ nav .nb[aria-current="page"]{color:var(--acc);font-weight:600}
 .vcB.mic.on{animation:pulse .9s ease-in-out infinite alternate}
 .vcB.end{background:#E0483A}
 .vcB small{display:block;font-size:10px}
-.fb-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fb-row button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line2);background:var(--bg);color:var(--sub);font-size:14px;font-weight:600;cursor:pointer}.fb-row button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg)}.fb-sum{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:14px}.fb-ad{padding:12px 16px;font-size:14px;line-height:1.6}.fb-ad b{display:block;font-size:15px}
+.fb-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fb-row button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line2);background:var(--bg);color:var(--sub);font-size:14px;font-weight:600;cursor:pointer}.fb-grid{display:grid;grid-template-columns:1fr 1fr}.fb-row button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg)}.fb-sum{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:14px}.fb-ad{padding:12px 16px;font-size:14px;line-height:1.6}.fb-ad b{display:block;font-size:15px}
 #restBar{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:calc(100% - 28px);max-width:452px;background:#17130B;border:1px solid var(--acc);border-radius:18px;padding:10px 12px 8px 14px;z-index:46;box-shadow:0 8px 24px rgba(0,0,0,.45)}#restBar .rb-row{display:flex;align-items:center;gap:8px}#restBar .rb-l{flex:1;min-width:0;display:flex;flex-direction:column}#restBar .rb-l .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#restBar .rb-t{font-size:30px;line-height:1.1;color:var(--acc)}#restBar button{min-width:52px;min-height:44px;border-radius:14px;border:1px solid var(--line2);background:var(--bg);color:var(--sub);font-size:15px;font-weight:700;cursor:pointer}#restBar .rb-p{height:4px;border-radius:2px;background:#2A2418;margin-top:8px;overflow:hidden}#restBar .rb-p i{display:block;height:100%;background:var(--acc);transition:width .25s linear}#restBar.rb-done{background:var(--acc)}#restBar.rb-done .k,#restBar.rb-done .rb-t{color:var(--bg)}#restBar.rb-done button{color:var(--acc)}#restBar.rb-done [data-rb="-15"],#restBar.rb-done [data-rb="15"]{display:none}body.resting #toast{bottom:186px}body.resting #fitTodayBox{padding-bottom:96px}.rb-pre{align-items:center}.rb-pre button{min-width:56px}
+/* trainer v2: one accent, fewer boxes */
+.ft-tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.ft-tabs button{flex:1;min-height:40px;border:none;border-radius:10px;background:transparent;color:var(--mut);font-size:14px;font-weight:600;cursor:pointer}
+.ft-tabs button[aria-selected="true"]{background:#26272C;color:var(--txt)}
+.ft-status{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 4px;font-size:13px;color:var(--sub);width:100%;border:none;background:none;text-align:left;font-family:inherit;cursor:default}
+button.ft-status{cursor:pointer}
+.ft-status .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--mut)}
+.ft-status .ft-link{display:inline-flex;align-items:center}.ft-status .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-link{border:none;background:none;color:var(--acc);font-size:13px;font-weight:600;cursor:pointer;min-height:36px;padding:0 6px;font-family:inherit;white-space:nowrap}
+.ft-ghost{min-height:42px;border-radius:12px;border:1px solid var(--line2);background:transparent;color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;padding:0 14px;font-family:inherit}
+.ft-ghost.sm{min-height:34px;font-size:13px;padding:0 10px;border-radius:10px}
+#fitChat:not([hidden]){display:flex;flex-direction:column;gap:10px}
+.ft-coach{display:flex;align-items:center;gap:10px;padding:0 2px}
+.ft-av{width:34px;height:34px;border-radius:50%;border:1px solid var(--acc);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.ft-log{display:flex;flex-direction:column;gap:8px}
+.ft-me{align-self:flex-end;max-width:84%;background:#1F2025;border-radius:18px 18px 6px 18px;padding:9px 13px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.ft-ai{align-self:flex-start;max-width:90%;background:var(--card);border-radius:6px 18px 18px 18px;padding:10px 13px 4px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.ft-ai .spk{display:block;margin:0 -8px 0 auto;border:none;background:none;color:var(--mut);min-height:32px;min-width:40px;cursor:pointer;font-size:14px}
+.ft-note{align-self:center;display:flex;align-items:center;gap:8px;max-width:94%;border:1px solid var(--line);border-radius:14px;padding:7px 12px;font-size:13px;color:var(--sub);background:transparent;cursor:pointer;text-align:left;font-family:inherit}
+.ft-note .k{color:var(--acc)}
+.ft-day{align-self:center;font-size:12px;color:var(--mut);padding:6px 0 2px}
+.ft-old{align-self:center;border:none;background:none;color:var(--mut);font-size:13px;min-height:36px;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+.ft-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.ft-chips::-webkit-scrollbar{display:none}.ft-chips:empty{display:none}
+.ft-chips button{flex-shrink:0;min-height:36px;border-radius:18px;border:1px solid var(--line2);background:transparent;color:var(--sub);font-size:13px;padding:0 12px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.ft-form{display:flex;gap:8px;align-items:flex-end}
+.ft-list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.ft-head{padding:14px 16px}
+.ft-head h3{margin:0;font-size:17px;line-height:1.4}
+.ft-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line);min-height:56px;list-style:none;cursor:pointer}
+.ft-row::-webkit-details-marker{display:none}
+.ft-row .mid{flex:1;min-width:0}.ft-row .mid b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-dchip{width:34px;height:34px;border-radius:10px;background:#1F2025;color:var(--sub);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.ft-dchip.on{background:var(--acc);color:var(--bg)}
+.ft-chev{color:var(--mut);font-size:13px;transition:transform .2s}details[open]>summary .ft-chev{transform:rotate(90deg)}
+.ft-dd{padding:0 16px 12px 62px;font-size:14px;color:var(--sub);line-height:1.7}
+.ft-dd .mv{display:flex;justify-content:space-between;gap:10px}.ft-dd .mv span:last-child{color:var(--mut);white-space:nowrap}
+.ft-tips>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:28px;font-weight:700}.ft-tips>summary::-webkit-details-marker{display:none}
+.ft-tips p{margin:10px 0 0;color:var(--sub);font-size:14px;line-height:1.65}
+.ft-sess .bar{margin:10px 0 4px}
+.ft-adv{display:block;width:100%;text-align:left;border:none;border-top:1px solid var(--line);background:none;color:var(--sub);font-size:13px;line-height:1.55;padding:10px 0 0;margin-top:10px;cursor:pointer;font-family:inherit}
+.ft-adv b{color:var(--txt)}.ft-adv .go{color:var(--acc);font-weight:600;white-space:nowrap}
+.ft-ex{padding:12px 16px;border-top:1px solid var(--line)}.ft-ex:first-child{border-top:none}
+.ft-exh{display:flex;gap:12px;align-items:flex-start}
+.ft-n{width:24px;color:var(--mut);font-size:13px;font-weight:700;padding-top:2px;flex-shrink:0}
+.ft-exm{flex:1;min-width:0}.ft-exm b{display:block;font-size:15px;line-height:1.4}
+.ft-sr{color:var(--acc2);font-size:14px;white-space:nowrap;padding-top:2px}
+.ft-sets{display:flex;align-items:center;gap:8px;margin:10px 0 0 36px;flex-wrap:wrap}
+.ft-set{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--sub);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.ft-set[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.ft-ic{min-height:36px;border:none;background:none;color:var(--mut);font-size:13px;cursor:pointer;padding:0 6px;font-family:inherit}
+.ft-ic[aria-expanded="true"]{color:var(--acc)}
+.ft-cue{margin:8px 0 0 36px;font-size:13px;color:var(--sub);line-height:1.6;white-space:normal}
+.ft-foot{display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
 <body>
@@ -598,23 +651,19 @@ nav .nb[aria-current="page"]{color:var(--acc);font-weight:600}
 </section>
 
 <section class="view" id="v-fit" hidden>
-  <div class="seg" role="tablist" aria-label="เทรนเนอร์"><button type="button" role="tab" id="fChat" aria-selected="true">💬 คุยกับโค้ช</button><button type="button" role="tab" id="fPlan" aria-selected="false">📋 ตารางของฉัน</button><button type="button" role="tab" id="fToday" aria-selected="false">🏋️ เล่นวันนี้</button><button type="button" role="tab" id="fFood" aria-selected="false">🍱 การกิน</button></div>
+  <div class="ft-tabs" role="tablist" aria-label="เทรนเนอร์"><button type="button" role="tab" id="fChat" aria-selected="true">โค้ช</button><button type="button" role="tab" id="fPlan" aria-selected="false">ตาราง</button><button type="button" role="tab" id="fToday" aria-selected="false">วันนี้</button><button type="button" role="tab" id="fFood" aria-selected="false">อาหาร</button></div>
   <div id="fitBody" aria-live="polite"></div>
   <div id="fitChat">
-    <div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px">
-      <div class="num" aria-hidden="true" style="width:46px;height:46px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600">K</div>
-      <div style="flex:1"><b>โค้ชไค</b><div class="k">เทรนเนอร์ AI · คุยก่อน แล้วค่อยจัดตาราง</div></div>
-      <button type="button" class="pill" id="fitNew" style="min-height:36px">＋ ใหม่</button>
-    </div>
-    <div id="fitLog" style="display:flex;flex-direction:column;gap:10px;margin-top:12px" aria-live="polite"></div>
-    <div class="chips2" id="fitSugg" style="margin-top:10px"></div>
-    <form id="fitForm" style="display:flex;gap:8px;align-items:flex-end;margin-top:10px">
+    <div class="ft-coach"><div class="ft-av" aria-hidden="true">K</div><div style="flex:1;min-width:0"><b>โค้ชไค</b><div class="k">จำแชทเก่าได้</div></div><button type="button" class="ft-link" id="fitNew">เริ่มเรื่องใหม่</button></div>
+    <div id="fitLog" class="ft-log" aria-live="polite"></div>
+    <div class="ft-chips" id="fitSugg"></div>
+    <form id="fitForm" class="ft-form">
       <label for="fitIn" class="sr">ข้อความถึงโค้ช</label>
-      <textarea id="fitIn" rows="1" placeholder="อยากได้แบบไหน เล่าให้โค้ชฟัง…" style="flex:1;resize:none;min-height:50px;max-height:140px"></textarea>
+      <textarea id="fitIn" rows="1" placeholder="พิมพ์ถึงโค้ช…" style="flex:1;resize:none;min-height:48px;max-height:140px"></textarea>
       <button type="submit" class="ibtn on" aria-label="ส่ง"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
-    <button type="button" class="btn" id="fitBuild" style="width:100%;margin-top:10px">📋 ให้โค้ชจัดตารางจากที่คุยกัน</button>
-    <p class="k" id="fitNote" style="margin:8px 0 0;line-height:1.6"></p>
+    <button type="button" class="ft-ghost" id="fitBuild" style="width:100%">จัดตารางสัปดาห์จากแชทนี้</button>
+    <p class="k" id="fitNote" style="margin:0;line-height:1.6;white-space:normal"></p>
   </div>
   <div id="fitPlanBox" hidden></div>
   <div id="fitTodayBox" hidden></div>
@@ -1173,18 +1222,19 @@ function fitView(pd){if(!pd)return pd;var b=bodyToday(),L=fitLoad(b);
   return Object.assign({},pd,{lighter:true,exercises:pd.exercises.map(function(e){return Object.assign({},e,{sets:e.sets>2?e.sets-1:e.sets,rest:e.rest+30});})});}
 function renderFitBody(){
   var el=$('fitBody');if(!el)return;var b=bodyToday();
-  // the full question sits on "เล่นวันนี้" and the chat; the plan and food tabs only get a one-line nudge
-  if(!b&&!FB.open&&(FIT.tab==='plan'||FIT.tab==='food')){el.innerHTML='<button type="button" class="card fb-sum" data-fb="open" style="width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit"><span>🩺 วันนี้ร่างกายเป็นยังไง? บอกโค้ชก่อนเล่น</span><span class="k">›</span></button>';return;}
-  if(b&&!FB.edit){var f=FIT_FEEL[b.feel];el.innerHTML='<div class="card fb-sum"><span>วันนี้: '+f[0]+' '+esc(f[1])+(b.feel==='sore'&&b.sore.length?' ('+esc(b.sore.join(', '))+')':'')+' · เล่นติดกัน '+b.streak+' วัน</span><button type="button" class="pill" data-fb="edit" style="min-height:34px">แก้</button></div>';return;}
+  // only "วันนี้" asks in full; the other tabs get one quiet line
+  if(!b&&!FB.open&&FIT.tab!=='today'){el.innerHTML='<button type="button" class="ft-status" data-fb="open"><span class="dot"></span><span class="tx">วันนี้ร่างกายเป็นยังไง? บอกโค้ชก่อนเล่น</span><span class="ft-link">บอก</span></button>';return;}
+  if(b&&!FB.edit){var L=fitLoad(b),col=L==='rest'?'var(--bad)':L==='light'?'var(--acc)':'#7FB685';
+    el.innerHTML='<div class="ft-status"><span class="dot" style="background:'+col+'"></span><span class="tx">วันนี้ '+esc(FIT_FEEL[b.feel][1])+(b.feel==='sore'&&b.sore.length?' ('+esc(b.sore.join(', '))+')':'')+' · ติดกัน '+b.streak+' วัน · '+FIT_LOAD_TH[L]+'</span><button type="button" class="ft-link" data-fb="edit">แก้</button></div>';return;}
   if(FB.edit&&b&&FB.feel==null){FB.feel=b.feel;FB.sore=(b.sore||[]).slice();FB.streak=b.streak;}
   var auto=gymStreakBefore();if(FB.streak==null)FB.streak=auto;
-  var h='<div class="card"><b>วันนี้ร่างกายเป็นยังไง?</b><div class="k" style="margin-top:2px">โค้ชจะปรับความหนักของวันนี้ให้ตามนี้</div><div class="fb-row" role="group" aria-label="สภาพร่างกายวันนี้">'+
+  var h='<div class="card" style="padding:14px 16px"><b>วันนี้ร่างกายเป็นยังไง?</b><div class="fb-row fb-grid" role="group" aria-label="สภาพร่างกายวันนี้">'+
     Object.keys(FIT_FEEL).map(function(k){return '<button type="button" data-fbf="'+k+'" aria-pressed="'+(FB.feel===k)+'">'+FIT_FEEL[k][0]+' '+FIT_FEEL[k][1]+'</button>';}).join('')+'</div>';
-  if(FB.feel==='sore')h+='<div class="k" style="margin-top:10px">เมื่อยตรงไหน (เลือกได้หลายที่)</div><div class="fb-row" role="group" aria-label="เมื่อยตรงไหน">'+FIT_SORE.map(function(a){return '<button type="button" data-fbs="'+a+'" aria-pressed="'+(FB.sore.indexOf(a)>=0)+'">'+a+'</button>';}).join('')+'</div>';
-  h+='<div class="k" style="margin-top:10px">ออกกำลังกายติดกันมากี่วันแล้ว (ไม่นับวันนี้) · แอปนับได้ '+auto+' วัน</div><div class="fb-row" role="group" aria-label="ออกกำลังกายติดกันกี่วัน">'+
+  if(FB.feel==='sore')h+='<div class="k" style="margin-top:10px">เมื่อยตรงไหน</div><div class="fb-row" role="group" aria-label="เมื่อยตรงไหน">'+FIT_SORE.map(function(a){return '<button type="button" data-fbs="'+a+'" aria-pressed="'+(FB.sore.indexOf(a)>=0)+'">'+a+'</button>';}).join('')+'</div>';
+  h+='<div class="k" style="margin-top:10px">ออกกำลังกายติดกันมากี่วันแล้ว ไม่นับวันนี้ (แอปนับได้ '+auto+')</div><div class="fb-row" role="group" aria-label="ออกกำลังกายติดกันกี่วัน">'+
     [0,1,2,3,4,5].map(function(n){return '<button type="button" data-fbn="'+n+'" aria-pressed="'+(n===5?FB.streak>=5:FB.streak===n)+'">'+(n===5?'5+':n)+'</button>';}).join('')+'</div>';
   var ok=FB.feel&&(FB.feel!=='sore'||FB.sore.length);
-  h+='<button type="button" class="btn" data-fb="save" style="width:100%;margin-top:12px"'+(ok?'':' disabled')+'>บันทึก แล้วปรับให้ตามนี้</button></div>';
+  h+='<button type="button" class="btn" data-fb="save" style="width:100%;margin-top:12px"'+(ok?'':' disabled')+'>บันทึก</button></div>';
   el.innerHTML=h;
 }
 function fitLoadMsg(){var L=fitLoad();return L==='rest'?'วันนี้ควรพักหรือเล่นเบา ๆ':L==='light'?'วันนี้ปรับให้เบาลงแล้ว':L==='push'?'ฟิตดี เล่นเต็มที่ได้เลย':'โอเค เล่นตามแผน';}
@@ -1195,11 +1245,16 @@ var FIT_TODAY_RE=/วันนี้.{0,24}(จะ|อยาก|ขอ|เล่
 var FIT_NOT_RE=/(ไม่|พัก|เหนื่อย|ป่วย|เจ็บ|ขี้เกียจ).{0,6}(เล่น|ไหว|ออกกำลัง)/;
 var FIT_PLAN_RE=/(จัด|ทำ|สร้าง|ปรับ|เปลี่ยน|แก้|ขอ|อยากได้)\s*(ตาราง|โปรแกรม|แผน)/;
 function fitIntent(t){t=String(t||'');if(FIT_TODAY_RE.test(t)&&!FIT_NOT_RE.test(t))return 'today';if(FIT_PLAN_RE.test(t))return 'plan';return '';}
-function fitTalk(n){return FIT.chat.filter(function(m){return m.content!=='…';}).slice(-(n||40)).map(function(m){return (m.role==='user'?'ผู้ใช้: ':'โค้ช: ')+m.content;}).join('\n').slice(-8000);}
+/* chat is kept (doc fitchat): what the model sees starts after the last "เริ่มเรื่องใหม่" break */
+function fitCtxMsgs(){var i=FIT.chat.length-1;for(;i>=0;i--)if(FIT.chat[i].kind==='brk')break;return FIT.chat.slice(i+1).filter(function(m){return m.kind!=='brk'&&m.content!=='…';});}
+function fitMsgDay(m){return m.t?dkey(new Date(m.t)):S.key;}
+function fitDayLabel(k){if(k===S.key)return 'วันนี้';if(k===dkey(addDays(S.now,-1)))return 'เมื่อวาน';var d=new Date(k+'T12:00:00');return TH_SHORT[d.getDay()]+'. '+d.getDate()+' '+TH_MON[d.getMonth()];}
+function fitSave(){writeDoc('fitchat',{msgs:FIT.chat.filter(function(m){return m.content!=='…';}).slice(-150)});}
+function fitTalk(n){return fitCtxMsgs().slice(-(n||40)).map(function(m){return (m.role==='user'?'ผู้ใช้: ':'โค้ช: ')+(fitMsgDay(m)!==S.key?'('+fitDayLabel(fitMsgDay(m))+') ':'')+m.content;}).join('\n').slice(-8000);}
 function planDay(wd,k){if(k==null&&wd===S.now.getDay())k=S.key;var x=FIT.extra;if(x&&x.day&&x.date===k)return x.day;
   var p=FIT.plan;if(!p||!Array.isArray(p.days))return null;return p.days.filter(function(d){return d.day===wd;})[0]||null;}
 function applyPlanDays(){if(FIT.plan&&Array.isArray(FIT.plan.days)&&FIT.plan.days.length){GYM_DAYS=FIT.plan.days.map(function(d){return d.day;});}}
-function fitOpener(){return FIT.plan?(bodyToday()?'กลับมาแล้ว! อยากปรับตารางตรงไหน หรือมีคำถามเรื่องท่าไหนไหม':'กลับมาแล้ว! ก่อนอื่น วันนี้ร่างกายเป็นไงบ้าง ฟิต ปกติ หรือเมื่อยตรงไหน กดบอกที่การ์ดด้านบนได้เลย แล้วโค้ชจะปรับวันนี้ให้'):'สวัสดี โค้ชไคเอง 💪 ก่อนจัดตาราง ขอรู้จักกันหน่อย เป้าหมายหลักของเธอคืออะไร ลดไขมัน เพิ่มกล้าม ฟิตขึ้น หรืออยากสุขภาพดีเฉย ๆ?\n\nแล้วจะเล่นที่ไหน บ้าน ยิม หรือสวนสาธารณะ?';}
+function fitOpener(){return FIT.plan?(bodyToday()?'มีอะไรให้ช่วยวันนี้ ถามเรื่องท่า ขอเซสชันวันนี้ หรืออยากปรับตารางก็บอกได้':'วันนี้ร่างกายเป็นไงบ้าง ฟิต ปกติ หรือเมื่อยตรงไหน แตะ "บอก" ด้านบน หรือพิมพ์บอกโค้ชก็ได้'):'สวัสดี โค้ชไคเอง ก่อนจัดตาราง ขอรู้จักกันหน่อย เป้าหมายหลักคืออะไร ลดไขมัน เพิ่มกล้าม ฟิตขึ้น หรืออยากสุขภาพดี?\n\nแล้วจะเล่นที่ไหน บ้าน ยิม หรือสวนสาธารณะ?';}
 function renderFit(){
   if(!$('v-fit'))return;
   ['chat','plan','today','food'].forEach(function(t){var b=$('f'+t[0].toUpperCase()+t.slice(1));b.setAttribute('aria-selected',FIT.tab===t);});
@@ -1208,22 +1263,32 @@ function renderFit(){
   renderFitBody();
   if(FIT.tab==='chat')renderFitChat();else if(FIT.tab==='plan')renderFitPlan();else if(FIT.tab==='food')renderFood();else renderFitToday();
 }
+function fitMsgHtml(m,i){
+  if(m.kind==='brk')return '<div class="ft-day">เริ่มเรื่องใหม่</div>';
+  if(m.role==='user')return '<div class="ft-me">'+esc(m.content)+'</div>';
+  if(m.kind==='note')return '<button type="button" class="ft-note" data-note="'+esc(m.go||'')+'"><span>'+esc(m.content)+'</span>'+(m.go?'<span class="k">ดู ›</span>':'')+'</button>';
+  if(m.content==='…')return '<div class="ft-ai"><span class="dots" aria-label="โค้ชกำลังพิมพ์"><i></i><i></i><i></i></span></div>';
+  return '<div class="ft-ai"><span class="fitA">'+esc(m.content)+'</span><button type="button" class="spk" data-fs="'+i+'" aria-label="ฟังคำตอบ">🔊</button></div>';
+}
 function renderFitChat(){
-  if(!FIT.chat.length)FIT.chat.push({role:'assistant',content:fitOpener()});
-  $('fitLog').innerHTML=FIT.chat.map(function(m,i){
-    if(m.role==='user')return '<div style="align-self:flex-end;max-width:85%;background:#1B1C20;border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:15px;line-height:1.55;white-space:pre-wrap">'+esc(m.content)+'</div>';
-    var body=m.content==='…'?'<span class="dots" aria-label="โค้ชกำลังพิมพ์"><i></i><i></i><i></i></span>':esc(m.content);
-    return '<div style="align-self:flex-start;max-width:92%;background:var(--card);border:1px solid #3D2F14;border-radius:4px 18px 18px 18px;padding:12px 14px;font-size:15px;line-height:1.65;white-space:pre-wrap"><span class="fitA">'+body+'</span>'+(m.content!=='…'?'<div class="mact"><button type="button" data-fs="'+i+'" aria-label="ฟังคำตอบ">🔊 ฟัง</button></div>':'')+'</div>';
-  }).join('');
+  var h=[],old=0,last=null,today=S.key,opened=false,userToday=FIT.chat.some(function(m){return m.role==='user'&&m.kind!=='note'&&fitMsgDay(m)===today;});
+  FIT.chat.forEach(function(m){if(fitMsgDay(m)!==today)old++;});
+  if(old)h.push('<button type="button" class="ft-old" data-old="1" aria-expanded="'+!!FIT.showOld+'">'+(FIT.showOld?'ซ่อนแชทก่อนหน้า':'ดูแชทก่อนหน้า ('+old+')')+'</button>');
+  var opener=function(){if(opened||userToday)return;opened=true;h.push('<div class="ft-ai"><span>'+esc(fitOpener())+'</span><button type="button" class="spk" data-fs="op" aria-label="ฟัง">🔊</button></div>');};
+  FIT.chat.forEach(function(m,i){var k=fitMsgDay(m);if(k!==today&&!FIT.showOld)return;
+    if(k!==last){h.push('<div class="ft-day">'+fitDayLabel(k)+'</div>');last=k;}
+    if(k===today)opener();h.push(fitMsgHtml(m,i));});
+  if(!opened&&!userToday){if(last!==today)h.push('<div class="ft-day">วันนี้</div>');opener();}
+  $('fitLog').innerHTML=h.join('');
   $('fitSugg').innerHTML=(!FIT.busy&&FIT.sugg.length)?FIT.sugg.map(function(x,i){return '<button type="button" data-fg="'+i+'">'+esc(x)+'</button>';}).join(''):'';
-  $('fitBuild').textContent=FIT.plan?'📋 ให้โค้ชปรับตารางจากที่คุยกัน':'📋 ให้โค้ชจัดตารางจากที่คุยกัน';
+  $('fitBuild').textContent=FIT.plan?'ปรับตารางสัปดาห์จากแชทนี้':'จัดตารางสัปดาห์จากแชทนี้';
 }
 async function fitSend(t){
   t=(t||'').trim();if(!t||FIT.busy)return;
-  if(!sample||sampleOff){FIT.chat.push({role:'user',content:t},{role:'assistant',content:'โหมดเทรนเนอร์ต้องใช้ Claude ตอนนี้ยังเรียกใช้ไม่ได้ ลองใหม่ หรือกดอนุญาตตอนแอปถามนะ'});renderFitChat();return;}
-  FIT.sugg=[];FIT.chat.push({role:'user',content:t});var slot={role:'assistant',content:'…'};FIT.chat.push(slot);FIT.busy=true;renderFitChat();window.scrollTo(0,document.body.scrollHeight);
+  if(!sample||sampleOff){FIT.chat.push({role:'user',content:t,t:Date.now()},{role:'assistant',content:'ตอนนี้เรียกใช้ AI ไม่ได้ ลองใหม่อีกครั้งนะ',t:Date.now()});renderFitChat();return;}
+  FIT.sugg=[];FIT.chat.push({role:'user',content:t,t:Date.now()});var slot={role:'assistant',content:'…',t:Date.now()};FIT.chat.push(slot);FIT.busy=true;renderFitChat();window.scrollTo(0,document.body.scrollHeight);
   var ctx=COACH_SYS+fitNowCtx()+(FIT.plan?'\nตารางปัจจุบันของผู้ใช้ (JSON): '+JSON.stringify(FIT.plan).slice(0,6000):'')+'\nข้อมูลสัปดาห์นี้: '+JSON.stringify(weekStats());
-  var hist=FIT.chat.slice(0,-1).slice(-16),msgs=hist.map(function(m,i){return {role:m.role,content:i===0&&m.role==='user'?ctx+'\n\n---\n'+m.content:m.content};});
+  var hist=fitCtxMsgs().slice(-16),msgs=hist.map(function(m,i){var c=(fitMsgDay(m)!==S.key?'('+fitDayLabel(fitMsgDay(m))+') ':'')+m.content;return {role:m.role,content:i===0&&m.role==='user'?ctx+'\n\n---\n'+c:c};});
   if(msgs[0].role!=='user')msgs.unshift({role:'user',content:ctx+'\n\n(เริ่มคุย)'});
   var first=true,act='';
   try{var r=await sample(msgs,{cache:false,modelTier:'default',onText:function(o){var vis=o.text.split('>>')[0].replace(FIT_MARK,'').trim();if(!vis)return;slot.content=vis;if(first){first=false;renderFitChat();}else{var els=document.querySelectorAll('.fitA');if(els.length)els[els.length-1].textContent=vis;}}});
@@ -1233,7 +1298,7 @@ async function fitSend(t){
     // the coach asks for the action with a marker; if it forgot, a clear request still counts unless it is asking a question back
     act=mk?(mk[1]==='PLAN'?'plan':'today'):(!/[?？]\s*$/.test(slot.content)?fitIntent(t):'');}
   catch(e){if(e&&e.code==='not_granted')sampleOff=true;slot.content=e&&e.code==='rate_limited'?'รอสักครู่แล้วส่งใหม่นะ':'ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ';}
-  FIT.busy=false;renderFitChat();window.scrollTo(0,document.body.scrollHeight);
+  FIT.busy=false;fitSave();renderFitChat();window.scrollTo(0,document.body.scrollHeight);
   if(act==='today')fitTodayRun(t);else if(act==='plan')fitBuildRun(true);
 }
 function cleanDay(d,wd){
@@ -1265,20 +1330,20 @@ async function fitBuildRun(fromChat){
   if(FIT.busy)return;if(!sample||sampleOff){$('fitNote').textContent='ต้องใช้ AI ในการจัดตาราง';return;}
   if(FIT.chat.filter(function(m){return m.role==='user';}).length<1){$('fitNote').textContent='คุยกับโค้ชก่อนสัก 2–3 ข้อความ โค้ชจะได้จัดตารางให้ตรงกับเธอ';return;}
   var b=$('fitBuild'),slot=null;b.disabled=true;FIT.busy=true;$('fitNote').textContent='โค้ชกำลังจัดตาราง… อาจใช้เวลาสักครู่';
-  if(fromChat){slot={role:'assistant',content:'…'};FIT.chat.push(slot);renderFitChat();}
+  if(fromChat){slot={role:'assistant',content:'…',t:Date.now()};FIT.chat.push(slot);renderFitChat();}
   try{var pr=fitPlanPrompt(),p=cleanPlan(await sample.json(pr,{ms:25000}));
     if(p&&thinDays(p)){try{var p2=cleanPlan(await sample.json(pr+'\n\nรอบก่อนบางวันมีไม่ถึง 4 ท่า ทุกวันต้องมี 4-6 ท่า',{ms:25000}));if(p2&&thinDays(p2)<thinDays(p))p=p2;}catch(e2){}}
     if(!p)throw new Error('bad');FIT.plan=p;applyPlanDays();writeDoc('fitplan',p);$('fitNote').textContent='';
-    var msg='✅ จัดตารางใหม่แล้ว '+p.days.length+' วัน/สัปดาห์ ('+p.days.map(function(d){return TH_SHORT[d.day]+'.';}).join(' ')+') ดูที่แท็บ 📋 ตารางของฉัน';
-    if(slot){slot.content=msg;toast('จัดตารางเสร็จแล้ว','เปิด',function(){FIT.tab='plan';renderFit();});}else FIT.tab='plan';
+    var msg='จัดตารางใหม่แล้ว · '+p.days.length+' วัน/สัปดาห์ ('+p.days.map(function(d){return TH_SHORT[d.day]+'.';}).join(' ')+')';
+    if(slot){slot.content=msg;slot.kind='note';slot.go='plan';fitSave();toast('จัดตารางเสร็จแล้ว','เปิด',function(){FIT.tab='plan';renderFit();});}else FIT.tab='plan';
     FIT.busy=false;render();say('จัดตารางเสร็จแล้ว ลองดูในแท็บตารางของฉันนะ');}
-  catch(e){var m=e&&e.code==='rate_limited'?'เรียกบ่อยไป รอสักครู่แล้วลองใหม่':'จัดตารางไม่สำเร็จ ลองคุยรายละเอียดเพิ่มอีกนิดแล้วกดใหม่';$('fitNote').textContent=m;if(slot)slot.content=m;if(e&&e.code==='not_granted')sampleOff=true;FIT.busy=false;renderFit();}
+  catch(e){var m=e&&e.code==='rate_limited'?'เรียกบ่อยไป รอสักครู่แล้วลองใหม่':'จัดตารางไม่สำเร็จ ลองคุยรายละเอียดเพิ่มอีกนิดแล้วกดใหม่';$('fitNote').textContent=m;if(slot){slot.content=m;fitSave();}if(e&&e.code==='not_granted')sampleOff=true;FIT.busy=false;renderFit();}
   b.disabled=false;
 }
 /* today's one-off session: what the user said they'll do today goes into "เล่นวันนี้", whatever the weekly plan says */
 async function fitTodayRun(req){
   if(FIT.busy||!sample||sampleOff)return;
-  var wd=S.now.getDay(),slot={role:'assistant',content:'…'};FIT.chat.push(slot);FIT.busy=true;renderFitChat();
+  var wd=S.now.getDay(),slot={role:'assistant',content:'…',t:Date.now()};FIT.chat.push(slot);FIT.busy=true;renderFitChat();
   var pr=COACH_ME+COACH_RULES+fitNowCtx()+'\n\nจัดเซสชันออกกำลังกายสำหรับวันนี้ (วัน'+TH_DAYS[wd]+') ตามที่ผู้ใช้ขอในบทสนทนา\n'+
     '- ทำตามสิ่งที่ผู้ใช้อยากเล่นวันนี้ แล้วเติมท่าที่เข้ากันให้ครบ 4-6 ท่า (ไม่ใช่แค่ 2 ท่า)\n'+
     '- ปรับตามสภาพร่างกายวันนี้: เมื่อยมัดไหนให้เลี่ยงมัดนั้น เพลียหรือเล่นติดกันหลายวันให้ลดความหนัก ถ้าควรพักให้เป็นโปรแกรมฟื้นฟูเบา ๆ 15-25 นาที\n'+
@@ -1290,10 +1355,10 @@ async function fitTodayRun(req){
     if(d&&d.exercises.length<4){try{var d2=cleanDay(await sample.json(pr+'\n\nรอบก่อนมีไม่ถึง 4 ท่า ต้องมี 4-6 ท่า',{ms:25000}),wd);if(d2&&d2.exercises.length>d.exercises.length)d=d2;}catch(e2){}}
     if(!d)throw new Error('bad');d.extra=true;if(bodyToday())d.forBody=bodyKey();FIT.extra={date:S.key,day:d};writeDoc('fitextra',FIT.extra);
     if(FIT.prog[S.key]){delete FIT.prog[S.key];writeDoc('fitprog',FIT.prog);}
-    slot.content='✅ ใส่เซสชันวันนี้ "'+d.title+'" '+d.exercises.length+' ท่า ~'+d.minutes+' นาที ไว้ในแท็บ 🏋️ เล่นวันนี้ แล้ว ตอนเล่นติ๊กเซ็ตได้เลย';
+    slot.content='เซสชันวันนี้พร้อมแล้ว · '+d.title+' · '+d.exercises.length+' ท่า ~'+d.minutes+' นาที';slot.kind='note';slot.go='today';
     toast('จัดเซสชันวันนี้แล้ว','เปิด',function(){FIT.tab='today';renderFit();});}
   catch(e){slot.content='ยังจัดเซสชันวันนี้ไม่สำเร็จ ลองพิมพ์ใหม่อีกครั้งนะ';if(e&&e.code==='not_granted')sampleOff=true;}
-  FIT.busy=false;render();
+  FIT.busy=false;fitSave();render();
 }
 $('fitBuild').onclick=function(){fitBuildRun(false);};
 $('fitBody').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
@@ -1305,38 +1370,43 @@ $('fitBody').addEventListener('click',function(e){var t=e.target.closest('button
   else if(t.dataset.fb==='save'){if(!FB.feel)return;S.day.body={feel:FB.feel,sore:FB.feel==='sore'?FB.sore.slice():[],streak:FB.streak==null?gymStreakBefore():FB.streak,at:pad(S.now.getHours())+':'+pad(S.now.getMinutes())};saveDay();
     FB={feel:null,sore:[],streak:null,edit:false,open:false};if(FIT.tab!=='chat'&&planDay(S.now.getDay()))FIT.tab='today';renderFit();toast(fitLoadMsg());return;}
   renderFitBody();});
-function exHtml(e,i,pid){
-  return '<div style="border-top:1px solid var(--line);padding:10px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+(i+1)+'. '+esc(e.th||e.name)+'</b><span class="num" style="color:var(--acc);white-space:nowrap">'+e.sets+' × '+esc(e.reps)+'</span></div><div class="k">'+esc(e.name)+' · พัก '+e.rest+' วิ</div>'+(e.cue?'<div style="font-size:13px;color:var(--sub);line-height:1.6;margin-top:4px">'+esc(e.cue)+'</div>':'')+(e.easier?'<div class="k" style="margin-top:2px">ง่ายกว่า: '+esc(e.easier)+'</div>':'')+'</div>';
-}
 function renderFitPlan(){
-  var p=FIT.plan,box=$('fitPlanBox');
-  if(!p){box.innerHTML='<div class="card" style="text-align:center;color:var(--sub)">ยังไม่มีตาราง คุยกับโค้ชก่อน แล้วกด "ให้โค้ชจัดตาราง"</div>';return;}
-  var h='<div class="card"><div class="k">เป้าหมาย</div><b style="font-size:17px">'+esc(p.goal)+'</b><div class="k" style="margin-top:4px">'+esc(p.place)+' · แผน '+p.weeks+' สัปดาห์ · '+p.days.length+' วัน/สัปดาห์</div></div>';
+  var p=FIT.plan,box=$('fitPlanBox'),wd=S.now.getDay();
+  if(!p){box.innerHTML='<div class="card" style="text-align:center;color:var(--sub)">ยังไม่มีตาราง คุยกับโค้ชก่อน แล้วค่อยให้โค้ชจัดตาราง</div><button type="button" class="ft-ghost" data-tune="1" style="width:100%">ไปคุยกับโค้ช</button>';return;}
   var xd=FIT.extra&&FIT.extra.date===S.key&&FIT.extra.day;
-  if(xd)h+='<button type="button" class="card" id="fitXGo" style="display:block;width:100%;text-align:left;border-color:var(--acc);cursor:pointer;color:inherit;font:inherit"><div class="k">วันนี้ วัน'+TH_DAYS[S.now.getDay()]+' · นอกตารางประจำ</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px"><b>✨ '+esc(xd.title)+'</b><span class="k" style="white-space:nowrap">'+xd.exercises.length+' ท่า · '+xd.minutes+' นาที ›</span></div></button>';
-  h+=p.days.map(function(d){return '<details class="card" style="padding:12px 16px"'+(d.day===S.now.getDay()&&!xd?' open':'')+'><summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:32px;list-style:none"><b>'+TH_DAYS[d.day]+' · '+esc(d.title)+'</b><span class="k">'+d.exercises.length+' ท่า · '+d.minutes+' นาที</span></summary>'+(d.warmup?'<div class="k" style="margin:6px 0">🔥 วอร์มอัพ: '+esc(d.warmup)+'</div>':'')+d.exercises.map(function(e,i){return exHtml(e,i);}).join('')+(d.cooldown?'<div class="k" style="margin-top:6px">🧊 คูลดาวน์: '+esc(d.cooldown)+'</div>':'')+'</details>';}).join('');
-  if(p.progression)h+='<div class="card"><b>📈 เพิ่มความหนักยังไง</b><div style="color:var(--sub);line-height:1.65;margin-top:4px;font-size:14px">'+esc(p.progression)+'</div></div>';
-  if(p.results)h+='<div class="card"><b>⏳ จะเห็นผลเมื่อไหร่</b><div style="color:var(--sub);line-height:1.65;margin-top:4px;font-size:14px">'+esc(p.results)+'</div></div>';
-  if(p.tips.length)h+='<div class="card"><b>💡 เคล็ดลับ</b>'+p.tips.map(function(t){return '<div style="color:var(--sub);font-size:14px;line-height:1.6;margin-top:4px">- '+esc(t)+'</div>';}).join('')+'</div>';
+  var h='<div class="ft-list"><div class="ft-head"><div class="k">เป้าหมาย · '+esc(p.place||'')+' · '+p.weeks+' สัปดาห์ · '+p.days.length+' วัน/สัปดาห์</div><h3>'+esc(p.goal)+'</h3></div>';
+  if(xd)h+='<button type="button" class="ft-row" id="fitXGo" style="width:100%;border-left:none;border-right:none;border-bottom:none;background:none;color:inherit;font:inherit;text-align:left"><span class="ft-dchip on">'+TH_SHORT[wd]+'</span><span class="mid"><b>'+esc(xd.title)+'</b><span class="k">วันนี้ · นอกตารางประจำ</span></span><span class="k">'+xd.exercises.length+' ท่า · '+xd.minutes+' น.</span><span class="ft-chev">›</span></button>';
+  h+=p.days.map(function(d){var on=d.day===wd&&!xd;
+    return '<details><summary class="ft-row"><span class="ft-dchip'+(on?' on':'')+'">'+TH_SHORT[d.day]+'</span><span class="mid"><b>'+esc(d.title)+'</b>'+(on?'<span class="k">วันนี้</span>':'')+'</span><span class="k">'+d.exercises.length+' ท่า · '+d.minutes+' น.</span><span class="ft-chev">›</span></summary>'+
+      '<div class="ft-dd">'+(d.warmup?'<div class="k" style="white-space:normal">วอร์มอัพ: '+esc(d.warmup)+'</div>':'')+d.exercises.map(function(e,i){return '<div class="mv"><span>'+(i+1)+'. '+esc(e.th||e.name)+'</span><span>'+e.sets+' × '+esc(e.reps)+'</span></div>';}).join('')+(d.cooldown?'<div class="k" style="white-space:normal">คูลดาวน์: '+esc(d.cooldown)+'</div>':'')+'</div></details>';}).join('');
+  h+='</div>';
+  if(p.progression||p.results||p.tips.length)h+='<details class="card ft-tips"><summary>คำแนะนำจากโค้ช<span class="ft-chev">›</span></summary>'+(p.progression?'<p><b>เพิ่มความหนัก</b> · '+esc(p.progression)+'</p>':'')+(p.results?'<p><b>จะเห็นผลเมื่อไหร่</b> · '+esc(p.results)+'</p>':'')+(p.tips.length?'<p>'+p.tips.map(esc).join('<br>')+'</p>':'')+'</details>';
+  h+='<button type="button" class="ft-ghost" data-tune="1" style="width:100%">ปรับตารางกับโค้ช</button>';
   box.innerHTML=h;
 }
 function renderFitToday(){
-  var box=$('fitTodayBox'),pd=fitView(planDay(S.now.getDay()));
-  if(!FIT.plan){box.innerHTML='<div class="card" style="text-align:center;color:var(--sub)">ยังไม่มีตาราง คุยกับโค้ชก่อนนะ</div>';return;}
-  if(!pd){var nx=FIT.plan.days.filter(function(d){return ((d.day-S.now.getDay()+7)%7)>0;}).sort(function(a,b){return ((a.day-S.now.getDay()+7)%7)-((b.day-S.now.getDay()+7)%7);})[0];box.innerHTML='<div class="card" style="text-align:center"><div style="font-size:30px">😌</div><b>วันนี้วันพัก</b><div class="k" style="margin-top:6px">ยืดเหยียดเบา ๆ หรือเดินเล่นได้'+(nx?' · ครั้งต่อไป: '+TH_DAYS[nx.day]+' '+esc(nx.title):'')+'</div>'+restPresets()+'</div>';return;}
+  var box=$('fitTodayBox'),wd=S.now.getDay(),pd=fitView(planDay(wd));
+  if(!FIT.plan&&!pd){box.innerHTML='<div class="card" style="text-align:center;color:var(--sub)">ยังไม่มีตาราง คุยกับโค้ชก่อนนะ</div>';return;}
+  if(!pd){var nx=FIT.plan.days.filter(function(d){return ((d.day-wd+7)%7)>0;}).sort(function(a,b){return ((a.day-wd+7)%7)-((b.day-wd+7)%7);})[0];
+    box.innerHTML='<div class="card" style="text-align:center;padding:22px 16px"><b style="font-size:17px">วันนี้วันพัก</b><div class="k" style="margin-top:6px;white-space:normal">ยืดเหยียดเบา ๆ หรือเดินเล่นได้'+(nx?' · ครั้งต่อไป '+TH_DAYS[nx.day]+' '+esc(nx.title):'')+'</div><button type="button" class="ft-ghost sm" data-restq="60" style="margin-top:12px">⏱ จับเวลาพัก</button></div>';return;}
   var pr=FIT.prog[S.key]||(FIT.prog[S.key]={}),tot=0,done=0;
-  var h='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">'+esc(pd.title)+'</b><span class="k">~'+pd.minutes+' นาที</span></div>'+(pd.extra?'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span class="k">✨ เซสชันพิเศษวันนี้ จากที่คุยกับโค้ช</span><button type="button" class="pill" id="fitXOff" style="min-height:34px;white-space:nowrap">'+(FIT.plan&&FIT.plan.days.some(function(x){return x.day===S.now.getDay();})?'ใช้ตามตาราง':'ยกเลิก')+'</button></div>':'')+(pd.warmup?'<div class="k" style="margin-top:6px">🔥 วอร์มอัพก่อน: '+esc(pd.warmup)+'</div>':'')+'</div>';
-  h=h.replace(/<\/div>$/,'')+restPresets()+'</div>';
-  var bd=bodyToday(),L=fitLoad(bd),sh=soreHits(pd,bd);
-  if(bd){
-    if(pd.forBody===bodyKey(bd))h+='<div class="card fb-ad">✅ โค้ชจัดเซสชันนี้ตามสภาพร่างกายวันนี้แล้ว</div>';
-    else if(L==='rest')h+='<div class="card fb-ad" style="border-color:var(--brick)"><b>😴 วันนี้ควรพัก หรือเล่นเบา ๆ</b>'+esc(bodyReason(bd))+' · ท่าด้านล่างลดลงท่าละ 1 เซ็ต พักเพิ่ม 30 วิ ให้แล้ว<button type="button" class="btn" data-adj="rest" style="width:100%;margin-top:10px">ขอโปรแกรมฟื้นฟูเบา ๆ แทน</button></div>';
-    else if(L==='light')h+='<div class="card fb-ad" style="border-color:var(--acc)"><b>😣 วันนี้เล่นเบาลง</b>'+esc(bodyReason(bd))+' · ลดท่าละ 1 เซ็ต พักเพิ่ม 30 วิ ให้แล้ว'+(sh.length?' · เซสชันนี้ใช้'+esc(sh.join(', '))+'ที่เมื่อยอยู่ ให้โค้ชสลับท่าดีกว่า':'')+'<button type="button" class="btn" data-adj="light" style="width:100%;margin-top:10px">ให้โค้ชปรับเซสชันวันนี้</button></div>';
-    else if(L==='push')h+='<div class="card fb-ad">💪 ฟิตดี เล่นตามแผนได้เต็มที่ ถ้าฟอร์มยังดี เซ็ตสุดท้ายลองเพิ่มอีก 1-2 ครั้ง</div>';
+  pd.exercises.forEach(function(e,i){tot+=e.sets;done+=Math.min(pr[i]||0,e.sets);});
+  var bd=bodyToday(),L=fitLoad(bd),sh=soreHits(pd,bd),meta=['~'+pd.minutes+' นาที',pd.exercises.length+' ท่า'];
+  if(pd.extra)meta.push('นอกตารางประจำ');if(bd&&pd.forBody===bodyKey(bd))meta.push('จัดตามร่างกายวันนี้');
+  var h='<div class="card ft-sess"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h3 style="margin:0;font-size:17px;line-height:1.4">'+esc(pd.title)+'</h3><button type="button" class="ft-ghost sm" data-restq="60" aria-label="จับเวลาพัก 60 วินาที">⏱ พัก</button></div>'+
+    '<div class="k" style="white-space:normal;margin-top:2px">'+meta.join(' · ')+(pd.extra?' · <button type="button" class="ft-link" id="fitXOff" style="min-height:28px;padding:0">'+(FIT.plan&&FIT.plan.days.some(function(x){return x.day===wd;})?'ใช้ตามตาราง':'ยกเลิก')+'</button>':'')+'</div>'+
+    '<div class="bar"><i style="width:'+Math.round(done/Math.max(1,tot)*100)+'%"></i></div><div class="k">ทำแล้ว '+done+' / '+tot+' เซ็ต</div>'+
+    (pd.warmup?'<div class="k" style="white-space:normal;margin-top:8px">วอร์มอัพ: '+esc(pd.warmup)+'</div>':'');
+  if(bd&&pd.forBody!==bodyKey(bd)){
+    if(L==='rest')h+='<button type="button" class="ft-adv" data-adj="rest"><b>วันนี้ควรพัก</b> · '+esc(bodyReason(bd))+' · ลดท่าละ 1 เซ็ตให้แล้ว <span class="go">ขอโปรแกรมฟื้นฟู ›</span></button>';
+    else if(L==='light')h+='<button type="button" class="ft-adv" data-adj="light"><b>เบาลงวันนี้</b> · '+esc(bodyReason(bd))+' · ลดท่าละ 1 เซ็ต พักเพิ่ม 30 วิ'+(sh.length?' · มีท่าที่ใช้'+esc(sh.join(', '))+'ที่เมื่อย':'')+' <span class="go">ให้โค้ชปรับ ›</span></button>';
   }
-  pd.exercises.forEach(function(e,i){var got=pr[i]||0;tot+=e.sets;done+=Math.min(got,e.sets);
-    h+='<div class="card" style="padding:12px 16px">'+exHtml(e,i).replace('border-top:1px solid var(--line);padding:10px 0','padding:0')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+Array.from({length:e.sets}).map(function(_,k){var on=k<got;return '<button type="button" class="sw" data-set="'+i+':'+k+'" aria-pressed="'+on+'" aria-label="ท่า '+(i+1)+' เซ็ต '+(k+1)+'" style="width:auto;min-width:56px;height:44px;border-radius:12px;padding:0 10px;font-size:13px;font-weight:600;'+(on?'background:var(--acc);color:var(--bg)':'background:var(--bg);color:var(--sub);border:1px solid var(--line2)')+'">เซ็ต '+(k+1)+'</button>';}).join('')+'<button type="button" class="pill" data-hear="'+i+'" style="min-height:44px">🔊 วิธีทำ</button><button type="button" class="pill" data-rest="'+i+'" style="min-height:44px" aria-label="จับเวลาพัก '+e.rest+' วินาที">⏱ '+e.rest+' วิ</button></div></div>';});
-  h+='<div class="card" style="text-align:center"><div class="k">ทำแล้ว '+done+' / '+tot+' เซ็ต</div><div class="bar" style="margin:8px 0"><i style="width:'+Math.round(done/Math.max(1,tot)*100)+'%"></i></div>'+(pd.cooldown?'<div class="k">🧊 จบแล้วคูลดาวน์: '+esc(pd.cooldown)+'</div>':'')+'<button type="button" class="btn" id="fitDone" style="width:100%;margin-top:10px"'+(isDone('gym')?' disabled':'')+'>'+(isDone('gym')?'✓ บันทึกแล้ววันนี้':'จบการเล่นวันนี้')+'</button></div>';
+  h+='</div><div class="ft-list">'+pd.exercises.map(function(e,i){var got=pr[i]||0,open=!!(FIT.open&&FIT.open[i]);
+    return '<div class="ft-ex"><div class="ft-exh"><span class="ft-n">'+(i+1)+'</span><div class="ft-exm"><b>'+esc(e.th||e.name)+'</b><span class="k">'+esc(e.name)+' · พัก '+e.rest+' วิ</span></div><span class="ft-sr num">'+e.sets+' × '+esc(e.reps)+'</span></div>'+
+      '<div class="ft-sets">'+Array.from({length:e.sets}).map(function(_,k){return '<button type="button" class="ft-set" data-set="'+i+':'+k+'" aria-pressed="'+(k<got)+'" aria-label="ท่า '+(i+1)+' เซ็ต '+(k+1)+'">'+(k+1)+'</button>';}).join('')+
+      '<span style="flex:1"></span><button type="button" class="ft-ic" data-info="'+i+'" aria-expanded="'+open+'">วิธีทำ</button><button type="button" class="ft-ic" data-rest="'+i+'" aria-label="จับเวลาพัก '+e.rest+' วินาที">⏱ '+e.rest+'</button></div>'+
+      (open?'<div class="ft-cue">'+esc(e.cue||'')+(e.easier?'<div class="k" style="white-space:normal">ง่ายกว่า: '+esc(e.easier)+'</div>':'')+'<button type="button" class="ft-link" data-hear="'+i+'" style="padding:0">🔊 ฟัง</button></div>':'')+'</div>';}).join('')+'</div>';
+  h+='<div class="ft-foot">'+(pd.cooldown?'<div class="k" style="white-space:normal;padding:0 4px">จบแล้วคูลดาวน์: '+esc(pd.cooldown)+'</div>':'')+'<button type="button" class="btn" id="fitDone" style="width:100%"'+(isDone('gym')?' disabled':'')+'>'+(isDone('gym')?'✓ บันทึกแล้ววันนี้':'จบการเล่นวันนี้')+'</button></div>';
   box.innerHTML=h;
   var xo=$('fitXOff');if(xo)xo.onclick=function(){FIT.extra=null;writeDoc('fitextra',{});if(FIT.prog[S.key]){delete FIT.prog[S.key];writeDoc('fitprog',FIT.prog);}render();};
   var fd=$('fitDone');if(fd)fd.onclick=function(){setDone('gym',true);var lg={date:S.key,title:pd.title,done:done,total:tot};FIT.log=(FIT.log||[]).concat([lg]).slice(-60);writeDoc('fitlog',{list:FIT.log});writeDoc('fitprog',FIT.prog);say('เยี่ยมมาก วันนี้เล่นไป '+done+' จาก '+tot+' เซ็ต อย่าลืมดื่มน้ำนะ');renderFit();};
@@ -1375,10 +1445,11 @@ $('fitTodayBox').addEventListener('click',function(e){
   if(b.dataset.restq){startRest(+b.dataset.restq,'');return;}
   var pd=fitView(planDay(S.now.getDay()));if(!pd)return;
   if(b.dataset.rest){var rx=pd.exercises[+b.dataset.rest];if(rx)startRest(rx.rest,rx.th||rx.name);return;}
+  if(b.dataset.info!=null){FIT.open=FIT.open||{};FIT.open[+b.dataset.info]=!FIT.open[+b.dataset.info];renderFitToday();return;}
   if(b.dataset.set){var p=b.dataset.set.split(':'),i=+p[0],k=+p[1],pr=FIT.prog[S.key]||(FIT.prog[S.key]={}),cur=pr[i]||0;pr[i]=k<cur?k:k+1;writeDoc('fitprog',FIT.prog);var ex=pd.exercises[i];renderFitToday();if(pr[i]>cur&&pr[i]<=ex.sets)startRest(ex.rest,(ex.th||ex.name)+' เซ็ต '+pr[i]+'/'+ex.sets);}
   else if(b.dataset.hear){var x=pd.exercises[+b.dataset.hear];sayAlways((x.th||x.name)+' '+x.sets+' เซ็ต เซ็ตละ '+x.reps+' ครั้ง. '+x.cue);}
 });
-$('fitPlanBox').addEventListener('click',function(e){if(e.target.closest('#fitXGo')){FIT.tab='today';renderFit();}});
+$('fitPlanBox').addEventListener('click',function(e){if(e.target.closest('#fitXGo')){FIT.tab='today';renderFit();return;}if(e.target.closest('[data-tune]')){FIT.tab='chat';renderFit();setTimeout(function(){$('fitIn').focus();},50);}});
 $('fChat').onclick=function(){FIT.tab='chat';renderFit();};$('fFood').onclick=function(){FIT.tab='food';renderFit();};
 /* ===== coach meal plan: real-time slots + AI menus ===== */
 function rMin(){var d=new Date();return d.getHours()*60+d.getMinutes();}
@@ -1441,9 +1512,12 @@ $('foodAsk').onclick=async function(){
   catch(err){if(!FP_OPEN||myRun!==FP_RUN)return;d.loading=false;d.tip='ยังดึงเมนูแนะนำไม่ได้ ลองกดใหม่อีกครั้ง';fpRender2(d);if(err&&err.code==='not_granted')sampleOff=true;}
   b.disabled=false;
 };$('fPlan').onclick=function(){FIT.tab='plan';renderFit();};$('fToday').onclick=function(){FIT.tab='today';renderFit();};
-$('fitLog').addEventListener('click',function(e){var b=e.target.closest('[data-fs]');if(b){sayAlways(FIT.chat[+b.dataset.fs].content);}});
+$('fitLog').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fs!=null){sayAlways(b.dataset.fs==='op'?fitOpener():FIT.chat[+b.dataset.fs].content);return;}
+  if(b.dataset.old){FIT.showOld=!FIT.showOld;renderFitChat();return;}
+  if(b.dataset.note){FIT.tab=b.dataset.note;renderFit();}});
 $('fitSugg').addEventListener('click',function(e){var b=e.target.closest('[data-fg]');if(!b)return;var t=FIT.sugg[+b.dataset.fg];if(/จากที่คุย/.test(t)&&fitIntent(t)==='plan')fitBuildRun(true);else fitSend(t);});
-$('fitNew').onclick=function(){FIT.chat=[];FIT.sugg=[];renderFitChat();};
+$('fitNew').onclick=function(){var l=FIT.chat[FIT.chat.length-1];if(!l||l.kind==='brk')return;FIT.chat.push({role:'assistant',kind:'brk',content:'',t:Date.now()});FIT.sugg=[];fitSave();renderFitChat();};
 $('fitIn').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(140,this.scrollHeight)+'px';});
 $('fitIn').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('fitForm').requestSubmit();}});
 $('fitForm').addEventListener('submit',function(e){e.preventDefault();var t=$('fitIn').value.trim();if(!t)return;$('fitIn').value='';$('fitIn').style.height='';fitSend(t);});
@@ -3098,7 +3172,7 @@ async function boot(){
   try{EXT.mcp=C?await C.use('mcp'):null;}catch(e){EXT.mcp=null;}if(EXT.mcp)watchExt();
   var p=await readDoc('profile');if(p){S.prof.nova=p.nova!==false;S.prof.autos=Object.assign(S.prof.autos,p.autos||{});S.prof.cfg=p.cfg||{};S.prof.hist=p.hist||[];S.prof.requests=p.requests||[];S.prof.safe=!!p.safe;S.prof.stats=p.stats||{};Object.keys(p).forEach(function(k){if(!(k in S.prof))S.prof[k]=p[k];});if(p.body)S.prof.body=p.body;}wlogSeed();
   applyTheme();var dz=await readDoc('duo');if(dz)D=Object.assign(D,dz);var vb=await readDoc('vocab');if(vb){VOC.en=vb.en||{};VOC.es=vb.es||{};}vocQueue=null;var lq=await readDoc('lq');if(lq)LQ=Object.assign(LQ,lq);
-  var fp=await readDoc('fitplan');if(fp&&Array.isArray(fp.days)){FIT.plan=fp;applyPlanDays();}var fx=await readDoc('fitextra');if(fx&&fx.date&&fx.day)FIT.extra=fx;var fg=await readDoc('fitprog');if(fg)FIT.prog=fg;var fl=await readDoc('fitlog');if(fl&&fl.list)FIT.log=fl.list;
+  var fp=await readDoc('fitplan');if(fp&&Array.isArray(fp.days)){FIT.plan=fp;applyPlanDays();}var fx=await readDoc('fitextra');if(fx&&fx.date&&fx.day)FIT.extra=fx;var fc=await readDoc('fitchat');if(fc&&Array.isArray(fc.msgs))FIT.chat=fc.msgs.filter(function(m){return m&&m.role&&m.content!=='…';});var fg=await readDoc('fitprog');if(fg)FIT.prog=fg;var fl=await readDoc('fitlog');if(fl&&fl.list)FIT.log=fl.list;
   var ad=await readDoc('addons');if(ad&&Array.isArray(ad.list))ADD.list=ad.list;
   var r=await readDoc('d'+S.key);if(r)S.day=Object.assign(emptyDay(),r);
   /* one-time fix requested 16 Nov: keep ticks only up to "ทำงานช่วงบ่าย" (13:00) */
