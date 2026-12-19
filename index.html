@@ -454,6 +454,7 @@ nav .nb[aria-current="page"]{color:var(--acc);font-weight:600}
 .vcB.end{background:#E0483A}
 .vcB small{display:block;font-size:10px}
 .fb-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fb-row button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line2);background:var(--bg);color:var(--sub);font-size:14px;font-weight:600;cursor:pointer}.fb-row button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg)}.fb-sum{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;font-size:14px}.fb-ad{padding:12px 16px;font-size:14px;line-height:1.6}.fb-ad b{display:block;font-size:15px}
+#restBar{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:calc(100% - 28px);max-width:452px;background:#17130B;border:1px solid var(--acc);border-radius:18px;padding:10px 12px 8px 14px;z-index:46;box-shadow:0 8px 24px rgba(0,0,0,.45)}#restBar .rb-row{display:flex;align-items:center;gap:8px}#restBar .rb-l{flex:1;min-width:0;display:flex;flex-direction:column}#restBar .rb-l .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#restBar .rb-t{font-size:30px;line-height:1.1;color:var(--acc)}#restBar button{min-width:52px;min-height:44px;border-radius:14px;border:1px solid var(--line2);background:var(--bg);color:var(--sub);font-size:15px;font-weight:700;cursor:pointer}#restBar .rb-p{height:4px;border-radius:2px;background:#2A2418;margin-top:8px;overflow:hidden}#restBar .rb-p i{display:block;height:100%;background:var(--acc);transition:width .25s linear}#restBar.rb-done{background:var(--acc)}#restBar.rb-done .k,#restBar.rb-done .rb-t{color:var(--bg)}#restBar.rb-done button{color:var(--acc)}#restBar.rb-done [data-rb="-15"],#restBar.rb-done [data-rb="15"]{display:none}body.resting #toast{bottom:186px}body.resting #fitTodayBox{padding-bottom:96px}.rb-pre{align-items:center}.rb-pre button{min-width:56px}
 </style>
 </head>
 <body>
@@ -671,6 +672,7 @@ nav .nb[aria-current="page"]{color:var(--acc);font-weight:600}
 </div>
 
 <button type="button" id="cap" hidden aria-label="แตะเพื่อสั่ง ARB"><span class="wave" aria-hidden="true"><i style="height:5px"></i><i style="height:11px"></i><i style="height:14px"></i><i style="height:8px"></i><i style="height:4px"></i></span><span class="num" style="font-weight:700;letter-spacing:.14em">ARB</span><span style="color:var(--mut)" id="capTxt">กำลังเตรียม…</span></button>
+<div id="restBar" hidden role="timer" aria-label="จับเวลาพัก"></div>
 <div id="toast" hidden role="status"><span id="toastTxt" style="flex:1"></span><button type="button" id="toastBtn"></button></div>
 <div id="reply" hidden role="status"><button type="button" class="x" id="replyX" aria-label="ปิดข้อความ">×</button><span id="replyTxt"></span></div>
 <form id="cmd" hidden>
@@ -1321,9 +1323,10 @@ function renderFitPlan(){
 function renderFitToday(){
   var box=$('fitTodayBox'),pd=fitView(planDay(S.now.getDay()));
   if(!FIT.plan){box.innerHTML='<div class="card" style="text-align:center;color:var(--sub)">ยังไม่มีตาราง คุยกับโค้ชก่อนนะ</div>';return;}
-  if(!pd){var nx=FIT.plan.days.filter(function(d){return ((d.day-S.now.getDay()+7)%7)>0;}).sort(function(a,b){return ((a.day-S.now.getDay()+7)%7)-((b.day-S.now.getDay()+7)%7);})[0];box.innerHTML='<div class="card" style="text-align:center"><div style="font-size:30px">😌</div><b>วันนี้วันพัก</b><div class="k" style="margin-top:6px">ยืดเหยียดเบา ๆ หรือเดินเล่นได้'+(nx?' · ครั้งต่อไป: '+TH_DAYS[nx.day]+' '+esc(nx.title):'')+'</div></div>';return;}
+  if(!pd){var nx=FIT.plan.days.filter(function(d){return ((d.day-S.now.getDay()+7)%7)>0;}).sort(function(a,b){return ((a.day-S.now.getDay()+7)%7)-((b.day-S.now.getDay()+7)%7);})[0];box.innerHTML='<div class="card" style="text-align:center"><div style="font-size:30px">😌</div><b>วันนี้วันพัก</b><div class="k" style="margin-top:6px">ยืดเหยียดเบา ๆ หรือเดินเล่นได้'+(nx?' · ครั้งต่อไป: '+TH_DAYS[nx.day]+' '+esc(nx.title):'')+'</div>'+restPresets()+'</div>';return;}
   var pr=FIT.prog[S.key]||(FIT.prog[S.key]={}),tot=0,done=0;
   var h='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">'+esc(pd.title)+'</b><span class="k">~'+pd.minutes+' นาที</span></div>'+(pd.extra?'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span class="k">✨ เซสชันพิเศษวันนี้ จากที่คุยกับโค้ช</span><button type="button" class="pill" id="fitXOff" style="min-height:34px;white-space:nowrap">'+(FIT.plan&&FIT.plan.days.some(function(x){return x.day===S.now.getDay();})?'ใช้ตามตาราง':'ยกเลิก')+'</button></div>':'')+(pd.warmup?'<div class="k" style="margin-top:6px">🔥 วอร์มอัพก่อน: '+esc(pd.warmup)+'</div>':'')+'</div>';
+  h=h.replace(/<\/div>$/,'')+restPresets()+'</div>';
   var bd=bodyToday(),L=fitLoad(bd),sh=soreHits(pd,bd);
   if(bd){
     if(pd.forBody===bodyKey(bd))h+='<div class="card fb-ad">✅ โค้ชจัดเซสชันนี้ตามสภาพร่างกายวันนี้แล้ว</div>';
@@ -1331,23 +1334,48 @@ function renderFitToday(){
     else if(L==='light')h+='<div class="card fb-ad" style="border-color:var(--acc)"><b>😣 วันนี้เล่นเบาลง</b>'+esc(bodyReason(bd))+' · ลดท่าละ 1 เซ็ต พักเพิ่ม 30 วิ ให้แล้ว'+(sh.length?' · เซสชันนี้ใช้'+esc(sh.join(', '))+'ที่เมื่อยอยู่ ให้โค้ชสลับท่าดีกว่า':'')+'<button type="button" class="btn" data-adj="light" style="width:100%;margin-top:10px">ให้โค้ชปรับเซสชันวันนี้</button></div>';
     else if(L==='push')h+='<div class="card fb-ad">💪 ฟิตดี เล่นตามแผนได้เต็มที่ ถ้าฟอร์มยังดี เซ็ตสุดท้ายลองเพิ่มอีก 1-2 ครั้ง</div>';
   }
-  h+='<div id="restBox" class="card" style="text-align:center;'+(FIT.timer?'':'display:none')+'"><div class="k">พักระหว่างเซ็ต</div><div class="num" id="restLeft" style="font-size:44px;color:var(--acc)">'+FIT.left+'</div><button type="button" class="pill" id="restSkip" style="margin-top:4px">ข้ามการพัก</button></div>';
   pd.exercises.forEach(function(e,i){var got=pr[i]||0;tot+=e.sets;done+=Math.min(got,e.sets);
-    h+='<div class="card" style="padding:12px 16px">'+exHtml(e,i).replace('border-top:1px solid var(--line);padding:10px 0','padding:0')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+Array.from({length:e.sets}).map(function(_,k){var on=k<got;return '<button type="button" class="sw" data-set="'+i+':'+k+'" aria-pressed="'+on+'" aria-label="ท่า '+(i+1)+' เซ็ต '+(k+1)+'" style="width:auto;min-width:56px;height:44px;border-radius:12px;padding:0 10px;font-size:13px;font-weight:600;'+(on?'background:var(--acc);color:var(--bg)':'background:var(--bg);color:var(--sub);border:1px solid var(--line2)')+'">เซ็ต '+(k+1)+'</button>';}).join('')+'<button type="button" class="pill" data-hear="'+i+'" style="min-height:44px">🔊 วิธีทำ</button></div></div>';});
+    h+='<div class="card" style="padding:12px 16px">'+exHtml(e,i).replace('border-top:1px solid var(--line);padding:10px 0','padding:0')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+Array.from({length:e.sets}).map(function(_,k){var on=k<got;return '<button type="button" class="sw" data-set="'+i+':'+k+'" aria-pressed="'+on+'" aria-label="ท่า '+(i+1)+' เซ็ต '+(k+1)+'" style="width:auto;min-width:56px;height:44px;border-radius:12px;padding:0 10px;font-size:13px;font-weight:600;'+(on?'background:var(--acc);color:var(--bg)':'background:var(--bg);color:var(--sub);border:1px solid var(--line2)')+'">เซ็ต '+(k+1)+'</button>';}).join('')+'<button type="button" class="pill" data-hear="'+i+'" style="min-height:44px">🔊 วิธีทำ</button><button type="button" class="pill" data-rest="'+i+'" style="min-height:44px" aria-label="จับเวลาพัก '+e.rest+' วินาที">⏱ '+e.rest+' วิ</button></div></div>';});
   h+='<div class="card" style="text-align:center"><div class="k">ทำแล้ว '+done+' / '+tot+' เซ็ต</div><div class="bar" style="margin:8px 0"><i style="width:'+Math.round(done/Math.max(1,tot)*100)+'%"></i></div>'+(pd.cooldown?'<div class="k">🧊 จบแล้วคูลดาวน์: '+esc(pd.cooldown)+'</div>':'')+'<button type="button" class="btn" id="fitDone" style="width:100%;margin-top:10px"'+(isDone('gym')?' disabled':'')+'>'+(isDone('gym')?'✓ บันทึกแล้ววันนี้':'จบการเล่นวันนี้')+'</button></div>';
   box.innerHTML=h;
-  var sk=$('restSkip');if(sk)sk.onclick=function(){stopRest();};
   var xo=$('fitXOff');if(xo)xo.onclick=function(){FIT.extra=null;writeDoc('fitextra',{});if(FIT.prog[S.key]){delete FIT.prog[S.key];writeDoc('fitprog',FIT.prog);}render();};
   var fd=$('fitDone');if(fd)fd.onclick=function(){setDone('gym',true);var lg={date:S.key,title:pd.title,done:done,total:tot};FIT.log=(FIT.log||[]).concat([lg]).slice(-60);writeDoc('fitlog',{list:FIT.log});writeDoc('fitprog',FIT.prog);say('เยี่ยมมาก วันนี้เล่นไป '+done+' จาก '+tot+' เซ็ต อย่าลืมดื่มน้ำนะ');renderFit();};
 }
-function stopRest(){clearInterval(FIT.timer);FIT.timer=null;var b=$('restBox');if(b)b.style.display='none';}
-function startRest(sec){stopRest();if(!sec)return;FIT.left=sec;var b=$('restBox');if(b){b.style.display='';$('restLeft').textContent=sec;}
-  FIT.timer=setInterval(function(){FIT.left--;var el=$('restLeft');if(el)el.textContent=FIT.left;if(FIT.left<=0){stopRest();try{navigator.vibrate&&navigator.vibrate([120,80,120]);}catch(e){}sayAlways('หมดเวลาพัก ลุยเซ็ตต่อไป');}},1000);}
+/* ---- rest timer: floating bar above the nav, works from any screen ---- */
+var REST={end:0,total:0,label:'',iv:null,wl:null,doneT:null},AC=null;
+function restPresets(){return '<div class="fb-row rb-pre" role="group" aria-label="จับเวลาพัก"><span class="k">⏱ จับเวลาพัก</span>'+[30,60,90,120].map(function(x){return '<button type="button" data-restq="'+x+'">'+x+' วิ</button>';}).join('')+'</div>';}
+function restFmt(x){x=Math.max(0,Math.ceil(x));return Math.floor(x/60)+':'+pad(x%60);}
+function restUI(){var el=$('restBar');if(el.dataset.built)return;
+  el.innerHTML='<div class="rb-row"><div class="rb-l"><span class="k" id="rbLab"></span><b class="num rb-t" id="rbT" aria-live="off"></b></div><button type="button" data-rb="-15" aria-label="ลด 15 วินาที">−15</button><button type="button" data-rb="15" aria-label="เพิ่ม 15 วินาที">+15</button><button type="button" data-rb="stop" id="rbStop">ข้าม</button></div><div class="rb-p"><i id="rbP"></i></div>';
+  el.dataset.built='1';}
+function beepUnlock(){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==='suspended')AC.resume();}catch(e){}}
+function beep(){try{beepUnlock();if(!AC)return;var t=AC.currentTime;[0,0.3,0.6].forEach(function(d,i){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.4,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.24);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+0.26);});}catch(e){}}
+function wakeOn(){try{if(navigator.wakeLock&&!REST.wl)navigator.wakeLock.request('screen').then(function(w){REST.wl=w;}).catch(function(){});}catch(e){}}
+function wakeOff(){try{if(REST.wl)REST.wl.release();}catch(e){}REST.wl=null;}
+function restTick(){if(!REST.end)return;var left=(REST.end-Date.now())/1000;if(left<=0){restFinish();return;}
+  $('rbT').textContent=restFmt(left);$('rbP').style.width=Math.max(0,Math.min(100,100*left/Math.max(1,REST.total)))+'%';}
+function startRest(sec,label){if(!sec)return;restUI();clearTimeout(REST.doneT);clearInterval(REST.iv);
+  REST.end=Date.now()+sec*1000;REST.total=sec;REST.label=label||'';
+  var el=$('restBar');el.hidden=false;el.classList.remove('rb-done');document.body.classList.add('resting');
+  $('rbLab').textContent='พัก'+(REST.label?' · '+REST.label:'');$('rbStop').textContent='ข้าม';
+  REST.iv=setInterval(restTick,250);restTick();beepUnlock();wakeOn();}
+function stopRest(){clearInterval(REST.iv);REST.iv=null;REST.end=0;clearTimeout(REST.doneT);var el=$('restBar');if(el)el.hidden=true;document.body.classList.remove('resting');wakeOff();}
+function restFinish(){clearInterval(REST.iv);REST.iv=null;REST.end=0;var el=$('restBar');el.classList.add('rb-done');
+  $('rbT').textContent='0:00';$('rbP').style.width='0%';$('rbLab').textContent='หมดเวลาพัก ลุยเซ็ตต่อไป 💪';$('rbStop').textContent='ปิด';
+  beep();try{navigator.vibrate&&navigator.vibrate([150,90,150]);}catch(e){}sayAlways('หมดเวลาพัก ลุยเซ็ตต่อไป');
+  wakeOff();REST.doneT=setTimeout(stopRest,6000);}
+$('restBar').addEventListener('click',function(e){var b=e.target.closest('[data-rb]');if(!b)return;
+  if(b.dataset.rb==='stop'){stopRest();return;}
+  if(!REST.end)return;var d=+b.dataset.rb*1000;REST.end+=d;var left=(REST.end-Date.now())/1000;
+  if(left>REST.total)REST.total=Math.ceil(left);if(left<=0){restFinish();return;}restTick();});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&REST.end)restTick();});
 $('fitTodayBox').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
   if(b.dataset.adj){var bd=bodyToday(),sh=soreHits(planDay(S.now.getDay()),bd);fitTodayRun('สภาพร่างกายวันนี้: '+bodyText(bd)+' ช่วยปรับเซสชันวันนี้ให้เหมาะ'+(b.dataset.adj==='rest'?' ให้เป็นโปรแกรมฟื้นฟูเบา ๆ 15-25 นาที เช่น ยืดเหยียด mobility เดินเร็ว':sh.length?' เลี่ยงกล้ามมัดที่เมื่อย ('+sh.join(', ')+') แล้วลดความหนักลง':' ลดความหนักลง'));return;}
+  if(b.dataset.restq){startRest(+b.dataset.restq,'');return;}
   var pd=fitView(planDay(S.now.getDay()));if(!pd)return;
-  if(b.dataset.set){var p=b.dataset.set.split(':'),i=+p[0],k=+p[1],pr=FIT.prog[S.key]||(FIT.prog[S.key]={}),cur=pr[i]||0;pr[i]=k<cur?k:k+1;writeDoc('fitprog',FIT.prog);var ex=pd.exercises[i];renderFitToday();if(pr[i]>cur&&pr[i]<=ex.sets)startRest(ex.rest);}
+  if(b.dataset.rest){var rx=pd.exercises[+b.dataset.rest];if(rx)startRest(rx.rest,rx.th||rx.name);return;}
+  if(b.dataset.set){var p=b.dataset.set.split(':'),i=+p[0],k=+p[1],pr=FIT.prog[S.key]||(FIT.prog[S.key]={}),cur=pr[i]||0;pr[i]=k<cur?k:k+1;writeDoc('fitprog',FIT.prog);var ex=pd.exercises[i];renderFitToday();if(pr[i]>cur&&pr[i]<=ex.sets)startRest(ex.rest,(ex.th||ex.name)+' เซ็ต '+pr[i]+'/'+ex.sets);}
   else if(b.dataset.hear){var x=pd.exercises[+b.dataset.hear];sayAlways((x.th||x.name)+' '+x.sets+' เซ็ต เซ็ตละ '+x.reps+' ครั้ง. '+x.cue);}
 });
 $('fitPlanBox').addEventListener('click',function(e){if(e.target.closest('#fitXGo')){FIT.tab='today';renderFit();}});
