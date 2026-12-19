@@ -712,7 +712,9 @@ Deno.serve(async (req) => {
           }
         };
         let model = first;
-        let r = await hit(model, 9000);
+        // big JSON answers (the coach's weekly plan) can take longer than a chat reply: the app may ask for up to 25 s
+        const ms0 = Math.max(9000, Math.min(25000, Number(b.ms) || 9000));
+        let r = await hit(model, ms0);
         if (r.status === 503 || r.status === 429 || r.status === 404) {
           // busy: try other flash models this key can use
           let names: string[] = [];
@@ -728,7 +730,7 @@ Deno.serve(async (req) => {
           } catch (_) { /* */ }
           allNames = all;
           for (const n of names.slice(0, 5)) {
-            const r2 = await hit(n);
+            const r2 = await hit(n, Math.max(14000, ms0));
             if (r2.ok) { r = r2; model = n; break; }
           }
         }
