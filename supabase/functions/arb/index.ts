@@ -347,25 +347,32 @@ async function rssItems(t: string) {
     return { t, h: g("title"), d: g("description").slice(0, 240), u: g("link"), ts: Date.parse(g("pubDate")) };
   }).filter((it) => it.h && it.u && Number.isFinite(it.ts));
 }
-async function gemJson(prompt: string) {
+async function gemJson(prompt: string, models?: string[]) {
   const key = (Deno.env.get("GEMINI_API_KEY") || Deno.env.get("Gemini API Key") || Deno.env.get("GEMINI API KEY") || "").trim();
   if (!key) throw new Error("no gemini key");
-  let last = "";
-  for (const m of [Deno.env.get("GEMINI_MODEL") || "gemini-flash-lite-latest", "gemini-flash-latest"]) {
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }),
-        signal: AbortSignal.timeout(30000),
-      });
-      if (!r.ok) { last = m + ":" + r.status; continue; }
-      const j = await r.json();
-      const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((p: any) => p.text || "").join("");
-      return JSON.parse(t);
-    } catch (e) { last = m + ":" + String((e as Error).message || e); }
+  const errs: string[] = [], list = models || [Deno.env.get("GEMINI_MODEL") || "gemini-flash-lite-latest", "gemini-flash-latest"];
+  for (let k = 0; k < list.length; k++) {
+    const m = list[k], tries = k === 0 ? 3 : 1;
+    for (let a = 0; a < tries; a++) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }),
+          signal: AbortSignal.timeout(k === 0 ? 40000 : 25000),
+        });
+        if (!r.ok) {
+          errs.push(m + ":" + r.status);
+          if ((r.status === 429 || r.status >= 500) && a < tries - 1) { await new Promise((z) => setTimeout(z, a ? 5000 : 2000)); continue; }
+          break;
+        }
+        const j = await r.json();
+        const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((p: any) => p.text || "").join("");
+        return JSON.parse(t);
+      } catch (e) { errs.push(m + ":" + String((e as Error).message || e)); }
+    }
   }
-  throw new Error("gemini " + last);
+  throw new Error("gemini " + errs.join(" | "));
 }
 // --- name-fix: the Thai summary sometimes misspells a company name (e.g. "Sanisk").
 // Snap a near-miss Latin word back to the spelling used in the source headline or the watchlist.
@@ -408,6 +415,7 @@ function snapNames(s: string | null, cands: string[], known: Set<string>): strin
 }
 // "Sandisk (SNDK)" -> "Sandisk": the ticker chips already show it.
 function dropTk(s: string | null): string | null {
+  if (s) s = s.replace(/[\u0400-\u04FF\u0590-\u08FF\u0900-\u0DFF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]+/g, "");
   return s ? s.replace(/([A-Za-z0-9&.\-]+)\s*\(([A-Z]{1,5}(?:\.[A-Z])?)\)/g, "$1").replace(/\s{2,}/g, " ").trim() : s;
 }
 function nameFixer(L: [string, string][]) {
@@ -422,9 +430,73 @@ function nameFixer(L: [string, string][]) {
 }
 // --- end name-fix
 
+// Names a headline uses for each watchlist company (case-sensitive). Risky everyday words get only their long form
+// ("Visa Inc", "Arm Holdings", "Circle Internet", "Firefly Aerospace"); "(TICKER)", "NASDAQ: TICKER" and "$TICKER" also count.
+const ALIAS: Record<string, string[]> = {
+  NVDA: ["Nvidia", "NVIDIA"], AVGO: ["Broadcom"], TSM: ["TSMC", "Taiwan Semiconductor"], MU: ["Micron"], SKHY: ["SK hynix", "SK Hynix", "Hynix"],
+  AMD: ["AMD", "Advanced Micro Devices"], ASML: ["ASML"], INTC: ["Intel"], ARM: ["Arm Holdings"], MRVL: ["Marvell"], SNDK: ["Sandisk", "SanDisk"],
+  CBRS: ["Cerebras"], AXTI: ["AXT Inc"], NVTS: ["Navitas"], AMBA: ["Ambarella"],
+  AAPL: ["Apple"], MSFT: ["Microsoft"], ANT: ["Anthropic"], PLTR: ["Palantir"], PANW: ["Palo Alto Networks"], CRWD: ["CrowdStrike"], IBM: ["IBM"],
+  DELL: ["Dell"], WDC: ["Western Digital"], NOW: ["ServiceNow"], HPE: ["Hewlett Packard Enterprise", "HPE"], NOK: ["Nokia"], ZS: ["Zscaler"],
+  CRWV: ["CoreWeave"], NBIS: ["Nebius"], RBRK: ["Rubrik"], ZETA: ["Zeta Global"], IREN: ["IREN"], AAOI: ["Applied Optoelectronics"],
+  PENG: ["Penguin Solutions"], OUST: ["Ouster"],
+  GOOGL: ["Alphabet", "Google"], AMZN: ["Amazon"],
+  V: ["Visa Inc"], MA: ["Mastercard"], SOFI: ["SoFi"], CRCL: ["Circle Internet"],
+  VRT: ["Vertiv"], BE: ["Bloom Energy"], MP: ["MP Materials"], USAR: ["USA Rare Earth"],
+  XOM: ["Exxon", "ExxonMobil"], CVX: ["Chevron"], FSLR: ["First Solar"], UUUU: ["Energy Fuels"],
+  CEG: ["Constellation Energy"], VST: ["Vistra"], OKLO: ["Oklo"], COKE: ["Coca-Cola Consolidated"],
+  LLY: ["Eli Lilly", "Lilly"], MRNA: ["Moderna"], HIMS: ["Hims & Hers", "Hims"],
+  SPCX: ["SpaceX"], RKLB: ["Rocket Lab"], ASTS: ["AST SpaceMobile"], FLY: ["Firefly Aerospace"], LUNR: ["Intuitive Machines"], RDW: ["Redwire"],
+  QNT: ["Quantinuum"], IONQ: ["IonQ"],
+};
+// Everyday words count only next to a market word: "Visa Powers Higher" yes, "H-1B Visa Fee" no.
+const MKT = "(?=\\s+(?:Inc|Stock|Stocks|Shares|Earnings|Q[1-4]|Beats|Tops|Misses|Powers|Rises|Falls|Jumps|Slides|Slips|Gains|Drops|Sinks|Soars|Surges|Plunges|Tumbles|Climbs|Reports|Raises|Cuts|CEO|IPO))";
+const ALIAS_CTX: Record<string, string> = {
+  V: "Visa" + MKT + "|Visa and Mastercard|Mastercard and Visa", ARM: "Arm" + MKT, CRCL: "Circle" + MKT, FLY: "Firefly" + MKT,
+};
+const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const aliasRe = (t: string, n: string) => "(?<![A-Za-z0-9])(?:" + (ALIAS[t] || [n]).map(reEsc).join("|") + (ALIAS_CTX[t] ? "|" + ALIAS_CTX[t] : "") + ")(?![A-Za-z0-9])";
+// Watchlist companies a text names, in the order the text names them (the subject of a headline usually comes first).
+function mentionFinder(L: [string, string][]) {
+  const R = L.map(([t, n]) => [t, new RegExp(aliasRe(t, n) + "|\\((?:(?:NASDAQ|NYSE|NYSEARCA)\\s*:\\s*)?" + reEsc(t) +
+    "\\)|(?:NASDAQ|NYSE)\\s*:\\s*" + reEsc(t) + "(?![A-Za-z])|\\$" + reEsc(t) + "(?![A-Za-z])")] as [string, RegExp]);
+  return (s: string) => R.map(([t, re]) => [t, (re.exec(s || "") || { index: -1 }).index] as [string, number]).filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1]);
+}
+// The headline's subject: companies named before "as / after / on / amid ..." or the first stop. "Marvell Falls 4% as
+// Micron's Forecast Underwhelms" is Marvell's story; Micron is the cause. A headline whose subject is none of ours keeps them all.
+const SUBJ_CUT = /\s(?:as|after|on|amid|following|despite|while|ahead of|from|because)\s|[:.;?](?:\s|$)|\s[\u2013\u2014-]\s/i;
+function subjectOf(h: string, at: [string, number][]): string[] {
+  const m = SUBJ_CUT.exec(h || ""), cut = m ? m.index : Infinity, s = at.filter(([, i]) => i < cut).map(([t]) => t);
+  return s.length ? s : at.map(([t]) => t);
+}
+// "Quantinuum and Rigetti Up 14%": the headline states this stock's own move (not a 6-month or yearly recap).
+function moveFinder(L: [string, string][]) {
+  const R = new Map(L.map(([t, n]) => [t, new RegExp(aliasRe(t, n) + "[^.;:!?]{0,25}?\\b(?:up|down|soar\\w*|surg\\w*|jump\\w*|ris\\w*|rose|climb\\w*|gain\\w*|rall\\w*|rebound\\w*|plung\\w*|tumbl\\w*|sink\\w*|sank|slid\\w*|slip\\w*|fall\\w*|fell|drop\\w*|crash\\w*|crater\\w*)\\s+(?:by\\s+|another\\s+)?\\d+(?:\\.\\d+)?%(?!\\s+(?:over|in|since|this|ytd|year))", "i")]));
+  return (t: string, h: string) => { const re = R.get(t); return !!re && re.test(h || ""); };
+}
+// Gemini answers tk with tickers or, now and then, company names: map both back to this story's candidates.
+function mapTk(arr: any, cand: string[], nm: Record<string, string>): string[] | null {
+  if (!Array.isArray(arr)) return null;
+  const out: string[] = [];
+  for (const v of arr) {
+    const s = String(v || "").trim(), up = s.toUpperCase(), lo = s.toLowerCase();
+    if (!s) continue;
+    let t = cand.find((c) => c === up);
+    if (!t && lo.length >= 3) t = cand.find((c) => [nm[c] || "", ...(ALIAS[c] || [])].some((n) => { const nl = n.toLowerCase(); return nl.length >= 2 && (nl === lo || lo.startsWith(nl + " ") || nl.startsWith(lo)); }));
+    if (t && !out.includes(t)) out.push(t);
+  }
+  return out;
+}
+// Wraps, market-research releases, listicles and opinion pieces: never news about one of our stocks moving.
+const NEWS_JUNK = /(stock market today|dow jones futures|stocks? to (?:buy|watch|own)|market (?:size|share|forecast|report|outlook)\b|forecast to grow|to grow from \$|\bcagr\b|where will .{1,40} be in|santa claus rally|^opinion:|options data|dividend stocks?|yields just|wall street stocks|\bdow (?:jumps|falls|rises|slips|surges)|nasdaq extends|futures (?:rise|fall|climb|slip)|week ahead|morning brief|time to buy|who bought|(?:has|just) watched|fair value|undervalued|overvalued|trade at a (?:premium|discount)|(?:bulls|bears) got right|strategic business report|market research|industry report|buy point|buy zone|stock of the week)/i;
+// A headline that names one of our stocks with a move, results or a deal: worth showing even if Gemini passed on it.
+const NEWS_STRONG = /(\d+(?:\.\d+)?%|soar|surge|plunge|tumble|jump|sink|slide|slip|fall|drop|rall|record|earnings|beat|miss|guidance|upgrade|downgrade|price target|acqui|merger|deal|contract|approv|lawsuit|probe|investigat|offering|buyback|split|layoff|recall)/i;
+const NEWS_MOVE = /(\d+(?:\.\d+)?%|soar|surge|plunge|tumble|jump|sink|slide|slip|fall|rall|record high)/i;
+
 async function buildSnews() {
   const now = Date.now(), L = await watchAll(), res: any[][] = [];
   for (let i = 0; i < L.length; i += 12) res.push(...(await Promise.all(L.slice(i, i + 12).map((w) => rssItems(w[0]).catch(() => [])))));
+  const tm: Record<string, number> = { rss: Date.now() - now };
   const since = now - 72 * 3600e3, M = new Map<string, any>();
   for (const arr of res) for (const it of arr) {
     if (it.ts < since || it.ts > now + 3600e3) continue;
@@ -432,40 +504,122 @@ async function buildSnews() {
     const o = M.get(k);
     if (o) { if (!o.tk.includes(it.t)) o.tk.push(it.t); } else M.set(k, { tk: [it.t], h: it.h, d: it.d, u: it.u, ts: it.ts });
   }
-  const C = [...M.values()].filter((x) => !NEWS_FLUFF.test(x.h));
-  for (const x of C) x.sc = (NEWS_HOT.test(x.h) ? 2 : 0) + (NEWS_HOT.test(x.d) ? 1 : 0) + Math.max(0, 1 - (now - x.ts) / (72 * 3600e3));
-  C.sort((a, b) => b.sc - a.sc);
-  const per: Record<string, number> = {}, pick: any[] = [];
-  for (const x of C) { const k = x.tk[0]; if ((per[k] || 0) >= 3) continue; per[k] = (per[k] || 0) + 1; pick.push(x); if (pick.length >= 45) break; }
-  let G: any[] = [], gerr = "";
-  if (pick.length) {
-    try {
-      const nm: Record<string, string> = Object.fromEntries(L);
-      const lines = pick.map((x, i) => JSON.stringify({ id: i, tk: x.tk.join(","), co: Object.fromEntries(x.tk.map((t: string) => [t, nm[t] || t])), title: x.h, desc: x.d.slice(0, 200) })).join("\n");
-      const v = await gemJson(
-        "คุณคือผู้ช่วยคัดข่าวหุ้นสหรัฐฯ ให้นักลงทุนรายย่อยชาวไทย ข้างล่างคือข่าว (JSON บรรทัดละข่าว) ของหุ้นที่เขาติดตาม\n" +
-        "ตอบเป็น JSON array เท่านั้น ข่าวละ 1 ออบเจกต์: {\"id\":เลขเดิม,\"keep\":true หรือ false,\"tk\":[\"ตัวย่อหุ้น\"],\"th\":\"หัวข้อข่าวภาษาไทย กระชับ ไม่เกิน 70 ตัวอักษร คงชื่อบริษัทและตัวเลขสำคัญ\",\"tag\":\"บวก\" หรือ \"ลบ\" หรือ \"จับตา\",\"why\":\"ข่าวนี้กระทบราคาหุ้นอย่างไร ภาษาไทยง่าย ๆ ไม่เกิน 80 ตัวอักษร\"}\n" +
-        "keep=true เฉพาะข่าวที่มีข้อเท็จจริงใหม่ซึ่งส่งผลต่อราคาหุ้นได้ เช่น ผลประกอบการหรือคาดการณ์ ดีลซื้อกิจการ สัญญาหรือคำสั่งซื้อใหม่ นักวิเคราะห์ปรับเรตติ้งหรือราคาเป้าหมาย กฎหมาย คดี หน่วยงานรัฐ การเพิ่มทุนหรือซื้อหุ้นคืน ผู้บริหารเปลี่ยน สินค้าใหม่ หรือหุ้นขึ้นลงแรงพร้อมเหตุผล\n" +
-        "keep=false สำหรับบทความความเห็น ชวนซื้อ จัดอันดับ เปรียบเทียบทั่วไป และข่าวซ้ำเรื่องเดียวกัน (เก็บแค่ข่าวที่ดีที่สุดของเรื่องนั้น)\n" +
-        "tag: บวก = น่าจะดันราคาขึ้น, ลบ = น่าจะกดราคาลง, จับตา = ยังไม่ชัด · ห้ามแนะนำให้ซื้อหรือขาย\n" +
-        "tk: เลือกจาก tk ของข่าวนั้น เฉพาะหุ้นที่ข่าวพูดถึงจริงและกระทบราคาได้ เรียงตัวที่เกี่ยวที่สุดก่อน (หุ้นที่แค่ถูกเอ่ยถึงผ่าน ๆ ไม่ต้องใส่) ถ้าไม่มีตัวไหนเกี่ยวเลยให้ keep=false\n" +
-        "เรียกบริษัทด้วยชื่อบริษัทภาษาอังกฤษ เช่น Sandisk, Eli Lilly ไม่ใช้ตัวย่อหุ้น เช่น SNDK, LLY และไม่ต้องใส่ตัวย่อในวงเล็บ (co บอกชื่อบริษัทของตัวย่อหุ้นแต่ละตัว)\n" +
-        "ชื่อบริษัท ชื่อคน ชื่อสินค้า ให้คัดลอกตัวสะกดจาก title, desc หรือ co ให้ตรงทุกตัวอักษร ห้ามสะกดเอง และห้ามแปลงเป็นอักษรไทย\n\n" + lines);
-      G = Array.isArray(v) ? v : (v && Array.isArray(v.items) ? v.items : []);
-    } catch (e) { gerr = String((e as Error).message || e); }
+  const nm: Record<string, string> = Object.fromEntries(L), mentionsAt = mentionFinder(L), mentions = (s: string) => mentionsAt(s).map(([t]) => t);
+  // Yahoo tags a story with every ticker it mentions and sometimes misses the one it is about:
+  // candidates = companies named in the headline, then Yahoo's tags, then companies named in the summary.
+  const C = [...M.values()].filter((x) => !NEWS_FLUFF.test(x.h) && !NEWS_JUNK.test(x.h));
+  for (const x of C) {
+    const at = mentionsAt(x.h);
+    x.tk0 = x.tk; x.hit = at.map(([t]) => t); x.subj = subjectOf(x.h, at);
+    x.tk = [...new Set<string>([...x.hit, ...x.tk0, ...mentions(x.d)])];
+    x.base = (NEWS_HOT.test(x.h) ? 2 : 0) + (NEWS_HOT.test(x.d) ? 1 : 0) + (NEWS_MOVE.test(x.h) ? 1 : 0) + Math.max(0, 1 - (now - x.ts) / (72 * 3600e3));
+    x.sc = x.base + (x.hit.length ? 3 : 0);
   }
+  C.sort((a, b) => b.sc - a.sc);
+  // Fair picks: first each stock's best story (so no category is starved), then the best of the rest, 3 per lead stock, 90 in all.
+  const Q: Record<string, any[]> = {}, seen = new Set<any>(), pick: any[] = [], per: Record<string, number> = {};
+  for (const x of C) for (const t of x.tk) (Q[t] = Q[t] || []).push(x);
+  // a stock's own stories first: named in the headline, then Yahoo filed it under that stock first
+  const own = (t: string, x: any) => (x.hit.includes(t) ? 4 : 0) + (x.tk0[0] === t ? 1 : 0) + x.base;
+  for (const t of Object.keys(Q)) Q[t].sort((a, b) => own(t, b) - own(t, a));
+  const take = (x: any) => { seen.add(x); pick.push(x); per[x.tk[0]] = (per[x.tk[0]] || 0) + 1; };
+  for (const [t] of L) { const x = (Q[t] || []).find((y) => !seen.has(y)); if (x) take(x); }
+  for (const x of C) { if (pick.length >= 90) break; if (!seen.has(x) && (per[x.tk[0]] || 0) < 3) take(x); }
+  let gerr = "";
   const byId: Record<number, any> = {};
-  for (const g of G) if (g && Number.isFinite(+g.id)) byId[+g.id] = g;
-  const TAGS = ["บวก", "ลบ", "จับตา"], fix = nameFixer(L);
+  if (pick.length) {
+    const ids = pick.map((_, i) => i).sort((a, b) => (pick[a].tk[0] < pick[b].tk[0] ? -1 : pick[a].tk[0] > pick[b].tk[0] ? 1 : 0)), parts: number[][] = [];
+    for (let i = 0; i < ids.length; i += 30) parts.push(ids.slice(i, i + 30));
+    const ask = (part: number[]) => gemJson(
+      "คุณคือผู้ช่วยคัดข่าวหุ้นสหรัฐฯ ให้นักลงทุนรายย่อยชาวไทย ข้างล่างคือข่าว (JSON บรรทัดละข่าว) ของหุ้นที่เขาติดตาม\n" +
+      "ตอบเป็น JSON array เท่านั้น ข่าวละ 1 ออบเจกต์ ข่าวที่ keep=false ตอบแค่ {\"id\":เลขเดิม,\"keep\":false} ข่าวที่ keep=true ตอบ {\"id\":เลขเดิม,\"keep\":true,\"tk\":[\"ตัวย่อหุ้น\"],\"th\":\"หัวข้อข่าวภาษาไทย กระชับ ไม่เกิน 70 ตัวอักษร คงชื่อบริษัทและตัวเลขสำคัญ\",\"tag\":\"บวก\" หรือ \"ลบ\" หรือ \"จับตา\",\"why\":\"ข่าวนี้กระทบราคาหุ้นอย่างไร ภาษาไทยง่าย ๆ ไม่เกิน 80 ตัวอักษร\"}\n" +
+      "keep=true เฉพาะข่าวที่มีข้อเท็จจริงใหม่ซึ่งส่งผลต่อราคาหุ้นได้ เช่น ผลประกอบการหรือคาดการณ์ ดีลซื้อกิจการ สัญญาหรือคำสั่งซื้อใหม่ นักวิเคราะห์ปรับเรตติ้งหรือราคาเป้าหมาย กฎหมาย คดี หน่วยงานรัฐ การเพิ่มทุนหรือซื้อหุ้นคืน ผู้บริหารเปลี่ยน สินค้าใหม่ หรือหุ้นขึ้นลงแรงพร้อมเหตุผล · หัวข่าวที่บอกว่าหุ้นใน tk ขึ้นหรือลงแรง หรือทำสถิติใหม่ ให้ keep=true\n" +
+      "ข่าวนักวิเคราะห์ปรับราคาเป้าหมายหรือเรตติ้งให้ keep=true แม้หัวข่าวจะมีความเห็นปน\n" +
+      "keep=false สำหรับบทความความเห็น ชวนซื้อ จัดอันดับ เปรียบเทียบทั่วไป สรุปตลาดรวม เรื่องในอดีต ข่าวที่ไม่ได้เกี่ยวกับหุ้นใน tk และข่าวซ้ำเรื่องเดียวกับข่าวอื่นในชุด (เก็บแค่ข่าวที่ดีที่สุดของเรื่องนั้น แต่ถ้าข่าวที่ซ้ำพูดถึงหุ้นใน tk ที่ข่าวที่เก็บไว้ไม่มี ให้เก็บไว้ด้วย)\n" +
+      "tag: บวก = น่าจะดันราคาขึ้น, ลบ = น่าจะกดราคาลง, จับตา = ยังไม่ชัด · ห้ามแนะนำให้ซื้อหรือขาย\n" +
+      "tk: ตอบเป็นตัวย่อหุ้นจาก tk ของข่าวนั้นเท่านั้น (เช่น MU ห้ามใส่ชื่อบริษัท) เฉพาะหุ้นที่ข่าวพูดถึงจริงและกระทบราคาได้ เรียงตัวที่เกี่ยวที่สุดก่อน หุ้นที่แค่ถูกเอ่ยถึงผ่าน ๆ ไม่ต้องใส่\n" +
+      "ใน th และ why เรียกบริษัทด้วยชื่อบริษัทภาษาอังกฤษ เช่น Sandisk, Eli Lilly ไม่ใช้ตัวย่อหุ้น และไม่ต้องใส่ตัวย่อในวงเล็บ (co บอกชื่อบริษัทของตัวย่อหุ้นแต่ละตัว)\n" +
+      "ชื่อบริษัท ชื่อคน ชื่อสินค้า ให้คัดลอกตัวสะกดจาก title, desc หรือ co ให้ตรงทุกตัวอักษร ห้ามสะกดเอง และห้ามแปลงเป็นอักษรไทย\n\n" +
+      part.map((i) => JSON.stringify({ id: i, tk: pick[i].tk.join(","), co: Object.fromEntries(pick[i].tk.map((t: string) => [t, nm[t] || t])), title: pick[i].h, desc: pick[i].d.slice(0, 200) })).join("\n"));
+    const outs: any[] = await Promise.all(parts.map((part) => ask(part).catch(() => null)));
+    for (let k = 0; k < parts.length; k++) if (!outs[k]) {   // the free tier answers 503 "overloaded" now and then: one more try
+      await new Promise((z) => setTimeout(z, 3000));
+      outs[k] = await ask(parts[k]).catch((e) => { gerr += (gerr ? " || " : "") + String((e as Error).message || e); return null; });
+    }
+    for (const v of outs) for (const g of (Array.isArray(v) ? v : (v && Array.isArray(v.items) ? v.items : []))) if (g && Number.isFinite(+g.id)) byId[+g.id] = g;
+  }
+  tm.gem1 = Date.now() - now;
+  const gem = Object.keys(byId).length > 0, TAGS = ["บวก", "ลบ", "จับตา"], fix = nameFixer(L);
+  const prev: Record<string, any> = {};
+  try {
+    const { data: pd } = await sb.from("arb_docs").select("data").eq("name", "__snews").maybeSingle();
+    for (const it of ((pd && pd.data && pd.data.items) || [])) if (it && it.u && it.th) prev[it.u] = it;
+  } catch (_) { /* first build */ }
+  const dec = pick.map((x, i) => {
+    const g = byId[i], strong = x.hit.length > 0 && NEWS_STRONG.test(x.h);
+    let keep: boolean, why: string, tk: string[];
+    if (g) {
+      keep = g.keep !== false; why = keep ? "gemini" : "";
+      // A story belongs to the companies its headline names; only a headline that names none of ours falls back
+      // to Gemini's pick from Yahoo's tags. If Gemini named only companies we don't follow, the story goes.
+      const m = mapTk(g.tk, x.tk, nm);
+      tk = x.hit.length ? x.subj.slice() : m && m.length ? m : (m ? [] : x.tk0.slice());
+      if (keep && !tk.length) { keep = false; why = "not-ours"; }
+    } else if (prev[x.u]) {
+      // this story's Gemini batch failed, but the last build kept it: reuse its Thai headline, tag and reason
+      const p = prev[x.u];
+      keep = true; why = "previous"; tk = x.hit.length ? x.subj.slice() : (p.tk || x.tk0).slice();
+      return { keep, why, tk, g: { th: p.th, tag: p.tag, why: p.why } };
+    } else {
+      // this story's Gemini batch failed: keep it only if the headline names our stock with a move, results or a deal
+      keep = strong; why = keep ? "headline" : ""; tk = x.subj.slice();
+    }
+    return { keep, why, tk, g };
+  });
+  // Coverage pass: a stock left with no story at all gets a second, focused look at the dropped headlines that name it
+  // (dedupe in the first pass can drop the only story about a stock, e.g. "IonQ Soars 9%, Quantinuum Up 14%").
+  const have = new Set<string>(dec.flatMap((d) => (d.keep ? d.tk : [])));
+  const miss: Record<string, number[]> = {};
+  pick.forEach((x, i) => { if (!dec[i].keep && dec[i].g) for (const t of x.hit) if (!have.has(t)) { const a = (miss[t] = miss[t] || []); if (a.length < 3) a.push(i); } });
+  const mt = Object.keys(miss).slice(0, 20), moved = moveFinder(L), must: Record<string, number> = {};
+  for (const t of mt) { const i = miss[t].find((j) => moved(t, pick[j].h)); if (i !== undefined) must[t] = i; }
+  if (gem && mt.length) {
+    try {
+      const v = await gemJson(
+        "คุณคือผู้ช่วยคัดข่าวหุ้นสหรัฐฯ ให้นักลงทุนรายย่อยชาวไทย หุ้นแต่ละตัวข้างล่างยังไม่มีข่าวเลย ให้ดูข่าวที่เสนอมา แล้วเลือกข่าวที่กระทบราคาหุ้นตัวนั้นโดยตรงได้ไม่เกิน 1 ข่าวต่อหุ้น หรือไม่เลือกเลยถ้าไม่มีข่าวไหนเข้าเกณฑ์\n" +
+        "เข้าเกณฑ์: หุ้นตัวนั้นขึ้นหรือลงแรง ผลประกอบการ นักวิเคราะห์ปรับราคาเป้าหมายหรือเรตติ้ง ดีล สัญญา หน่วยงานรัฐ คดี · ไม่เข้าเกณฑ์: บทความความเห็นหรือชวนซื้อ เรื่องในอดีต สัดส่วนในกองทุน ข่าวประชาสัมพันธ์ทั่วไป (เช่น ลูกค้ารายเล็กเลือกใช้ผลิตภัณฑ์) หรือข่าวที่หุ้นตัวนั้นถูกเอ่ยถึงผ่าน ๆ\n" +
+        "ถ้าหุ้นตัวไหนมี must แปลว่าหัวข่าวนั้นบอกการขึ้นลงของหุ้นตัวนั้นเองแล้ว ให้เลือกข่าว must เสมอ\n" +
+        "ตอบเป็น JSON array หุ้นละ 1 ออบเจกต์: {\"t\":\"ตัวย่อหุ้น\",\"id\":เลขข่าวที่เลือก หรือ null,\"th\":\"หัวข้อข่าวภาษาไทย กระชับ ไม่เกิน 70 ตัวอักษร\",\"tag\":\"บวก\" หรือ \"ลบ\" หรือ \"จับตา\",\"why\":\"ข่าวนี้กระทบราคาหุ้นอย่างไร ภาษาไทยง่าย ๆ ไม่เกิน 80 ตัวอักษร\"}\n" +
+        "ใน th และ why เรียกบริษัทด้วยชื่อบริษัทภาษาอังกฤษ คัดลอกตัวสะกดจากหัวข่าวหรือชื่อที่ให้ไว้ ไม่ใช้ตัวย่อหุ้น ห้ามแปลงเป็นอักษรไทย · ห้ามแนะนำให้ซื้อหรือขาย\n\n" +
+        mt.map((t) => JSON.stringify({ t, name: nm[t] || t, ...(must[t] !== undefined ? { must: must[t] } : {}), news: miss[t].map((i) => ({ id: i, title: pick[i].h, desc: pick[i].d.slice(0, 200) })) })).join("\n"));
+      for (const r of (Array.isArray(v) ? v : [])) {
+        const t = String((r && r.t) || "").toUpperCase(), i = Number(r && r.id);
+        if (!miss[t] || !miss[t].includes(i)) continue;
+        const d = dec[i];
+        if (!d.keep) { d.keep = true; d.why = "coverage"; d.tk = [t, ...pick[i].subj.filter((u: string) => u !== t)]; d.g = { ...(d.g || {}), th: r.th, tag: r.tag, why: r.why }; }
+        else if (!d.tk.includes(t)) d.tk.unshift(t);
+      }
+    } catch (e) { gerr += (gerr ? " || " : "") + "coverage: " + String((e as Error).message || e); }
+    // a headline that states the stock's own move stays even if the focused look still passed on it (shown in English)
+    for (const [t, i] of Object.entries(must)) {
+      const d = dec[i];
+      if (!d.keep) { d.keep = true; d.why = "move"; d.tk = [t, ...pick[i].subj.filter((u: string) => u !== t)]; }
+      else if (!d.tk.includes(t)) d.tk.unshift(t);
+    }
+  }
+  tm.cov = Date.now() - now;
+  const audit: any[] = [];
   const items = pick.map((x, i) => {
-    const g = byId[i];
-    if (G.length && (!g || g.keep === false)) return null;
+    const { keep, why, tk, g } = dec[i];
+    audit.push({ tk0: x.tk0, cand: x.tk, hit: x.hit, subj: x.subj, h: x.h.slice(0, 110), sc: Math.round(x.sc * 100) / 100, g: g ? { keep: g.keep, tk: g.tk } : null, out: keep ? tk.slice(0, 4) : null, why });
+    if (!keep) return null;
     let src = ""; try { src = new URL(x.u).hostname.replace(/^www\./, ""); } catch (_) { /* */ }
-    let tk: string[] = x.tk;
-    if (g && Array.isArray(g.tk)) { const s = [...new Set<string>(g.tk.map((t: any) => String(t).toUpperCase().trim()))].filter((t) => x.tk.includes(t)); if (s.length) tk = s; }
     return fix({ tk: tk.slice(0, 4), h: x.h, th: g && g.th ? String(g.th).slice(0, 120) : null, tag: g && TAGS.includes(g.tag) ? g.tag : "จับตา", why: g && g.why ? String(g.why).slice(0, 140) : null, u: x.u, ts: x.ts, src }, x.d);
-  }).filter(Boolean).sort((a: any, b: any) => b.ts - a.ts).slice(0, 40);
-  const D = { t: new Date(now).toISOString(), n: L.length, items, gem: !!G.length, gerr };
+  }).filter(Boolean).sort((a: any, b: any) => b.ts - a.ts).slice(0, 70);
+  // audit trail (kept in the doc, not sent to the app): in-window stories per ticker and every pick with its outcome
+  const raw: Record<string, number> = {};
+  for (const x of M.values()) for (const t of x.tk) raw[t] = (raw[t] || 0) + 1;
+  const D = { t: new Date(now).toISOString(), n: L.length, items, gem, gerr, dbg: { tm, raw, nC: C.length, picks: audit } };
   await sb.from("arb_docs").upsert({ name: "__snews", data: D, updated_at: new Date().toISOString() });
   return D;
 }
@@ -492,7 +646,8 @@ async function snews(force: boolean) {
       for (const t of tks) { const q = Q[t]; if (!q) continue; const Lq = liveOf(q, sess, wstart, cn); const d = (Lq.live / Lq.ref - 1) * 100; if (Number.isFinite(d)) px[t] = r3(d); }
     }
   } catch (_) { /* prices are optional */ }
-  return { ...D, px };
+  const { dbg: _dbg, ...out } = D;
+  return { ...out, px };
 }
 
 Deno.serve(async (req) => {
