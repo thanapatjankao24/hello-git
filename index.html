@@ -134,7 +134,7 @@ h1 small{display:block;font-size:17px;color:var(--mut);font-weight:500}
 @keyframes rdp{0%{box-shadow:0 0 0 0 rgba(255,77,85,.6)}70%{box-shadow:0 0 0 7px rgba(255,77,85,0)}100%{box-shadow:0 0 0 0 rgba(255,77,85,0)}}
 .rd-prog{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin:8px 2px 0}
 .rd-prog b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:2px;transition:width 1s linear}
-.rd-box{margin:6px 0 4px}.rd-box svg{display:block;width:100%;height:auto}
+.rd-box{margin:6px 0 4px;position:relative}.rd-q{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);background:var(--bg);color:var(--acc2);font-size:12.5px;font-weight:800;line-height:1;cursor:pointer;vertical-align:3px;margin-left:4px;padding:0}.rd-help{position:absolute;inset:0;background:rgba(11,11,13,.95);border:1px solid var(--line2);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:9px;z-index:2;cursor:pointer}.rd-help[hidden]{display:none}.rd-help h4{margin:0 0 2px;font-size:14px;color:var(--txt)}.rd-help p{margin:0;font-size:12.5px;line-height:1.45;color:var(--sub)}.rd-help p b{display:block;font-size:13.5px}.rd-help small{font-size:11.5px;color:var(--mut);line-height:1.45}.rd-box svg{display:block;width:100%;height:auto}
 .rd-box text{font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
 .rd-sw{transform-origin:165px 150px;transform:rotate(38deg);animation:rdsw 4s linear infinite}
 @keyframes rdsw{from{transform:rotate(38deg)}to{transform:rotate(398deg)}}
@@ -1392,7 +1392,7 @@ async function loadFG(force){if(FG_BUSY||!window.ARB_CALL)return;FG_BUSY=true;re
   catch(e){if(!lsGet('fg2')&&$('fgCard'))$('fgCard').innerHTML='<div class="fg-hd"><b>📊 Fear & Greed Index</b></div><div class="warn" style="margin-top:10px">ดึงข้อมูลจาก CNN ไม่ได้ตอนนี้ <a href="https://www.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener" style="color:var(--acc2)">เปิดดูที่ CNN</a></div>';FG_BUSY=false;return;}
   FG_BUSY=false;renderFG();}
 /* money-flow radar: 11 S&P 500 sector ETFs + 3 theme ETFs (chips SMH, space NASA, quantum QTUM), x = this week, y = today; live data from op 'flow' (CNBC, server cache 12 s) */
-var MF_Q=[{ic:'🚀',t:'ไหลเข้าแรง',c:'61,190,122'},{ic:'🌱',t:'เริ่มไหลเข้า',c:'120,196,214'},{ic:'⚠️',t:'เริ่มไหลออก',c:'240,140,58'},{ic:'🧊',t:'ไหลออกแรง',c:'229,72,77'}];
+var MF_Q=[{ic:'🚀',t:'เงินเข้าต่อเนื่อง',c:'61,190,122'},{ic:'🌱',t:'เงินเริ่มกลับมา',c:'120,196,214'},{ic:'⚠️',t:'เงินเริ่มออก',c:'240,140,58'},{ic:'🧊',t:'เงินออกต่อเนื่อง',c:'229,72,77'}];
 var MF_SEC={XLK:['💻','เทคโนโลยี','เทค'],XLC:['📱','สื่อสาร','สื่อสาร'],XLY:['🛍️','สินค้าฟุ่มเฟือย','ฟุ่มเฟือย'],XLF:['🏦','การเงิน','การเงิน'],XLI:['🏭','อุตสาหกรรม','อุตฯ'],XLB:['⛏️','วัตถุดิบ','วัตถุดิบ'],XLE:['🛢️','พลังงาน','พลังงาน'],XLV:['💊','สุขภาพ','สุขภาพ'],XLP:['🧴','สินค้าจำเป็น','จำเป็น'],XLU:['💡','สาธารณูปโภค','สาธารณูปโภค'],XLRE:['🏢','อสังหาฯ','อสังหาฯ'],SMH:['🔌','ชิป','ชิป'],NASA:['🚀','อวกาศ','อวกาศ'],QTUM:['⚛️','ควอนตัม','ควอนตัม']};
 var THEME_ETF={SMH:'VanEck Semiconductor',NASA:'Tema Space Innovators',QTUM:'Defiance Quantum'};
 var MF_SESS={REG:['🔴','ตลาดหลัก'],PRE:['🌅','ก่อนเปิด'],OVN:['🌙','รอบกลางคืน'],POST:['🌆','หลังปิด'],PAUSE:['⏸️','พักระบบ'],CLOSED:['💤','ตลาดปิด']};
@@ -1421,7 +1421,7 @@ function rdStatic(){var q=MF_Q,cx=165,cy=150,R=140;
   RD_AXIS.forEach(function(a){svg+='<text x="'+a[0]+'" y="'+a[1]+'" text-anchor="'+a[2]+'" '+ax+'>'+a[3]+'</text>';});
   return svg+'<g id="rdDyn"></g></svg>';}
 var RD_CORNER=[[324,17,'end',0],[6,17,'start',1],[324,294,'end',2],[6,294,'start',3]];
-var RD_AXIS=[[171,27,'start','▲ วันนี้เงินเข้า'],[171,281,'start','▼ วันนี้เงินออก'],[301,143,'end','สัปดาห์นี้ขึ้น ▶'],[29,143,'start','◀ สัปดาห์นี้ลง']];
+var RD_AXIS=[];
 function rdLayout(P){var cx=165,cy=150,K=123,R=140;
   var M=P.filter(function(p){return !p.none;}),Z=M.length?M:P;
   var wm=Math.max(.6,Math.max.apply(null,Z.map(function(p){return Math.abs(p.w);}).concat([0]))*1.08),dm=Math.max(.3,Math.max.apply(null,Z.map(function(p){return Math.abs(p.d);}).concat([0]))*1.08);
@@ -1462,10 +1462,14 @@ function rdDraw(P,L,pos,moved){var h='',labs='';function f1(v){return v.toFixed(
       '<text x="'+x+'" y="'+f1(c[1]+b*0.42)+'" text-anchor="middle" font-size="'+f1(b*1.15)+'">'+m[0]+'</text></g>';
     if(lb)labs+='<text x="'+f1(c[0]+lb[0])+'" y="'+f1(c[1]+lb[1])+'" text-anchor="'+lb[2]+'" font-size="9.8" font-weight="'+(sel?800:600)+'" fill="'+(sel?'#F0C978':p.thin?'#8F8B84':'#D8D3CA')+'" stroke="#131417" stroke-width="3" paint-order="stroke">'+esc(m[2])+'</text>';});
   var g=$('rdDyn');if(g)g.innerHTML=h+labs;}
-function mfShell(){return '<div class="rd-hd"><div><div class="rd-ttl">💸 เรดาร์เงินไหล</div><div class="rd-st" id="mfSt">กำลังโหลด…</div></div>'+
+function mfHelpHtml(){var D=['ขึ้นทั้งวันนี้ และทั้งสัปดาห์','วันนี้ขึ้น หลังจากลงมาทั้งสัปดาห์','วันนี้ลง หลังจากขึ้นมาทั้งสัปดาห์','ลงทั้งวันนี้ และทั้งสัปดาห์'];
+  return '<h4>📖 อ่านเรดาร์ยังไง</h4>'+[0,1,2,3].map(function(i){var Q=MF_Q[i];return '<p><b style="color:rgb('+Q.c+')">'+Q.ic+' '+Q.t+'</b>'+D[i]+'</p>';}).join('')+'<small>ยิ่งจุดอยู่ไกลจากกลาง = เงินขยับแรง · แตะเพื่อปิด</small>';}
+function mfHelp(on){MF.help=!!on;var h=$('mfHelp');if(h)h.hidden=!MF.help;try{localStorage.setItem('rdHelp1','1');}catch(e){}}
+function mfShell(){var seen=true;try{seen=!!localStorage.getItem('rdHelp1');}catch(e){}if(!seen)MF.help=true;
+  return '<div class="rd-hd"><div><div class="rd-ttl">💸 เรดาร์เงินไหล<button type="button" class="rd-q" data-help aria-label="วิธีอ่านเรดาร์">?</button></div><div class="rd-st" id="mfSt">กำลังโหลด…</div></div>'+
   '<div class="rd-mode" role="group" aria-label="มุมมอง"><button type="button" data-mm="live" aria-pressed="true"><i id="mfDot"></i>สด</button><button type="button" data-mm="last" aria-pressed="false">ปิดล่าสุด</button></div></div>'+
-  '<div class="rd-prog"><b id="mfProg"></b></div><div class="rd-box">'+rdStatic()+'</div><div class="rd-sel" id="mfSel" role="button" aria-label="ดูหุ้นในกลุ่มนี้"></div><div class="rd-tip" id="mfTip"></div><div id="mfEv"></div>'+
-  '<div class="rd-note">แตะจุดเพื่อดูหุ้นในกลุ่ม · ข้อมูล CNBC · ไม่ใช่คำแนะนำการลงทุน</div>';}
+  '<div class="rd-prog"><b id="mfProg"></b></div><div class="rd-box">'+rdStatic()+'<div class="rd-help" id="mfHelp" role="note"'+(MF.help?'':' hidden')+'>'+mfHelpHtml()+'</div></div><div class="rd-sel" id="mfSel" role="button" aria-label="ดูหุ้นในกลุ่มนี้"></div><div class="rd-tip" id="mfTip"></div><div id="mfEv"></div>'+
+  '<div class="rd-note">ยิ่งไกลจากกลาง = เงินขยับแรง · แตะจุดเพื่อดูหุ้น · ข้อมูล CNBC · ไม่ใช่คำแนะนำการลงทุน</div>';}
 function mfDraw(anim){var F=MF.data,lv=MF.mode==='live';
   Array.prototype.forEach.call(document.querySelectorAll('#flowCard [data-mm]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mm')===MF.mode);});
   var dot=$('mfDot');if(dot)dot.className=F&&lv&&/REG|PRE|OVN|POST/.test(F.sess)?'on':'';
@@ -1509,7 +1513,8 @@ async function mfLoad(){if(MF.busy||!window.ARB_CALL)return;MF.busy=true;MF.t0=D
 function mfTick(){if(document.hidden){mfHide(true);return;}if(S.view!=='news'||S.nmode!=='flow'){mfHide();return;}if(!MF.busy&&Date.now()-MF.t0>=MF_EVERY*1000)mfLoad();mfProg();}
 function mfShow(){var el=$('flowCard');if(!el)return;
   if(!MF.built){el.innerHTML=mfShell();MF.built=true;if(!MF.data){var c=lsGet('flow2');if(c&&Array.isArray(c.rows))MF.data=c;}
-    el.onclick=function(e){var t=e.target;var mm=t.closest&&t.closest('[data-mm]');if(mm){MF.mode=mm.getAttribute('data-mm');MF.pos={};mfDraw(false);mfProg();return;}
+    el.onclick=function(e){var t=e.target;if(t.closest&&t.closest('[data-help]')){mfHelp(!MF.help);return;}if(t.closest&&t.closest('#mfHelp')){mfHelp(false);return;}
+      var mm=t.closest&&t.closest('[data-mm]');if(mm){MF.mode=mm.getAttribute('data-mm');MF.pos={};mfDraw(false);mfProg();return;}
       var g=t.closest&&t.closest('[data-mf]');if(g){MF.sel=g.getAttribute('data-mf');var keep=MF.pos;mfDraw(false);MF.pos=keep;secOpen(MF.sel);return;}
       if(t.closest&&t.closest('#mfSel')&&MF.sel)secOpen(MF.sel);};
     mfDraw(false);}
