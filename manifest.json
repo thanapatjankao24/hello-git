@@ -1,0 +1,11 @@
+{
+  "name": "ARB",
+  "short_name": "ARB",
+  "id": "/thanapatjankao24/hello-git/",
+  "start_url": "/thanapatjankao24/hello-git/2e13c341b52492b2dae6201d9926896f8a6578dd/app.html",
+  "scope": "/thanapatjankao24/hello-git/",
+  "display": "standalone",
+  "background_color": "#0A0A0C",
+  "theme_color": "#0A0A0C",
+  "lang": "th"
+}

@@ -16,6 +16,7 @@
 |---|---|
 | แอปหลัก | `index.html` (branch `arb`) |
 | ตัวเปิดแอป | `app.html` → ดึง commit SHA ล่าสุดจาก GitHub API แล้ว redirect ไป `rawcdn.githack.com/.../<sha>/index.html` (กัน cache) · `index.html` มีสคริปต์อัปเดตตัวเองใน `<head>`: รีโหลดหรือเปิดลิงก์ commit เก่า → กระโดดไป commit ล่าสุดของ `arb`; กลับเข้าแอป → ป้าย "✨ มี ARB เวอร์ชันใหม่" (เช็ก GitHub API ไม่ถี่กว่า 5 นาที, ถ้าโดน rate limit 403/429 พัก 15 นาที) |
+| ไอคอนหน้าโฮม (iPhone) | `manifest.json` ขยาย scope เป็น `/thanapatjankao24/hello-git/` ทุกคอมมิต เพื่อให้การกระโดดไปคอมมิตใหม่ยังอยู่ในแอปที่ติดตั้ง (ไม่หลุดไป Safari) · `start_url` = launcher ที่ปักไว้ที่คอมมิต 2e13c34 บน rawcdn (ต้นทางเดียวกับแอป) · ถ้าแก้ `app.html` ต้องเปลี่ยน SHA ใน `start_url` ด้วย · ผู้ใช้ต้องเพิ่มไอคอนใหม่ครั้งเดียวหลังคอมมิตนี้ |
 | ลิงก์ถาวร (อยู่บนหน้าโฮมแล้ว) | https://raw.githack.com/thanapatjankao24/hello-git/arb/app.html |
 | Backend | Supabase project `etgyoyiwfokjnglsuxqe` · edge function `arb` (verify_jwt=false) · โค้ดอยู่ที่ `supabase/functions/arb/index.ts` |
 | ฐานข้อมูล | ตาราง `public.arb_docs(name pk, data jsonb, updated_at)` RLS เปิด เข้าถึงผ่าน edge function เท่านั้น |

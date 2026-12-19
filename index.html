@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ARB</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ARB"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A0A0C">
+<!-- manifest.json widens the home-screen app's scope to every commit (/thanapatjankao24/hello-git/), so jumping
+     to a newer commit stays inside the installed app, and its start_url is the launcher pinned at a commit. -->
+<link rel="manifest" href="manifest.json">
 <script>
 /* Auto-update. The launcher (app.html) opens this page pinned to one commit:
    rawcdn.githack.com/<repo>/<sha>/index.html, so a plain reload would bring back the same commit.
