@@ -26,7 +26,36 @@ async function rss(url: string) {
 }
 
 /* ---------- money-flow radar (public market data, cached) ---------- */
-const FLOW_SYMS = ["XLK", "XLC", "XLY", "XLF", "XLI", "XLB", "XLE", "XLV", "XLP", "XLU", "XLRE"];
+const SPDR = ["XLK", "XLC", "XLY", "XLF", "XLI", "XLB", "XLE", "XLV", "XLP", "XLU", "XLRE"];
+/* theme groups the 11 sectors don't cover, each tracked through one ETF: chips, space, quantum */
+const THEMES = ["SMH", "NASA", "QTUM"];
+const FLOW_SYMS = [...SPDR, ...THEMES];
+/* The owner's Dime! watchlist (screenshots of 19 Dec 2026), filed by group and sorted by market cap.
+   [ticker, short name, 1 = Dime! shows the 24H badge (tradable overnight)].
+   Left out at the owner's request: micro caps and speculative names, i.e. market cap under $1B or price under $5
+   (FCDH PAVS MTEN CHAI MNTS PPCB EDHL QH FDVS FXHO GLXG DSY GPUS SUGP INHD SLBT HIVE RXT EOSE ALOY METC VPG ACHR ONDS).
+   A doc named __watch with data.W in the same shape overrides this list without a redeploy. */
+const WATCH: Record<string, [string, string, number][]> = {
+  SMH: [["NVDA", "Nvidia", 1], ["AVGO", "Broadcom", 1], ["TSM", "TSMC", 1], ["MU", "Micron", 1], ["SKHY", "SK hynix", 1], ["AMD", "AMD", 1], ["ASML", "ASML", 1], ["INTC", "Intel", 1], ["ARM", "Arm", 1], ["MRVL", "Marvell", 1], ["SNDK", "SanDisk", 1], ["CBRS", "Cerebras", 0], ["AXTI", "AXT", 0], ["NVTS", "Navitas", 1], ["AMBA", "Ambarella", 1]],
+  XLK: [["AAPL", "Apple", 1], ["MSFT", "Microsoft", 1], ["ANT", "Anthropic", 1], ["PLTR", "Palantir", 1], ["PANW", "Palo Alto Networks", 1], ["CRWD", "CrowdStrike", 1], ["IBM", "IBM", 1], ["DELL", "Dell", 1], ["WDC", "Western Digital", 1], ["NOW", "ServiceNow", 1], ["HPE", "HP Enterprise", 1], ["NOK", "Nokia", 0], ["ZS", "Zscaler", 1], ["CRWV", "CoreWeave", 1], ["NBIS", "Nebius", 1], ["RBRK", "Rubrik", 1], ["ZETA", "Zeta Global", 1], ["IREN", "IREN", 1], ["AAOI", "Applied Optoelectronics", 1], ["PENG", "Penguin Solutions", 1], ["OUST", "Ouster", 1]],
+  XLC: [["GOOGL", "Alphabet", 1]],
+  XLY: [["AMZN", "Amazon", 1]],
+  XLF: [["V", "Visa", 1], ["MA", "Mastercard", 1], ["SOFI", "SoFi", 1], ["CRCL", "Circle", 1]],
+  XLI: [["VRT", "Vertiv", 1], ["BE", "Bloom Energy", 1]],
+  XLB: [["MP", "MP Materials", 1], ["USAR", "USA Rare Earth", 1]],
+  XLE: [["XOM", "Exxon Mobil", 1], ["CVX", "Chevron", 1], ["FSLR", "First Solar", 1], ["UUUU", "Energy Fuels", 1]],
+  XLU: [["CEG", "Constellation Energy", 1], ["VST", "Vistra", 1], ["OKLO", "Oklo", 1]],
+  XLP: [["COKE", "Coca-Cola Consolidated", 1]],
+  XLV: [["LLY", "Eli Lilly", 1], ["MRNA", "Moderna", 1], ["HIMS", "Hims & Hers", 1]],
+  NASA: [["SPCX", "SpaceX", 1], ["RKLB", "Rocket Lab", 1], ["ASTS", "AST SpaceMobile", 1], ["FLY", "Firefly Aerospace", 0], ["LUNR", "Intuitive Machines", 0], ["RDW", "Redwire", 1]],
+  QTUM: [["QNT", "Quantinuum", 0], ["IONQ", "IonQ", 1]],
+};
+async function watchOf(sym: string): Promise<[string, string, number][]> {
+  const { data } = await sb.from("arb_docs").select("data").eq("name", "__watch").maybeSingle();
+  const W = data && data.data && data.data.W;
+  const L = W && Array.isArray(W[sym]) ? W[sym] : WATCH[sym] || [];
+  return L.filter((x: any) => Array.isArray(x) && /^[A-Z][A-Z.\-]{0,6}$/.test(String(x[0]))).slice(0, 40);
+}
 const UA_H = { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", "Accept": "application/json,text/plain,*/*" };
 const fnum = (v: unknown) => { const n = parseFloat(String(v ?? "").replace(/[,%+\s]/g, "")); return Number.isFinite(n) ? n : NaN; };
 const vnum = (v: unknown) => { const m = String(v ?? "").replace(/,/g, "").trim().match(/^([\d.]+)\s*([KMB])?$/i); if (!m) return NaN; return parseFloat(m[1]) * (m[2] ? ({ K: 1e3, M: 1e6, B: 1e9 } as Record<string, number>)[m[2].toUpperCase()] : 1); };
@@ -246,9 +275,13 @@ async function sector(sym: string) {
   const { data: c } = await sb.from("arb_docs").select("data,updated_at").eq("name", ck).maybeSingle();
   if (c && now - new Date(c.updated_at).getTime() < 12000) return c.data;
   const td = tradeDay(now);
-  const Hd: any = await holdingsOf(sym, td);
+  const spdr = SPDR.includes(sym);
+  let Hd: any = { rows: [], asof: "" }, herr = "";
+  if (spdr) { try { Hd = await holdingsOf(sym, td); } catch (e) { herr = String((e as Error).message || e); } }
   const top: any[] = Hd.rows.slice(0, 10);
-  const Q = await cnbcQuotes([sym, ...top.map((r) => r[0])]);
+  const W = await watchOf(sym);
+  const tick = [...new Set([...top.map((r) => String(r[0])), ...W.map((w) => String(w[0]))])];
+  const Q = await cnbcQuotes([sym, ...tick]);
   const cn = String((Q[sym] || {}).curmktstatus || "");
   const sess = sessionOf(now, cn);
   const e = et(now), mins = e.h * 60 + e.mi;
@@ -259,11 +292,11 @@ async function sector(sym: string) {
   if (sess === "REG") {
     const bk = "__holdd_" + sym;
     const { data: bd } = await sb.from("arb_docs").select("data").eq("name", bk).maybeSingle();
-    B = bd && bd.data && bd.data.td === td ? bd.data : null;
-    if (!B) {
-      const res = await Promise.all(top.map((r) => dailyBars(r[0], td).catch(() => [])));
-      B = { td, S: {} as Record<string, unknown> };
-      top.forEach((r, i) => { B.S[r[0]] = res[i]; });
+    B = bd && bd.data && bd.data.td === td ? bd.data : { td, S: {} as Record<string, unknown> };
+    const miss = tick.filter((t) => !(t in B.S));
+    if (miss.length) {
+      const res = await Promise.all(miss.map((t) => dailyBars(t, td).catch(() => [])));
+      miss.forEach((t, i) => { B.S[t] = res[i]; });
       await sb.from("arb_docs").upsert({ name: bk, data: B, updated_at: new Date().toISOString() });
     }
   }
@@ -284,7 +317,13 @@ async function sector(sym: string) {
     if (!v) return { t: r[0], n: r[1], wt: r[2], d: null, d0: null, c: null, c0: null, px: null, lt: null, thin: true };
     return { t: r[0], n: r[1], wt: r[2], d: ok(v.d), d0: ok(v.d0), c: ok((r[2] * v.d) / 100), c0: ok((r[2] * v.d0) / 100), px: Number.isFinite(v.px) ? Math.round(v.px * 100) / 100 : null, lt: v.lt, thin: v.thin };
   });
-  const out = { sym, t: new Date(now).toISOString(), td, sess, asof: Hd.asof || "", stale: !!Hd.err, cover: r3(top.reduce((s, r) => s + r[2], 0)), etf: etf ? { d: ok(etf.d), d0: ok(etf.d0) } : null, rows, src: "State Street + CNBC" };
+  const mine = W.map((w) => {
+    const t = String(w[0]), v = calc(t), q = Q[t] || {};
+    const base = { t, n: String(w[1] || t), h: !!w[2], mc: q.mktcapView ? String(q.mktcapView) : null };
+    if (!v) return { ...base, d: null, d0: null, px: null, lt: null, thin: true };
+    return { ...base, d: ok(v.d), d0: ok(v.d0), px: Number.isFinite(v.px) ? Math.round(v.px * 100) / 100 : null, lt: v.lt, thin: v.thin };
+  });
+  const out = { sym, kind: spdr ? "spdr" : "theme", t: new Date(now).toISOString(), td, sess, asof: Hd.asof || "", stale: !!Hd.err, herr, cover: r3(top.reduce((s, r) => s + r[2], 0)), etf: etf ? { d: ok(etf.d), d0: ok(etf.d0) } : null, rows, mine, src: spdr ? "State Street + CNBC" : "CNBC" };
   await sb.from("arb_docs").upsert({ name: ck, data: out, updated_at: new Date().toISOString() });
   return out;
 }
