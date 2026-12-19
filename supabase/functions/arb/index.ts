@@ -36,7 +36,7 @@ const FLOW_SYMS = [...SPDR, ...THEMES];
    (FCDH PAVS MTEN CHAI MNTS PPCB EDHL QH FDVS FXHO GLXG DSY GPUS SUGP INHD SLBT HIVE RXT EOSE ALOY METC VPG ACHR ONDS).
    A doc named __watch with data.W in the same shape overrides this list without a redeploy. */
 const WATCH: Record<string, [string, string, number][]> = {
-  SMH: [["NVDA", "Nvidia", 1], ["AVGO", "Broadcom", 1], ["TSM", "TSMC", 1], ["MU", "Micron", 1], ["SKHY", "SK hynix", 1], ["AMD", "AMD", 1], ["ASML", "ASML", 1], ["INTC", "Intel", 1], ["ARM", "Arm", 1], ["MRVL", "Marvell", 1], ["SNDK", "SanDisk", 1], ["CBRS", "Cerebras", 0], ["AXTI", "AXT", 0], ["NVTS", "Navitas", 1], ["AMBA", "Ambarella", 1]],
+  SMH: [["NVDA", "Nvidia", 1], ["AVGO", "Broadcom", 1], ["TSM", "TSMC", 1], ["MU", "Micron", 1], ["SKHY", "SK hynix", 1], ["AMD", "AMD", 1], ["ASML", "ASML", 1], ["INTC", "Intel", 1], ["ARM", "Arm", 1], ["MRVL", "Marvell", 1], ["SNDK", "Sandisk", 1], ["CBRS", "Cerebras", 0], ["AXTI", "AXT", 0], ["NVTS", "Navitas", 1], ["AMBA", "Ambarella", 1]],
   XLK: [["AAPL", "Apple", 1], ["MSFT", "Microsoft", 1], ["ANT", "Anthropic", 1], ["PLTR", "Palantir", 1], ["PANW", "Palo Alto Networks", 1], ["CRWD", "CrowdStrike", 1], ["IBM", "IBM", 1], ["DELL", "Dell", 1], ["WDC", "Western Digital", 1], ["NOW", "ServiceNow", 1], ["HPE", "HP Enterprise", 1], ["NOK", "Nokia", 0], ["ZS", "Zscaler", 1], ["CRWV", "CoreWeave", 1], ["NBIS", "Nebius", 1], ["RBRK", "Rubrik", 1], ["ZETA", "Zeta Global", 1], ["IREN", "IREN", 1], ["AAOI", "Applied Optoelectronics", 1], ["PENG", "Penguin Solutions", 1], ["OUST", "Ouster", 1]],
   XLC: [["GOOGL", "Alphabet", 1]],
   XLY: [["AMZN", "Amazon", 1]],
@@ -356,7 +356,7 @@ async function gemJson(prompt: string) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }),
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }),
         signal: AbortSignal.timeout(30000),
       });
       if (!r.ok) { last = m + ":" + r.status; continue; }
@@ -367,6 +367,61 @@ async function gemJson(prompt: string) {
   }
   throw new Error("gemini " + last);
 }
+// --- name-fix: the Thai summary sometimes misspells a company name (e.g. "Sanisk").
+// Snap a near-miss Latin word back to the spelling used in the source headline or the watchlist.
+const LAT = /[A-Za-z][A-Za-z0-9]*/g;
+function latWords(s: string): string[] { return String(s || "").replace(/['\u2019]s\b/g, "").match(LAT) || []; }
+function osa(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p2: number[] = [], p1: number[] = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const c: number[] = [i]; let lo = i;
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(p1[j] + 1, c[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+      c[j] = v; if (v < lo) lo = v;
+    }
+    if (lo > max) return max + 1;
+    p2 = p1; p1 = c;
+  }
+  return p1[b.length];
+}
+function snapNames(s: string | null, cands: string[], known: Set<string>): string | null {
+  if (!s) return s;
+  const C = new Map<string, string>();
+  for (const w of cands) {
+    if (w.length < 4 || (w === w.toUpperCase() && w.length < 6)) continue;
+    const k = w.toLowerCase(); if (!C.has(k)) C.set(k, w);
+  }
+  return s.replace(LAT, (w) => {
+    const k = w.toLowerCase();
+    if (w.length < 4 || w === w.toUpperCase() || known.has(k)) return w;
+    const max = w.length >= 8 ? 2 : 1;
+    let best = "", bd = max + 1, tie = false;
+    for (const [ck, cw] of C) {
+      if (ck[0] !== k[0]) continue;
+      const d = osa(k, ck, max);
+      if (d < bd) { bd = d; best = cw; tie = false; } else if (d === bd && d <= max) tie = true;
+    }
+    return best && bd <= max && !tie ? best : w;
+  });
+}
+// "Sandisk (SNDK)" -> "Sandisk": the ticker chips already show it.
+function dropTk(s: string | null): string | null {
+  return s ? s.replace(/([A-Za-z0-9&.\-]+)\s*\(([A-Z]{1,5}(?:\.[A-Z])?)\)/g, "$1").replace(/\s{2,}/g, " ").trim() : s;
+}
+function nameFixer(L: [string, string][]) {
+  const nameOf: Record<string, string> = {}, known = new Set<string>();
+  for (const [t, n] of L) { nameOf[t] = n; known.add(t.toLowerCase()); for (const w of latWords(n)) known.add(w.toLowerCase()); }
+  return (x: any, extra = "") => {
+    const src = latWords(x.h + " " + extra), K = new Set(known);
+    for (const w of src) K.add(w.toLowerCase());
+    const cands = [...src, ...(x.tk || []).flatMap((t: string) => latWords(nameOf[t] || ""))];
+    return { ...x, th: dropTk(snapNames(x.th, cands, K)), why: dropTk(snapNames(x.why, cands, K)) };
+  };
+}
+// --- end name-fix
+
 async function buildSnews() {
   const now = Date.now(), L = await watchAll(), res: any[][] = [];
   for (let i = 0; i < L.length; i += 12) res.push(...(await Promise.all(L.slice(i, i + 12).map((w) => rssItems(w[0]).catch(() => [])))));
@@ -385,24 +440,27 @@ async function buildSnews() {
   let G: any[] = [], gerr = "";
   if (pick.length) {
     try {
-      const lines = pick.map((x, i) => JSON.stringify({ id: i, tk: x.tk.join(","), title: x.h, desc: x.d.slice(0, 200) })).join("\n");
+      const nm: Record<string, string> = Object.fromEntries(L);
+      const lines = pick.map((x, i) => JSON.stringify({ id: i, tk: x.tk.join(","), co: Object.fromEntries(x.tk.map((t: string) => [t, nm[t] || t])), title: x.h, desc: x.d.slice(0, 200) })).join("\n");
       const v = await gemJson(
         "คุณคือผู้ช่วยคัดข่าวหุ้นสหรัฐฯ ให้นักลงทุนรายย่อยชาวไทย ข้างล่างคือข่าว (JSON บรรทัดละข่าว) ของหุ้นที่เขาติดตาม\n" +
-        "ตอบเป็น JSON array เท่านั้น ข่าวละ 1 ออบเจกต์: {\"id\":เลขเดิม,\"keep\":true หรือ false,\"th\":\"หัวข้อข่าวภาษาไทย กระชับ ไม่เกิน 70 ตัวอักษร คงชื่อหุ้นและตัวเลขสำคัญ\",\"tag\":\"บวก\" หรือ \"ลบ\" หรือ \"จับตา\",\"why\":\"ข่าวนี้กระทบราคาหุ้นอย่างไร ภาษาไทยง่าย ๆ ไม่เกิน 80 ตัวอักษร\"}\n" +
+        "ตอบเป็น JSON array เท่านั้น ข่าวละ 1 ออบเจกต์: {\"id\":เลขเดิม,\"keep\":true หรือ false,\"th\":\"หัวข้อข่าวภาษาไทย กระชับ ไม่เกิน 70 ตัวอักษร คงชื่อบริษัทและตัวเลขสำคัญ\",\"tag\":\"บวก\" หรือ \"ลบ\" หรือ \"จับตา\",\"why\":\"ข่าวนี้กระทบราคาหุ้นอย่างไร ภาษาไทยง่าย ๆ ไม่เกิน 80 ตัวอักษร\"}\n" +
         "keep=true เฉพาะข่าวที่มีข้อเท็จจริงใหม่ซึ่งส่งผลต่อราคาหุ้นได้ เช่น ผลประกอบการหรือคาดการณ์ ดีลซื้อกิจการ สัญญาหรือคำสั่งซื้อใหม่ นักวิเคราะห์ปรับเรตติ้งหรือราคาเป้าหมาย กฎหมาย คดี หน่วยงานรัฐ การเพิ่มทุนหรือซื้อหุ้นคืน ผู้บริหารเปลี่ยน สินค้าใหม่ หรือหุ้นขึ้นลงแรงพร้อมเหตุผล\n" +
         "keep=false สำหรับบทความความเห็น ชวนซื้อ จัดอันดับ เปรียบเทียบทั่วไป และข่าวซ้ำเรื่องเดียวกัน (เก็บแค่ข่าวที่ดีที่สุดของเรื่องนั้น)\n" +
-        "tag: บวก = น่าจะดันราคาขึ้น, ลบ = น่าจะกดราคาลง, จับตา = ยังไม่ชัด · ห้ามแนะนำให้ซื้อหรือขาย\n\n" + lines);
+        "tag: บวก = น่าจะดันราคาขึ้น, ลบ = น่าจะกดราคาลง, จับตา = ยังไม่ชัด · ห้ามแนะนำให้ซื้อหรือขาย\n" +
+        "เรียกบริษัทด้วยชื่อบริษัทภาษาอังกฤษ เช่น Sandisk, Eli Lilly ไม่ใช้ตัวย่อหุ้น เช่น SNDK, LLY และไม่ต้องใส่ตัวย่อในวงเล็บ (co บอกชื่อบริษัทของตัวย่อหุ้นแต่ละตัว)\n" +
+        "ชื่อบริษัท ชื่อคน ชื่อสินค้า ให้คัดลอกตัวสะกดจาก title, desc หรือ co ให้ตรงทุกตัวอักษร ห้ามสะกดเอง และห้ามแปลงเป็นอักษรไทย\n\n" + lines);
       G = Array.isArray(v) ? v : (v && Array.isArray(v.items) ? v.items : []);
     } catch (e) { gerr = String((e as Error).message || e); }
   }
   const byId: Record<number, any> = {};
   for (const g of G) if (g && Number.isFinite(+g.id)) byId[+g.id] = g;
-  const TAGS = ["บวก", "ลบ", "จับตา"];
+  const TAGS = ["บวก", "ลบ", "จับตา"], fix = nameFixer(L);
   const items = pick.map((x, i) => {
     const g = byId[i];
     if (G.length && (!g || g.keep === false)) return null;
     let src = ""; try { src = new URL(x.u).hostname.replace(/^www\./, ""); } catch (_) { /* */ }
-    return { tk: x.tk.slice(0, 4), h: x.h, th: g && g.th ? String(g.th).slice(0, 120) : null, tag: g && TAGS.includes(g.tag) ? g.tag : "จับตา", why: g && g.why ? String(g.why).slice(0, 140) : null, u: x.u, ts: x.ts, src };
+    return fix({ tk: x.tk.slice(0, 4), h: x.h, th: g && g.th ? String(g.th).slice(0, 120) : null, tag: g && TAGS.includes(g.tag) ? g.tag : "จับตา", why: g && g.why ? String(g.why).slice(0, 140) : null, u: x.u, ts: x.ts, src }, x.d);
   }).filter(Boolean).sort((a: any, b: any) => b.ts - a.ts).slice(0, 40);
   const D = { t: new Date(now).toISOString(), n: L.length, items, gem: !!G.length, gerr };
   await sb.from("arb_docs").upsert({ name: "__snews", data: D, updated_at: new Date().toISOString() });
@@ -417,8 +475,9 @@ async function snews(force: boolean) {
   else if (age > 20 * 60e3 && !g.__snBusy) {
     g.__snBusy = true;
     const p = buildSnews().catch(() => null).finally(() => { g.__snBusy = false; });
-    try { g.EdgeRuntime && g.EdgeRuntime.waitUntil(p); } catch (_) { /* */ }
+    try { EdgeRuntime.waitUntil(p); } catch (_) { /* not on the edge runtime */ }
   }
+  try { const fix = nameFixer(await watchAll()); D = { ...D, items: (D.items || []).map((x: any) => fix(x)) }; } catch (_) { /* keep as stored */ }
   const px: Record<string, number> = {};
   try {
     const tks = [...new Set((D.items || []).flatMap((x: any) => x.tk.slice(0, 3)))].slice(0, 60) as string[];

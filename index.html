@@ -1642,7 +1642,7 @@ var SN_G={"NVDA":"SMH","AVGO":"SMH","TSM":"SMH","MU":"SMH","SKHY":"SMH","AMD":"S
 function snGs(x){var o=[];x.tk.forEach(function(k){var g=SN_G[k];if(g&&o.indexOf(g)<0)o.push(g);});return o;}
 function snAgo(ts){var m=Math.max(1,Math.round((Date.now()-ts)/60000));return m<60?m+' นาที':m<1440?Math.round(m/60)+' ชม.':Math.round(m/1440)+' วัน';}
 function snDraw(){var el=$('snCard');if(!el)return;var j=SN.data,f=SN.f;
-  var head='<div class="rd-hd"><div><div class="rd-ttl">⭐ ข่าวหุ้นของฉัน</div><div class="rd-st">'+(SN.busy?'กำลังอัปเดต… · ':'')+(j?'อัปเดต '+mfClock(j.t)+' น. · '+j.items.length+' ข่าวที่กระทบราคา':esc(SN.err||'กำลังโหลดข่าว…'))+'</div></div><button type="button" class="sn-rf'+(SN.busy?' spin':'')+'" data-snr aria-label="อัปเดตข่าว">↻</button></div>';
+  var head='<div class="rd-hd"><div><div class="rd-ttl">⭐ ข่าวหุ้นของฉัน</div><div class="rd-st">'+(SN.busy||SN.wait?'กำลังอัปเดต… · ':'')+(j?'อัปเดต '+mfClock(j.t)+' น. · '+j.items.length+' ข่าวที่กระทบราคา':esc(SN.err||'กำลังโหลดข่าว…'))+'</div></div><button type="button" class="sn-rf'+(SN.busy||SN.wait?' spin':'')+'" data-snr aria-label="อัปเดตข่าว">↻</button></div>';
   if(!j){el.innerHTML=head+(SN.busy||!SN.err?'<div class="bf-sk"></div><div class="bf-sk"></div><div class="bf-sk"></div>':'');return;}
   var gc={};j.items.forEach(function(x){snGs(x).forEach(function(g){gc[g]=(gc[g]||0)+1;});});
   var gk=Object.keys(gc).sort(function(a,b){return gc[b]-gc[a];});if(SN.c!=='all'&&!gc[SN.c])SN.c='all';
@@ -1658,10 +1658,14 @@ function snDraw(){var el=$('snCard');if(!el)return;var j=SN.data,f=SN.f;
   var ol=el.querySelector('.sn-l'),keep=ol?ol.scrollTop:0;
   el.innerHTML=head+cats+chips+'<div class="sn-l">'+list+'</div><div class="rd-note">'+(j.gem?'สรุปไทยโดย AI จากหัวข่าว Yahoo Finance':'ข่าวจาก Yahoo Finance')+' · ข่าว 3 วันล่าสุดของหุ้นในรายการโปรด · แตะข่าวเพื่ออ่านต้นฉบับ · ไม่ใช่คำแนะนำการลงทุน</div>';
   var nl=el.querySelector('.sn-l');if(nl&&keep)nl.scrollTop=keep;lgKick(el);}
-async function snLoad(force){if(SN.busy||!window.ARB_CALL)return;SN.busy=true;SN.err='';snDraw();
-  try{var j=await window.ARB_CALL({op:'snews',force:!!force});if(!j||!Array.isArray(j.items))throw new Error('bad');SN.data=j;SN.t0=Date.now();lsSet('snews1',j);}
+/* The server answers from its cache at once and rebuilds a stale cache (>20 min) in the background (~15 s),
+   so when the answer is stale, ask again once a little later to pick up the fresh build. */
+async function snLoad(force,again){if(SN.busy||!window.ARB_CALL)return;clearTimeout(SN.ft);SN.wait=false;SN.busy=true;SN.err='';snDraw();
+  var stale=false;
+  try{var j=await window.ARB_CALL({op:'snews',force:!!force});if(!j||!Array.isArray(j.items))throw new Error('bad');SN.data=j;SN.t0=Date.now();lsSet('snews1',j);
+    stale=!force&&!again&&Date.now()-Date.parse(j.t)>20*60e3;}
   catch(e){SN.err='ดึงข่าวไม่ได้ แตะ ↻ เพื่อลองใหม่';}
-  SN.busy=false;snDraw();}
+  SN.busy=false;if(stale){SN.wait=true;SN.ft=setTimeout(function(){snLoad(false,true);},20000);}snDraw();}
 function snShow(){var el=$('snCard');if(!el)return;if(!SN.data){var c=lsGet('snews1');if(c&&Array.isArray(c.items))SN.data=c;}
   if(!el.onclick)el.onclick=function(e){var t=e.target;if(!t.closest)return;if(t.closest('[data-snr]')){snLoad(true);return;}
     var b=t.closest('[data-snf]')||t.closest('[data-snc]');if(b){if(b.hasAttribute('data-snc'))SN.c=b.getAttribute('data-snc');else SN.f=b.getAttribute('data-snf');var cs=el.querySelector('.sn-c'),sx=cs?cs.scrollLeft:0;snDraw();var nl=el.querySelector('.sn-l');if(nl)nl.scrollTop=0;var c2=el.querySelector('.sn-c');if(c2)c2.scrollLeft=sx;}};
