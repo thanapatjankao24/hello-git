@@ -444,10 +444,11 @@ async function buildSnews() {
       const lines = pick.map((x, i) => JSON.stringify({ id: i, tk: x.tk.join(","), co: Object.fromEntries(x.tk.map((t: string) => [t, nm[t] || t])), title: x.h, desc: x.d.slice(0, 200) })).join("\n");
       const v = await gemJson(
         "คุณคือผู้ช่วยคัดข่าวหุ้นสหรัฐฯ ให้นักลงทุนรายย่อยชาวไทย ข้างล่างคือข่าว (JSON บรรทัดละข่าว) ของหุ้นที่เขาติดตาม\n" +
-        "ตอบเป็น JSON array เท่านั้น ข่าวละ 1 ออบเจกต์: {\"id\":เลขเดิม,\"keep\":true หรือ false,\"th\":\"หัวข้อข่าวภาษาไทย กระชับ ไม่เกิน 70 ตัวอักษร คงชื่อบริษัทและตัวเลขสำคัญ\",\"tag\":\"บวก\" หรือ \"ลบ\" หรือ \"จับตา\",\"why\":\"ข่าวนี้กระทบราคาหุ้นอย่างไร ภาษาไทยง่าย ๆ ไม่เกิน 80 ตัวอักษร\"}\n" +
+        "ตอบเป็น JSON array เท่านั้น ข่าวละ 1 ออบเจกต์: {\"id\":เลขเดิม,\"keep\":true หรือ false,\"tk\":[\"ตัวย่อหุ้น\"],\"th\":\"หัวข้อข่าวภาษาไทย กระชับ ไม่เกิน 70 ตัวอักษร คงชื่อบริษัทและตัวเลขสำคัญ\",\"tag\":\"บวก\" หรือ \"ลบ\" หรือ \"จับตา\",\"why\":\"ข่าวนี้กระทบราคาหุ้นอย่างไร ภาษาไทยง่าย ๆ ไม่เกิน 80 ตัวอักษร\"}\n" +
         "keep=true เฉพาะข่าวที่มีข้อเท็จจริงใหม่ซึ่งส่งผลต่อราคาหุ้นได้ เช่น ผลประกอบการหรือคาดการณ์ ดีลซื้อกิจการ สัญญาหรือคำสั่งซื้อใหม่ นักวิเคราะห์ปรับเรตติ้งหรือราคาเป้าหมาย กฎหมาย คดี หน่วยงานรัฐ การเพิ่มทุนหรือซื้อหุ้นคืน ผู้บริหารเปลี่ยน สินค้าใหม่ หรือหุ้นขึ้นลงแรงพร้อมเหตุผล\n" +
         "keep=false สำหรับบทความความเห็น ชวนซื้อ จัดอันดับ เปรียบเทียบทั่วไป และข่าวซ้ำเรื่องเดียวกัน (เก็บแค่ข่าวที่ดีที่สุดของเรื่องนั้น)\n" +
         "tag: บวก = น่าจะดันราคาขึ้น, ลบ = น่าจะกดราคาลง, จับตา = ยังไม่ชัด · ห้ามแนะนำให้ซื้อหรือขาย\n" +
+        "tk: เลือกจาก tk ของข่าวนั้น เฉพาะหุ้นที่ข่าวพูดถึงจริงและกระทบราคาได้ เรียงตัวที่เกี่ยวที่สุดก่อน (หุ้นที่แค่ถูกเอ่ยถึงผ่าน ๆ ไม่ต้องใส่) ถ้าไม่มีตัวไหนเกี่ยวเลยให้ keep=false\n" +
         "เรียกบริษัทด้วยชื่อบริษัทภาษาอังกฤษ เช่น Sandisk, Eli Lilly ไม่ใช้ตัวย่อหุ้น เช่น SNDK, LLY และไม่ต้องใส่ตัวย่อในวงเล็บ (co บอกชื่อบริษัทของตัวย่อหุ้นแต่ละตัว)\n" +
         "ชื่อบริษัท ชื่อคน ชื่อสินค้า ให้คัดลอกตัวสะกดจาก title, desc หรือ co ให้ตรงทุกตัวอักษร ห้ามสะกดเอง และห้ามแปลงเป็นอักษรไทย\n\n" + lines);
       G = Array.isArray(v) ? v : (v && Array.isArray(v.items) ? v.items : []);
@@ -460,7 +461,9 @@ async function buildSnews() {
     const g = byId[i];
     if (G.length && (!g || g.keep === false)) return null;
     let src = ""; try { src = new URL(x.u).hostname.replace(/^www\./, ""); } catch (_) { /* */ }
-    return fix({ tk: x.tk.slice(0, 4), h: x.h, th: g && g.th ? String(g.th).slice(0, 120) : null, tag: g && TAGS.includes(g.tag) ? g.tag : "จับตา", why: g && g.why ? String(g.why).slice(0, 140) : null, u: x.u, ts: x.ts, src }, x.d);
+    let tk: string[] = x.tk;
+    if (g && Array.isArray(g.tk)) { const s = [...new Set<string>(g.tk.map((t: any) => String(t).toUpperCase().trim()))].filter((t) => x.tk.includes(t)); if (s.length) tk = s; }
+    return fix({ tk: tk.slice(0, 4), h: x.h, th: g && g.th ? String(g.th).slice(0, 120) : null, tag: g && TAGS.includes(g.tag) ? g.tag : "จับตา", why: g && g.why ? String(g.why).slice(0, 140) : null, u: x.u, ts: x.ts, src }, x.d);
   }).filter(Boolean).sort((a: any, b: any) => b.ts - a.ts).slice(0, 40);
   const D = { t: new Date(now).toISOString(), n: L.length, items, gem: !!G.length, gerr };
   await sb.from("arb_docs").upsert({ name: "__snews", data: D, updated_at: new Date().toISOString() });

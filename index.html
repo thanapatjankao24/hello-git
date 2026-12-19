@@ -1642,7 +1642,9 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.v
 var SN={data:null,busy:false,err:'',f:'all',c:'all',t0:0};
 /* ticker -> group (same as WATCH in the edge function) */
 var SN_G={"NVDA":"SMH","AVGO":"SMH","TSM":"SMH","MU":"SMH","SKHY":"SMH","AMD":"SMH","ASML":"SMH","INTC":"SMH","ARM":"SMH","MRVL":"SMH","SNDK":"SMH","CBRS":"SMH","AXTI":"SMH","NVTS":"SMH","AMBA":"SMH","AAPL":"XLK","MSFT":"XLK","ANT":"XLK","PLTR":"XLK","PANW":"XLK","CRWD":"XLK","IBM":"XLK","DELL":"XLK","WDC":"XLK","NOW":"XLK","HPE":"XLK","NOK":"XLK","ZS":"XLK","CRWV":"XLK","NBIS":"XLK","RBRK":"XLK","ZETA":"XLK","IREN":"XLK","AAOI":"XLK","PENG":"XLK","OUST":"XLK","GOOGL":"XLC","AMZN":"XLY","V":"XLF","MA":"XLF","SOFI":"XLF","CRCL":"XLF","VRT":"XLI","BE":"XLI","MP":"XLB","USAR":"XLB","XOM":"XLE","CVX":"XLE","FSLR":"XLE","UUUU":"XLE","CEG":"XLU","VST":"XLU","OKLO":"XLU","COKE":"XLP","LLY":"XLV","MRNA":"XLV","HIMS":"XLV","SPCX":"NASA","RKLB":"NASA","ASTS":"NASA","FLY":"NASA","LUNR":"NASA","RDW":"NASA","QNT":"QTUM","IONQ":"QTUM"};
-function snGs(x){var o=[];x.tk.forEach(function(k){var g=SN_G[k];if(g&&o.indexOf(g)<0)o.push(g);});return o;}
+function snGs(x,tks){var o=[];(tks||x.tk).forEach(function(k){var g=SN_G[k];if(g&&o.indexOf(g)<0)o.push(g);});return o;}
+/* with a category picked, its tickers lead: chips, logo and the category line all follow this order */
+function snOrd(x){if(SN.c==='all')return x.tk;var a=[],b=[];x.tk.forEach(function(k){(SN_G[k]===SN.c?a:b).push(k);});return a.concat(b);}
 function snAgo(ts){var m=Math.max(1,Math.round((Date.now()-ts)/60000));return m<60?m+' นาที':m<1440?Math.round(m/60)+' ชม.':Math.round(m/1440)+' วัน';}
 function snDraw(){var el=$('snCard');if(!el)return;var j=SN.data,f=SN.f;
   var head='<div class="rd-hd"><div><div class="rd-ttl">⭐ ข่าวหุ้นของฉัน</div><div class="rd-st">'+(SN.busy||SN.wait?'กำลังอัปเดต… · ':'')+(j?'อัปเดต '+mfClock(j.t)+' น. · '+j.items.length+' ข่าวที่กระทบราคา':esc(SN.err||'กำลังโหลดข่าว…'))+'</div></div><button type="button" class="sn-rf'+(SN.busy||SN.wait?' spin':'')+'" data-snr aria-label="อัปเดตข่าว">↻</button></div>';
@@ -1654,9 +1656,10 @@ function snDraw(){var el=$('snCard');if(!el)return;var j=SN.data,f=SN.f;
   var chips='<div class="bf-seg sn-f" role="group" aria-label="กรองข่าว">'+[['all','ทั้งหมด'],['บวก','▲ บวก'],['ลบ','▼ ลบ'],['จับตา','◉ จับตา']].map(function(o){return '<button type="button" data-snf="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+' '+(cnt[o[0]]||0)+'</button>';}).join('')+'</div>';
   var p=j.px||{},L=j.items.filter(function(x){return (f==='all'||x.tag===f)&&(SN.c==='all'||snGs(x).indexOf(SN.c)>=0);});
   var list=L.length?L.map(function(x){var t=BF_TAG[x.tag]||BF_TAG['จับตา'];
-    return '<a class="sn-it" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+lgHtml(x.tk[0])+'<div class="sn-b"><div class="sn-top">'+
-      x.tk.slice(0,3).map(function(k){var d=p[k];return '<span class="sn-tk">'+esc(k)+(d!=null?' <i style="color:'+mfCol(d)+'">'+mfPct(d)+'</i>':'')+'</span>';}).join('')+'<span class="bf-tag '+t[0]+'">'+t[1]+'</span></div>'+
-      '<div class="sn-h">'+esc(x.th||x.h)+'</div>'+(x.why?'<div class="sn-w">'+esc(x.why)+'</div>':'')+'<div class="sn-m">'+snGs(x).slice(0,2).map(function(g){var m=MF_SEC[g]||['📊',g,g];return m[0]+' '+esc(m[2]);}).join(' · ')+' · '+esc(x.src||'')+' · '+snAgo(x.ts)+'ที่แล้ว</div></div></a>';}).join('')
+    var tks=snOrd(x);
+    return '<a class="sn-it" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+lgHtml(tks[0])+'<div class="sn-b"><div class="sn-top">'+
+      tks.slice(0,3).map(function(k){var d=p[k];return '<span class="sn-tk">'+esc(k)+(d!=null?' <i style="color:'+mfCol(d)+'">'+mfPct(d)+'</i>':'')+'</span>';}).join('')+'<span class="bf-tag '+t[0]+'">'+t[1]+'</span></div>'+
+      '<div class="sn-h">'+esc(x.th||x.h)+'</div>'+(x.why?'<div class="sn-w">'+esc(x.why)+'</div>':'')+'<div class="sn-m">'+snGs(x,tks).slice(0,2).map(function(g){var m=MF_SEC[g]||['📊',g,g];return m[0]+' '+esc(m[2]);}).join(' · ')+' · '+esc(x.src||'')+' · '+snAgo(x.ts)+'ที่แล้ว</div></div></a>';}).join('')
     :'<div class="sec-emp">ยังไม่มีข่าวในหมวดนี้</div>';
   var ol=el.querySelector('.sn-l'),keep=ol?ol.scrollTop:0;
   el.innerHTML=head+cats+chips+'<div class="sn-l">'+list+'</div><div class="rd-note">'+(j.gem?'สรุปไทยโดย AI จากหัวข่าว Yahoo Finance':'ข่าวจาก Yahoo Finance')+' · ข่าว 3 วันล่าสุดของหุ้นในรายการโปรด · แตะข่าวเพื่ออ่านต้นฉบับ · ไม่ใช่คำแนะนำการลงทุน</div>';
