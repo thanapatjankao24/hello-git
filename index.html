@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ARB</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ARB"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A0A0C">
-<!-- manifest.json widens the home-screen app's scope to every commit (/thanapatjankao24/hello-git/), so jumping
-     to a newer commit stays inside the installed app, and its start_url is the launcher pinned at a commit. -->
+<!-- manifest.json: the home-screen app is the whole site (start_url and scope "./"). -->
 <link rel="manifest" href="manifest.json">
 <script>
-/* Auto-update. The launcher (app.html) opens this page pinned to one commit:
-   rawcdn.githack.com/<repo>/<sha>/index.html, so a plain reload would bring back the same commit.
-   On reload or a direct open, jump to the newest commit on branch arb. When the app comes back to the
-   foreground, offer the newest commit with a pill instead of reloading under the user. */
+/* Auto-update. The app is served by GitHub Pages (branch gh-pages): thanapatjankao24.github.io/hello-git/.
+   ARB_BUILD is bumped on every commit (git pre-commit hook, see HANDOFF.md). On open and when the app comes
+   back to the foreground, fetch the page fresh and compare builds: on open jump straight to the newest, later
+   offer it with a pill instead of reloading under the user. Old githack copies hand over to Pages. */
+var ARB_BUILD='20261221035516';
 (function(){
-  var R='thanapatjankao24/hello-git',m=location.pathname.match(/\/hello-git\/([0-9a-f]{7,40})\/index\.html$/i);
-  if(!m)return;
-  var cur=m[1].toLowerCase(),last=0,wait=0,pill=null;
-  function to(sha){return 'https://rawcdn.githack.com/'+R+'/'+sha+'/index.html'+location.hash;}
-  function show(sha){
+  var HOME='https://thanapatjankao24.github.io/hello-git/';
+  if(/githack\.com$/.test(location.hostname)){location.replace(HOME+location.hash);return;}
+  if(!/github\.io$/.test(location.hostname))return;
+  var last=0,pill=null;
+  function to(){return location.pathname.replace(/index\.html$/,'')+'?v='+Date.now()+location.hash;}
+  function show(){
     if(!document.body)return;
     if(!pill){
       pill=document.createElement('div');pill.id='updPill';pill.setAttribute('role','status');
@@ -27,26 +28,25 @@
         '<button type="button" data-x aria-label="ปิด" style="width:32px;height:34px;border:none;background:none;color:#93918C;font:inherit;font-size:15px;cursor:pointer">✕</button>';
       pill.addEventListener('click',function(e){
         if(e.target.closest('[data-x]')){pill.style.display='none';return;}
-        location.replace(pill.dataset.to);
+        location.replace(to());
       });
       document.body.appendChild(pill);
     }
-    pill.dataset.to=to(sha);pill.style.display='flex';
+    pill.style.display='flex';
   }
   function check(now){
-    var t=Date.now();if(t<wait||(!now&&t-last<300000))return;last=t;
-    fetch('https://api.github.com/repos/'+R+'/commits/arb',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}})
-      .then(function(r){if(r.ok)return r.json();if(r.status===403||r.status===429)wait=Date.now()+900000;return null;})
-      .then(function(j){
-        var s=j&&j.sha?String(j.sha).toLowerCase():'';
-        if(!/^[0-9a-f]{40}$/.test(s)||s.indexOf(cur)===0)return;
-        if(now)location.replace(to(s));else show(s);
+    var t=Date.now();if(!now&&t-last<300000)return;last=t;
+    fetch(location.pathname.replace(/index\.html$/,'')+'index.html?t='+t,{cache:'no-store'})
+      .then(function(r){return r.ok?r.text():'';})
+      .then(function(h){
+        var m=h.match(/var ARB_BUILD='([^']+)'/);
+        if(!m||m[1]===ARB_BUILD)return;
+        if(now)location.replace(to());else show();
       })
       .catch(function(){});
   }
-  var nav=(window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
-  /* the launcher (or our own jump) has just resolved the newest commit: skip the duplicate lookup */
-  if(!(nav.type==='navigate'&&/githack\.com/.test(document.referrer)))check(true);
+  /* a fresh jump we just made already has the newest copy */
+  if(!/[?&]v=\d+/.test(location.search)||Date.now()-(+location.search.match(/v=(\d+)/)[1])>60000)check(true);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)check(false);});
 })();
 </script>
