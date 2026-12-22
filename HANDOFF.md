@@ -94,3 +94,14 @@
 - Push every change to BOTH branches: `git push origin HEAD:arb HEAD:gh-pages`. Pages was enabled by pushing gh-pages (the Pages API is blocked by the proxy).
 - Auto-update: `var ARB_BUILD` in the head is bumped by `.git/hooks/pre-commit` (not versioned; recreate it in a new clone: sed the value to `date -u +%Y%m%d%H%M%S` and `git add index.html`). The app fetches `index.html?t=` fresh and compares; on open it jumps to `?v=<ts>`, in the foreground it shows the pill.
 - manifest.json: start_url/scope/id `./`. Test: /home/claude/shotpages.py.
+
+## UI v3 (2026-12-22)
+- Rule: gold (`--acc`) marks one thing per screen, the main action or "now"/today, plus progress. Selection is neutral (`--sel`), everything else grey and white. No emoji in the UI; icons come from the inline Lucide sprite (`<svg id="icons">`, ISC) through `ic(name,size,class)` or `<use href="#i-name">`.
+- Shared classes: `.tabs` (`.sm` `.in` `.fit`), `.chips`, `.rows/.row` (`.st` `.more`), `.card`, `.now` + `.go` (main action row), `.tl` (timeline), `.bt` (thin bar), `.rf` (round icon button), `.fold`, `.tag`. Any class that sets `display` needs its own `[hidden]{display:none}` rule.
+- `--fn` = Oswald, then IBM Plex Sans Thai (Oswald has no Thai glyphs). Use `.num` for figures.
+- Header: date + page name, gear; the sleep button shows 20:00-04:00 only. Sub-pages (`SUBV`) get a back button.
+- Home: `#nextCard` (now), `#upNext` (next 3, or the whole day after `#showAll`), `#rings` (progress strip), rows to trainer / food / week / sleep. Connection status moved to Settings > เพิ่มเติม (`extMsg`).
+- News: `S.news` = tech | stock | fg | web. Language path: one unit per screen (`renderPath`, `S.dzU`). Week: habit grid `#wkGrid`. Settings: tabs `S.at` = arb | noti | cmd | more. Food: `[data-fd]` = overview / log / goal / body.
+- Overlays (`#lqO`, `#lqV`, `#duoL`, `#secO`) must stay outside `#app`, which is its own stacking context.
+- Floating bars (`#restBar`, `#toast`, `#reply`) are placed only by `floatPos()`: above the page's composer or the command box, stacked. ARB's message closes when something else is tapped.
+- Send buttons stay grey until there is text (`form:has(:placeholder-shown)`).
