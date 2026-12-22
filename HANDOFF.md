@@ -105,3 +105,11 @@
 - Overlays (`#lqO`, `#lqV`, `#duoL`, `#secO`) must stay outside `#app`, which is its own stacking context.
 - Floating bars (`#restBar`, `#toast`, `#reply`) are placed only by `floatPos()`: above the page's composer or the command box, stacked. ARB's message closes when something else is tapped.
 - Send buttons stay grey until there is text (`form:has(:placeholder-shown)`).
+
+## Trainer: chat, today and weekly plan stay in step (2026-12-22)
+- Three places hold a "today": the check-in (`S.day.body`), today's one-off session (`FIT.extra`, doc `fitextra`) and the weekly plan (`FIT.plan`). Before this, the chat's build button only rewrote the weekly plan, so a session made earlier the same day stayed on screen.
+- `fitHear(text)` reads soreness, pain, tiredness or "fine again" from his messages (between `/*<hear>*/` marks, unit-tested outside the app). `fitCatchUp()` puts it into today's check-in (`src:'chat'`, `t`, `pain`, `tired`); a manual check-in wins over older messages. It runs before every coach message, before building a plan and on opening (`fitBootSync`).
+- Rest day: `FIT.extra={date,rest:true,why,at,prev}`; `planDay()` returns null, the gym item and the 17:30 reminder go away. `fitRestUndo()` brings `prev` back with `keep:true`. The coach asks for it with `[[REST]]`.
+- `fitClash()` = today's session uses a sore place. After a coach reply without a marker: rest if the reply says so (`FIT_REST_SAY`), otherwise a new session for today.
+- `fitBuildRun` also settles today (new plan's day, or rest), re-asks once if a day is thin or uses a sore place today or in the next 2 days (`fitPlanBad`), then drops such moves. Plan doc has `at` and `base` (the plan as the day started); `fitDiff` shows "เดิม …", "ปรับท่า", "วันใหม่", "ตัดออก" on the day of the change.
+- Model text is cut with `thCut` (phrase or word), never `slice`.
