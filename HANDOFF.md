@@ -113,3 +113,8 @@
 - `fitClash()` = today's session uses a sore place. After a coach reply without a marker: rest if the reply says so (`FIT_REST_SAY`), otherwise a new session for today.
 - `fitBuildRun` also settles today (new plan's day, or rest), re-asks once if a day is thin or uses a sore place today or in the next 2 days (`fitPlanBad`), then drops such moves. Plan doc has `at` and `base` (the plan as the day started); `fitDiff` shows "เดิม …", "ปรับท่า", "วันใหม่", "ตัดออก" on the day of the change.
 - Model text is cut with `thCut` (phrase or word), never `slice`.
+- Tested against the real Gemini model (22 Dec, temporary edge function `arb-selftest`, now a 410 stub that can be deleted; test rows removed). What it showed and what changed:
+  - At the top of a long talk the model lost "today is a rest day" and named Wednesday's session. `fitNowCtx()` now sits next to the newest message, `fitWrongDay()` catches the claim, asks once more, then answers with `fitDayFact()`.
+  - The free models return 503/429 in waves (all six at once). Without an answer the app still notes the pain, rests today, answers "วันนี้ทำอะไร" itself, and retries big JSON answers once (`fitAsk`).
+  - When the coach asks back while today's session uses a sore place, today is put on rest at once. "แขนหายปวดแล้ว" clears the arm only (`gone`).
+  - Moves on a sore place that survive the second ask are replaced from `FIT_STRETCH` (`fitDrop`).
