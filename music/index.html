@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>ห้องอัดตีสาม</title>
-<meta name="claude:search" content="เว็บทำเพลงแทร็ป อีโมแรป เรจ พลักก์ และอาร์แอนด์บีสำหรับคนไม่เคยทำเพลง เลือกแนวหรือพิมพ์ไอเดียแล้วได้บีตทันที แก้กลอง 808 คอร์ด ทำนอง เขียนเนื้อ อัดเสียงร้องใส่ออโต้จูน เรียงเพลง แล้วส่งออก MP3 หรือ MIDI หน้าตาเป็นห้องอัดไฟ LED ที่เปลี่ยนสีตามแนวเพลง Trap beat maker, music studio, DAW, step sequencer, piano roll.">
+<meta name="claude:search" content="เว็บทำเพลงแทร็ป อีโมแรป เรจ พลักก์ และอาร์แอนด์บีสำหรับคนไม่เคยทำเพลง เลือกแนวหรือพิมพ์ไอเดียแล้วได้บีตทันที แล้วต่อเพลงบนเส้นเวลาแบบ GarageBand ลากเสียงมาวางเป็นบล็อก ย้าย ยืด ตัดออก มีคลังเสียงกว่า 400 เสียงแยกหมวด ทั้งดนตรีไทย เครื่องดนตรีทั่วโลก ธรรมชาติ สัตว์ รถ และเสียงหนัง แก้กลอง 808 คอร์ด ทำนอง เขียนเนื้อ อัดเสียงร้องใส่ออโต้จูน ส่งออก MP3 หรือ MIDI หน้าตาเป็นห้องอัดไฟ LED ที่เปลี่ยนสีตามอารมณ์ มีวิธีใช้พาทำทีละขั้น Trap beat maker, music studio, DAW timeline, sound library, piano roll.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400..700&family=Charm:wght@700&family=Grenze+Gotisch:wght@600..800&display=swap">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=ad16a1ff">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#731630"><meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ห้องอัด">
@@ -35,13 +35,19 @@
 <symbol id="i-ai" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></symbol>
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></symbol>
+<symbol id="i-zin" viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></symbol>
+<symbol id="i-zout" viewBox="0 0 24 24"><path d="M3 12h7M14 12h7M7 8.5 10.5 12 7 15.5M17 8.5 13.5 12l3.5 3.5"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.6"/></symbol>
+<symbol id="i-wide" viewBox="0 0 24 24"><path d="M3.5 7.5h5M10.5 7.5h5M17.5 7.5h3M3.5 14.5h17" stroke-width="3"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 <symbol id="i-t-idea" viewBox="0 0 24 24"><path d="M12 20.5 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8A4.7 4.7 0 0 1 19.4 13z"/></symbol>
 <symbol id="i-t-beat" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1" fill="currentColor"/></symbol>
 <symbol id="i-t-chord" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="M9.2 5v14M14.8 5v14M7.5 5v7.5h3.4V5M13.1 5v7.5h3.4V5"/></symbol>
 <symbol id="i-t-lead" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><ellipse cx="6.5" cy="18" rx="2.7" ry="2.2"/><ellipse cx="16.5" cy="16" rx="2.7" ry="2.2"/></symbol>
 <symbol id="i-t-voice" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
-<symbol id="i-t-arr" viewBox="0 0 24 24"><path d="M3.5 7h9M9 12h11.5M3.5 17h12" stroke-width="3.2"/></symbol>
+<symbol id="i-t-arr" viewBox="0 0 24 24"><path d="M3.5 6.5h8M14 6.5h6.5M7 12h9.5M3.5 17.5h5M11.5 17.5h9" stroke-width="3.4"/></symbol>
+<symbol id="i-t-fine" viewBox="0 0 24 24"><path d="M4 7.5h7M17 7.5h3M4 16.5h3M13 16.5h7"/><circle cx="14" cy="7.5" r="2.6"/><circle cx="10" cy="16.5" r="2.6"/></symbol>
 <symbol id="i-t-mix" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16"/><path d="M3.8 9h4.4M9.8 15h4.4M15.8 8h4.4" stroke-width="3.4"/></symbol>
 </defs></svg>
 
@@ -82,18 +88,20 @@
 <input id="fileHum" type="file" accept="audio/*,.m4a,.mp3,.wav" hidden>
 <input id="fileProj" type="file" accept=".json,application/json" hidden>
 <script>window.onerror=function(m,f,l){window.__err=window.__err||m+' '+String(f||'').split('/').pop()+':'+l};</script>
-<script src="js/samples.js"></script>
-<script src="js/theory.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/vocal.js"></script>
-<script src="js/export.js"></script>
-<script src="js/words.js"></script>
-<script src="js/store.js"></script>
-<script src="js/room.js"></script>
-<script src="js/guide.js"></script>
-<script src="js/roll.js"></script>
-<script src="js/tabs.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/samples.js?v=1a9ec2c7"></script>
+<script src="js/library.js?v=2a2c9f54"></script>
+<script src="js/theory.js?v=139ea260"></script>
+<script src="js/engine.js?v=caf2ccd5"></script>
+<script src="js/vocal.js?v=d4202c82"></script>
+<script src="js/export.js?v=1636cc56"></script>
+<script src="js/words.js?v=05826a29"></script>
+<script src="js/store.js?v=b24e5d94"></script>
+<script src="js/room.js?v=e568f2b9"></script>
+<script src="js/guide.js?v=90fbcdf8"></script>
+<script src="js/roll.js?v=ce590380"></script>
+<script src="js/tabs.js?v=2120c1be"></script>
+<script src="js/board.js?v=e4f53aa2"></script>
+<script src="js/ui.js?v=a8af2e0c"></script>
 <script>
 /* ถ้าเครื่องเก่าเกินไปจนสคริปต์ไม่ทำงาน ให้บอกสาเหตุแทนหน้าว่าง */
 (function(){function chk(){if(window.__ok)return;var v=/OS (\d+)[_.](\d+)/.exec(navigator.userAgent),d=document.createElement('div');d.setAttribute('role','alert');

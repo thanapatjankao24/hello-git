@@ -145,7 +145,10 @@ const T = (() => {
   const KITS = {trap:'แทร็ป', rage:'เรจ', plugg:'พลักก์', lofi:'โลไฟ', rock:'กลองสด', pop:'ป๊อป'};
   const CPAT = {pick:'เกาทีละสาย', arp:'ไล่ขึ้นลง', roll:'กดแล้วปล่อยลอย', long:'ลากยาว', strum:'สตรัม', pulse:'ตอก 8 จังหวะ', stab:'ตัดสั้น', bounce:'เด้งแบบเกาะ'};
   const LPAT = {off:'ปิด', pad:'ปูพื้นลอยๆ', drone:'เสียงค้างต่ำ', arp:'ระยิบระยับ', counter:'ตอบทำนอง', oct:'ซ้อนทำนองสูง', stab:'กระแทกพร้อมกลอง'};
-  const TRACKS = {drums:'กลอง', bass:'เบส 808', chords:'คอร์ด', lead:'ทำนอง', layer:'ชั้นเสริม', vocal:'เสียงร้อง'};
+  const TRACKS = {drums:'กลอง', perc:'กระทบ', bass:'เบส 808', chords:'คอร์ด', lead:'ทำนอง', layer:'ชั้นเสริม', sfx:'เสียงอื่น', vocal:'เสียงร้อง'};
+  /* คลังเสียงทั่วโลก: รวมเข้ากับเครื่องดนตรีเดิม */
+  const L_ = typeof LIB === 'undefined' ? null : LIB;
+  if (L_) { const fam = Object.fromEntries(L_.FAM); for (const k in L_.INS) { const x = L_.INS[k]; INST[k] = {n: x.n, g: fam[x.f], rel: L_.REL[x.ty], atk: L_.ATK[x.ty], lib: 1, ty: x.ty, f: x.f, ro: x.ro, m: x.m, ...(x.ro === 'b' ? {bass: 1} : {})}; } for (const k in L_.OLD) Object.assign(INST[k], {ty: L_.OLD[k].ty, f: L_.OLD[k].f, ro: L_.OLD[k].ro, m: L_.OLD[k].m}); }
   const SEC = {intro:'อินโทร', hook:'ฮุก', verse:'แรป', bridge:'บริดจ์', outro:'จบ'};
 
   const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -185,7 +188,7 @@ const T = (() => {
     }
     return best || p.map(x => x + 60);
   }
-  const bassNote = (S, id, inst) => { const r = (S.key + chord(S, id).o) % 12; let n = 24 + r; const lo = inst === 'ebass' ? 28 : 29; while (n < lo) n += 12; return n; };
+  const bassNote = (S, id, inst) => { const r = (S.key + chord(S, id).o) % 12; let n = 24 + r; const I = INST[inst] || {}, lo = inst === 'timp' ? 36 : inst === 'ebass' || I.lib ? 28 : 29; while (n < lo) n += 12; return n; };
 
   /* ---------- ทำนอง ---------- */
   const CELLS = {
@@ -256,7 +259,7 @@ const T = (() => {
 
   /* ---------- ลายการเล่นคอร์ด → โน้ต ---------- */
   function chordEvents(S, chords, pat, inst) {
-    const ev = []; let prev = null; const guitar = INST[inst] && INST[inst].g === 'กีตาร์';
+    const ev = []; let prev = null; const guitar = INST[inst] && (INST[inst].g === 'กีตาร์' || (INST[inst].lib && INST[inst].f === 'gtr'));
     chords.forEach((id, b) => {
       const v = voicing(S, id, prev, guitar ? 55 : 53, guitar ? 72 : 70), t = b * 16; prev = v; const root = (S.key + chord(S, id).o) % 12;
       let low = 36 + root; if (low < 40) low += 12; const p = (s, l, n, vel) => ev.push({t: t + s, d: l, n, v: vel}); const all = (s, l, vel, st = 0, dn = 1) => (dn ? v : v.slice().reverse()).forEach((n, i) => p(s + i * st, Math.max(.5, l - i * st), n, vel * (1 - i * .03)));
@@ -288,33 +291,84 @@ const T = (() => {
 
   /* ---------- รวมเป็นเหตุการณ์ให้เครื่องเล่น ---------- */
   const VEL = [0, .8, .45, 1, .72, .72, .72];
-  function loopEvents(S, id, on, fill, seedShift = 0) {
-    const L = S.loops[id], ev = [], r = rng(S.seed + seedShift * 977 + 5), sw = t => (Math.floor(t) % 2 ? S.swing * .5 : 0);
-    const lazy = S.swing > .2 ? .06 : .015;
-    if (on.drums) for (const lane of LANES) { const a = L.drums[lane]; for (let s = 0; s < 64; s++) { const c = a[s % 32]; if (!c) continue;
+  /* ---------- ช่องเสียง: แต่ละท่อนแบ่งเป็นช่องละ 4 ห้อง ช่องหนึ่งใส่ลูป A/B ของเพลงนี้ หรือเสียงจากคลังก็ได้ ---------- */
+  const ROWS = ['drums', 'perc', 'bass', 'chords', 'lead', 'layer'], base = v => v === 'A' || v === 'B', FX4 = ['crash', 'rev', 'riser', 'impact'];
+  const lid = v => { const i = v.indexOf('~'); return i < 0 ? {id: v, n: 0} : {id: v.slice(0, i), n: +v.slice(i + 1) || 0}; };
+  const rowOf = v => { const {id} = lid(v); if (/^(bt\d|st_)/.test(id)) return 'drums'; if (id.slice(0, 2) === 'p_') return 'perc'; if (id.slice(0, 2) === 'x_' || FX4.includes(id)) return 'sfx'; const I = INST[id]; return !I ? null : {b: 'bass', c: 'chords', l: 'lead', y: 'layer'}[I.ro] || 'lead'; };
+  /* เสียงนี้วางแถวไหนได้บ้าง: เครื่องที่มีโน้ตเล่นเป็นทำนอง คอร์ด หรือปูพื้นก็ได้ */
+  const fits = (v, tr) => { const a = rowOf(v), T3 = ['chords', 'lead', 'layer']; return !!a && (a === tr || (T3.includes(a) && T3.includes(tr))); };
+  const known = (v, tr) => { const {id, n} = lid(v); if (n > 999 || !fits(v, tr)) return false; if (tr === 'drums') return id.slice(0, 2) === 'bt' ? !!BEATS[+id.slice(2)] : !!STYLES[id.slice(3)]; if (tr === 'perc') return !!(L_ && L_.PER[id]); if (tr === 'sfx') return !!(L_ && L_.SFX[id]); return !!INST[id]; };
+  function cells(q, tr) { const c = q.cl && q.cl[tr]; return Array.from({length: q.bars / 4}, (_, i) => c ? c[i] || '' : tr !== 'perc' && q.on[tr] ? q.loop : ''); }
+  /* ที่ได้ยินจริง: ท่อนที่ตั้งว่า 4 ห้องแรกไม่มีกลอง ช่องแรกจะว่าง */
+  const heard = (q, tr) => { const a = cells(q, tr); if (q.fx.bare && ['drums', 'perc', 'bass'].includes(tr)) a[0] = ''; return a; };
+  function setCells(q, tr, a) {
+    const v = a[0] || ''; if (a.every(x => (x || '') === v) && (v === '' || (v === q.loop && tr !== 'perc'))) { if (q.cl) { delete q.cl[tr]; if (!Object.keys(q.cl).length) delete q.cl; } if (tr !== 'perc') q.on[tr] = v ? 1 : 0; }
+    else { (q.cl = q.cl || {})[tr] = a.map(x => x || ''); if (tr !== 'perc') q.on[tr] = a.some(Boolean) ? 1 : 0; }
+  }
+  function unbare(q) { if (!q.fx.bare) return; const a = ['drums', 'perc', 'bass'].map(t => [t, heard(q, t)]); q.fx.bare = 0; for (const [t, c] of a) setCells(q, t, c); }
+  function setLoop(q, v) { if (q.loop === v) return; const o = q.loop, a = q.cl ? Object.keys(q.cl).map(t => [t, cells(q, t).map(x => x === o ? v : x)]) : []; q.loop = v; for (const [t, c] of a) setCells(q, t, c); }
+  function setBars(q, n) { const a = q.cl ? Object.keys(q.cl).map(t => [t, cells(q, t)]) : []; q.bars = n; for (const [t, c] of a) setCells(q, t, Array.from({length: n / 4}, (_, i) => c[Math.min(i, c.length - 1)])); if (q.sx) { q.sx = q.sx.filter(x => x.o < n * 16); if (!q.sx.length) delete q.sx; } }
+  /* ช่วงเสียงที่เครื่องนั้นเล่นได้จริง */
+  const span = id => { const s = typeof SAMPLES !== 'undefined' && SAMPLES[id]; if (!s) return [40, 90]; const m = s.n.map(x => x.m).filter(x => x); return [Math.min(...m) - 6, Math.max(...m) + 8]; };
+  const octFit = (id, mean) => { const [a, b] = span(id), t = INST[id].m || Math.max(a + 8, Math.min(b - 8, mean)); return Math.abs(t - mean) > 7 ? Math.round((t - mean) / 12) * 12 : 0; };
+  const inSpan = (id, ev, d) => { const [a, b] = span(id); return ev.map(e => ({...e, n: e.n + d})).filter(e => e.n >= a && e.n <= b); };
+  const CPS = {k: ['roll', 'arp', 'stab', 'long'], o: ['long', 'bounce', 'stab'], g: ['pick', 'strum', 'arp'], s: ['long'], e: ['long', 'pulse'], m: ['arp', 'roll'], y: ['pulse', 'long', 'stab', 'arp'], p: ['long'], h: ['stab']};
+  const LPS = {s: ['pad', 'counter', 'drone'], e: ['pad', 'drone'], p: ['pad', 'drone'], o: ['pad', 'drone'], k: ['arp', 'counter', 'pad'], g: ['arp', 'counter', 'pad'], m: ['arp', 'counter', 'pad'], y: ['arp', 'pad', 'counter'], h: ['stab']};
+  const LCF = {s: ['sparse', .55], e: ['sparse', .4], o: ['riff', .45], k: ['riff', .55], g: ['riff', .6], m: ['riff', .5], y: ['ost', .55], p: ['sparse', .25], h: ['sparse', .25]};
+  const hash = t => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h, 31) + t.charCodeAt(i) | 0; return h >>> 0; };
+  /* ทำนองของเครื่องจากคลัง: แต่งครั้งเดียวแล้วเก็บไว้ เปลี่ยนคีย์หรือคอร์ดทีหลังก็ขยับตาม */
+  function newPat(S, v, chords) { const {id, n} = lid(v), I = INST[id], [t, d] = LCF[I.ty] || LCF.k, [a, b] = span(id), c = Math.round(I.m || Math.max(a + 12, Math.min(b - 12, 73))); return {k: S.key, m: S.mode, c: chords.slice(), n: genLead(S, chords, (S.seed + hash(id) + n * 7919) % 2147483647, {t: n % 3 === 2 && t !== 'sparse' ? 'sparse' : n % 3 === 1 && t === 'sparse' ? 'riff' : t, lo: c - 9, hi: c + 9, d, reg: 0})}; }
+  const tmpP = new Map(), pcache = new WeakMap();
+  function patOf(S, v) { const q = S.pats && S.pats[v]; if (q) return q; const c = S.loops.A.chords, k = [S.seed, S.style, S.mood, S.key, S.mode, S.ext, c, v].join('|'); let p = tmpP.get(k); if (!p) { if (tmpP.size > 80) tmpP.clear(); tmpP.set(k, p = newPat(S, v, c)); } return p; }
+  function keepPats(S) { const o = {}; for (const q of S.sections) for (const v of (q.cl && q.cl.lead) || []) if (v && !base(v)) o[v] = patOf(S, v); if (Object.keys(o).length) S.pats = o; else delete S.pats; }
+  function patNotes(S, v, chords) {
+    const p = patOf(S, v), k = [S.key, S.mode, S.ext, ...chords].join(), h = pcache.get(p); if (h && h.k === k) return h.n; const d = ((S.key - p.k + 18) % 12) - 6;
+    const n = refit(S, d ? p.n.map(x => ({...x, n: x.n + d})) : p.n, p.c, chords, p.m === S.mode ? S : {...S, mode: p.m}); pcache.set(p, {k, n}); return n;
+  }
+  const drumOf = (S, v) => { if (base(v)) return {d: S.loops[v].drums, b: S.loops[v].bass}; const {id} = lid(v); if (id.slice(0, 2) === 'bt') { const b = BEATS[+id.slice(2)]; return {d: b.drums, b: b.bass}; } const t = STYLES[id.slice(3)]; return {d: t.A.drums, b: t.A.bass, kit: t.kit}; };
+  function percEvents(S, v, r) {
+    const {id, n} = lid(v), P = L_ && L_.PER[id], ev = []; if (!P) return ev; const pt = P.pt[n % P.pt.length], sh = n >= P.pt.length ? [0, 4, 8, 12][Math.floor(n / P.pt.length) % 4] : 0;
+    for (const l in pt) { const a = pt[l]; for (let s = 0; s < 64; s++) { const c = +a[(s + (s % 16 >= 8 ? sh : 0)) % a.length]; if (c) ev.push({s, l, v: c / 9 * (.93 + r() * .12)}); } } return ev;
+  }
+
+  /* hv = คอร์ดของลูปไหน   C = เสียงของแต่ละแถวในช่องนี้ */
+  function cellEvents(S, hv, C, fill, seedShift = 0) {
+    const H = S.loops[hv].chords, ev = [], r = rng(S.seed + seedShift * 977 + 5), sw = t => (Math.floor(t) % 2 ? S.swing * .5 : 0);
+    const lazy = S.swing > .2 ? .06 : .015, D = C.drums ? drumOf(S, C.drums) : null;
+    if (D) for (const lane of LANES) { const a = D.d[lane]; for (let s = 0; s < 64; s++) { const c = a[s % 32]; if (!c) continue;
       if (fill && s >= 56) { if (fill === 'drop') continue; if (fill === 'roll' && (lane === 'snare' || lane === 'clap')) continue; }
-      const hum = lane === 'kick' ? 0 : (r() - .5) * lazy, v = VEL[c] * (.94 + r() * .12), t = Math.max(0, s + sw(s) + hum);
-      if (c < 4) ev.push({t, k: 'd', l: lane, v}); else { const n = c - 2; for (let i = 0; i < n; i++) ev.push({t: s + i / n, k: 'd', l: lane, v: v * (.72 + .3 * i / n)}); } } }
-    if (on.drums && fill === 'roll') for (let i = 0; i < 8; i++) if (i % 2 === 0 || i > 3) ev.push({t: 56 + i, k: 'd', l: 'snare', v: .42 + i * .075});
-    if (on.bass) { const B = L.bass, hits = []; for (let s = 0; s < 64; s++) if (B[s % 32]) hits.push([s, B[s % 32]]);
+      const hum = lane === 'kick' ? 0 : (r() - .5) * lazy, v = VEL[c] * (.94 + r() * .12), t = Math.max(0, s + sw(s) + hum), k = D.kit ? {kit: D.kit} : null;
+      if (c < 4) ev.push({t, k: 'd', l: lane, v, ...k}); else { const n = c - 2; for (let i = 0; i < n; i++) ev.push({t: s + i / n, k: 'd', l: lane, v: v * (.72 + .3 * i / n), ...k}); } } }
+    if (D && fill === 'roll') for (let i = 0; i < 8; i++) if (i % 2 === 0 || i > 3) ev.push({t: 56 + i, k: 'd', l: 'snare', v: .42 + i * .075, ...(D.kit ? {kit: D.kit} : {})});
+    if (C.bass) { const own = base(C.bass), B = own ? S.loops[C.bass].bass : D ? D.b : S.loops[hv].bass, inst = own ? S.inst.bass : lid(C.bass).id, hits = []; for (let s = 0; s < 64; s++) if (B[s % 32]) hits.push([s, B[s % 32]]);
       const cut = fill === 'drop' ? 56 : 64;
-      hits.forEach(([s, c], i) => { if (c === 5 || s >= cut) return; const nx = Math.min(cut, i + 1 < hits.length ? hits[i + 1][0] : 64), n0 = bassNote(S, L.chords[s >> 4], S.inst.bass), n = c === 2 ? n0 + (n0 + 7 > 43 ? -5 : 7) : c === 3 ? n0 + 12 : n0;
-        ev.push({t: s + sw(s), k: 'n', tr: 'bass', n, d: nx - s, v: s % 8 === 0 ? .95 : .85, ...(c === 4 ? {sl: n0 + 12} : {})}); }); }
-    const lim = fill === 'drop' ? 60 : 64;
-    if (on.chords) for (const e of chordEvents(S, L.chords, S.pat.chords, S.inst.chords)) if (e.t < lim) ev.push({...e, t: e.t + sw(e.t), k: 'n', tr: 'chords', v: e.v * (.95 + r() * .08)});
-    if (on.lead) for (const x of L.lead) if (x.s < lim) ev.push({t: x.s + sw(x.s), d: x.l, n: x.n, v: x.v, k: 'n', tr: 'lead'});
-    if (on.layer) for (const e of layerEvents(S, L, S.pat.layer)) if (e.t < lim) ev.push({...e, t: e.t + sw(e.t), k: 'n', tr: 'layer'});
+      hits.forEach(([s, c], i) => { if (c === 5 || s >= cut) return; const nx = Math.min(cut, i + 1 < hits.length ? hits[i + 1][0] : 64), n0 = bassNote(S, H[s >> 4], inst), n = c === 2 ? n0 + (n0 + 7 > 43 ? -5 : 7) : c === 3 ? n0 + 12 : n0;
+        ev.push({t: s + sw(s), k: 'n', tr: 'bass', n, d: nx - s, v: s % 8 === 0 ? .95 : .85, ...(c === 4 ? {sl: n0 + 12} : {}), ...(own ? {} : {i: inst})}); }); }
+    const lim = fill === 'drop' ? 60 : 64, put = (tr, a, i) => { for (const e of a) if (e.t < lim) ev.push({...e, t: e.t + sw(e.t), k: 'n', tr, v: tr === 'chords' ? e.v * (.95 + r() * .08) : e.v, ...(i ? {i} : {})}); };
+    if (C.chords) { if (base(C.chords)) put('chords', chordEvents(S, H, S.pat.chords, S.inst.chords)); else { const {id, n} = lid(C.chords), p = CPS[INST[id].ty] || CPS.k; put('chords', inSpan(id, chordEvents(S, H, p[n % p.length], id), octFit(id, 62)), id); } }
+    if (C.lead) { const own = base(C.lead), L = own && S.loops[C.lead], N = !own ? patNotes(S, C.lead, H) : C.lead === hv || L.chords.every((c, i) => c === H[i]) ? L.lead : refit(S, L.lead, L.chords, H); put('lead', N.map(x => ({t: x.s, d: x.l, n: x.n, v: x.v})), own ? null : lid(C.lead).id); }
+    if (C.layer) { const own = base(C.layer), L = {chords: H, lead: S.loops[own ? C.layer : hv].lead}; if (own) put('layer', layerEvents(S, L, S.pat.layer)); else { const {id, n} = lid(C.layer), I = INST[id], p = I.ty === 's' && I.m < 52 ? ['drone', 'pad'] : LPS[I.ty] || LPS.k, k = p[n % p.length]; put('layer', inSpan(id, layerEvents(S, L, k), octFit(id, {pad: 69, drone: 53, arp: 80, counter: 77, stab: 61}[k])), id); } }
+    if (C.perc) for (const e of percEvents(S, C.perc, r)) if (!(fill === 'drop' && e.s >= 56)) ev.push({t: Math.max(0, e.s + sw(e.s) + (r() - .5) * lazy), k: 'p', f: lid(C.perc).id, l: e.l, v: e.v});
     ev.sort((a, b) => a.t - b.t); return ev;
   }
+  const loopEvents = (S, id, on, fill, seedShift) => cellEvents(S, id, Object.fromEntries(ROWS.map(t => [t, t !== 'perc' && on[t] ? id : ''])), fill, seedShift);
+  /* ลองฟังเสียงเดียวในแบบที่จะได้ยินเมื่อวางลงแถวนั้น */
+  const phrase = (S, v, tr, hv = 'A') => cellEvents(S, hv, {[tr]: v}, null, 1);
+  /* เสียงจากคลังที่เพลงนี้ใช้อยู่ */
+  function used(S) { const o = new Set(); for (const q of S.sections) { if (q.cl) for (const t in q.cl) for (const v of q.cl[t]) if (v && !base(v) && t !== 'drums') o.add(lid(v).id); if (q.sx) for (const x of q.sx) if (!FX4.includes(x.i)) o.add(x.i); } return o; }
+  const has = (S, tr) => tr === 'sfx' ? S.sections.some(q => q.sx && q.sx.length) : tr === 'perc' ? S.sections.some(q => cells(q, 'perc').some(Boolean)) : true;
   const ALL = {drums:1, bass:1, chords:1, lead:1, layer:1, vocal:1};
-  function songEvents(S) {
+  /* ov = {tr, v}: ลองแทนทั้งแถวด้วยเสียงหนึ่งชั่วคราว */
+  function songEvents(S, ov) {
     const ev = []; let bar = 0; const secs = [];
     S.sections.forEach((q, si) => {
       const t0 = bar * 16, n = q.bars / 4; secs.push({...q, start: t0, len: q.bars * 16});
+      const R = ROWS.map(t => [t, ov && ov.tr === t ? Array(n).fill(ov.v) : heard(q, t)]);
       for (let k = 0; k < n; k++) {
-        const last = k === n - 1, on = {...q.on}; if (q.fx.bare && k === 0) { on.drums = 0; on.bass = 0; }
-        for (const e of loopEvents(S, q.loop, on, last && q.fx.fill && q.fx.fill !== 'none' ? q.fx.fill : null, si * 7 + k)) ev.push({...e, t: e.t + t0 + k * 64});
+        const last = k === n - 1, C = {}; for (const [t, a] of R) C[t] = a[k];
+        for (const e of cellEvents(S, base(C.chords) ? C.chords : q.loop, C, last && q.fx.fill && q.fx.fill !== 'none' ? q.fx.fill : null, si * 7 + k)) ev.push({...e, t: e.t + t0 + k * 64});
       }
+      if (q.sx) for (const x of q.sx) if (x.o < q.bars * 16) ev.push({t: t0 + x.o, k: 'x', i: x.i, g: x.g ?? 1, ...(L_ && L_.SFX[x.i] && L_.SFX[x.i].a ? {d: Math.min(x.n || 1e9, q.bars * 16 - x.o)} : {})});
       if (q.fx.crash) ev.push({t: t0, k: 'fx', l: 'crash', v: .55}); if (q.fx.boom) ev.push({t: t0, k: 'fx', l: 'impact', v: .6});
       if (q.fx.riser) ev.push({t: t0 + q.bars * 16, k: 'fx', l: 'riser', v: .4, end: 1}, {t: t0 + q.bars * 16, k: 'fx', l: 'rev', v: .5, end: 1});
       if (q.fx.filter === 'in') ev.push({t: t0, k: 'filt', a: 420, b: 16000, d: q.bars * 16}); if (q.fx.filter === 'out') ev.push({t: t0, k: 'filt', a: 16000, b: 500, d: q.bars * 16}); if (q.fx.filter === 'low') ev.push({t: t0, k: 'filt', a: 1100, b: 1100, d: q.bars * 16});
@@ -343,7 +397,7 @@ const T = (() => {
     const maj = r() < Math.min(.9, st.maj * .5 + m.maj * (st.maj > 0 ? .8 : .1)); const mode = o.mode || (maj ? 'maj' : 'min');
     const S = {v:1, id: uid(), title: o.title || '', idea: o.idea || '', style, mood, seed, bpm: Math.round(o.bpm || st.bpm + m.bpm + (r() - .5) * 6), swing: st.swing,
       key: o.key ?? pick(r, [5,6,7,9,9,0,2,4,1,10]), mode, ext: st.ext, kit: st.kit, inst: {...st.inst}, pat: {...st.pat}, loops: {}, sections: [], lyrics: {}, vocals: [], done: {},
-      mix: {drums:{v:.84,p:0,r:.05},bass:{v:.68,p:0,r:0},chords:{v:.62,p:0,r:.32},lead:{v:.7,p:0,r:.38},layer:{v:.44,p:0,r:.45},vocal:{v:.9,p:0,r:.25}},
+      mix: {drums:{v:.84,p:0,r:.05},bass:{v:.68,p:0,r:0},chords:{v:.62,p:0,r:.32},lead:{v:.7,p:0,r:.38},layer:{v:.44,p:0,r:.45},vocal:{v:.9,p:0,r:.25},perc:{v:.62,p:0,r:.12},sfx:{v:.72,p:0,r:.1}},
       fx: {reverb:.35, delay:.25, dirt:.2, tone:.5, vinyl:0, rain:0, loud:'stream', ...st.fx}, duck: st.duck, created: Date.now(), updated: Date.now()};
     for (const k in st.vol || {}) S.mix[k].v = st.vol[k]; S.fx.reverb = Math.max(.05, Math.min(.8, S.fx.reverb + m.rev)); S.fx.dirt = Math.max(0, Math.min(1, S.fx.dirt + m.dirt));
     const list = PROGS[mode], good = list.filter(p => p.m.includes(mood)), prog = o.chords && o.chords.length === 4 && o.chords.every(c => CHORDS[mode][c]) ? o.chords : pick(r, good.length ? good : list).c;
@@ -354,13 +408,16 @@ const T = (() => {
   }
   /* ตรวจเพลงที่มาจากไฟล์หรือคลังเก่า: ค่าที่ขาดหรือผิดจะใช้ค่าตั้งต้นแทน */
   function clean(o) {
-    o = o && typeof o === 'object' ? o : {}; const has = (t, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k), b = make({style: has(STYLES, o.style) ? o.style : 'emo', seed: 1}), num = (v, lo, hi, d) => typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d, int = (v, lo, hi, d) => Math.round(num(v, lo, hi, d)), str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', ID = v => typeof v === 'string' && /^[\w-]{1,48}$/.test(v) ? v : uid(), one = v => v ? 1 : 0, cells = (a, hi) => Array.from({length: 32}, (_, i) => int(a && a[i], 0, hi, 0));
-    const S = {...b, id: ID(o.id), title: str(o.title, 60), idea: str(o.idea, 1000), mood: has(MOODS, o.mood) ? o.mood : b.mood, seed: num(o.seed, 0, 1e15, 1), bpm: int(o.bpm, 60, 190, b.bpm), swing: num(o.swing, 0, .5, b.swing), key: int(o.key, 0, 11, 0), mode: o.mode === 'maj' ? 'maj' : 'min', ext: int(o.ext, 0, 2, b.ext), kit: has(KITS, o.kit) ? o.kit : b.kit, duck: num(o.duck, 0, 1, b.duck), created: num(o.created, 0, 1e14, Date.now()), updated: num(o.updated, 0, 1e14, Date.now()), lyrics: {}, vocals: [], done: {}};
-    const I = o.inst || {}, P = o.pat || {}, C = CHORDS[S.mode]; for (const k in S.inst) if (has(INST, I[k]) && !!INST[I[k]].bass === (k === 'bass')) S.inst[k] = I[k]; if (has(CPAT, P.chords)) S.pat.chords = P.chords; if (has(LPAT, P.layer)) S.pat.layer = P.layer;
-    for (const k of ['A', 'B']) { const x = (o.loops || {})[k] || {}, ok = Array.isArray(x.chords) && x.chords.length === 4 && x.chords.every(c => has(C, c)); S.loops[k] = {chords: ok ? x.chords.slice() : PROGS[S.mode][0].c.slice(), drums: Object.fromEntries(LANES.map(l => [l, cells(x.drums && x.drums[l], 6)])), bass: cells(x.bass, 5), lead: (Array.isArray(x.lead) ? x.lead : []).slice(0, 200).filter(n => n && isFinite(n.s) && isFinite(n.n)).map(n => ({...(n.v != null ? {v: num(n.v, .05, 1, .85)} : {}), s: int(n.s, 0, 63, 0), l: int(n.l, 1, 64, 2), n: int(n.n, 24, 108, 72)}))}; }
-    const F = {filter: ['none', 'in', 'out', 'low'], fill: ['none', 'roll', 'drop']}; S.sections = (Array.isArray(o.sections) ? o.sections : []).slice(0, 60).filter(x => x && has(SEC, x.t)).map(x => { const n = x.on || {}, f = x.fx || {}, r = {id: ID(x.id), t: x.t, loop: x.loop === 'B' ? 'B' : 'A', bars: int(int(x.bars, 4, 32, 8) / 4, 1, 8, 2) * 4, on: {drums: one(n.drums), bass: one(n.bass), chords: one(n.chords), lead: one(n.lead), layer: one(n.layer), vocal: n.vocal === 0 ? 0 : 1}, fx: fx({filter: F.filter.includes(f.filter) ? f.filter : 'none', fill: F.fill.includes(f.fill) ? f.fill : 'none', crash: one(f.crash), boom: one(f.boom), riser: one(f.riser), bare: one(f.bare)})}; if (typeof x.lyr === 'string' && /^(hook|[vb]\d{1,3})$/.test(x.lyr)) r.lyr = x.lyr; return r; }); if (!S.sections.length) S.sections = defaultSections(S);
+    o = o && typeof o === 'object' ? o : {}; const hasK = (t, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k), b = make({style: hasK(STYLES, o.style) ? o.style : 'emo', seed: 1}), num = (v, lo, hi, d) => typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d, int = (v, lo, hi, d) => Math.round(num(v, lo, hi, d)), str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', ID = v => typeof v === 'string' && /^[\w-]{1,48}$/.test(v) ? v : uid(), one = v => v ? 1 : 0, cells = (a, hi) => Array.from({length: 32}, (_, i) => int(a && a[i], 0, hi, 0));
+    const S = {...b, id: ID(o.id), title: str(o.title, 60), idea: str(o.idea, 1000), mood: hasK(MOODS, o.mood) ? o.mood : b.mood, seed: num(o.seed, 0, 1e15, 1), bpm: int(o.bpm, 60, 190, b.bpm), swing: num(o.swing, 0, .5, b.swing), key: int(o.key, 0, 11, 0), mode: o.mode === 'maj' ? 'maj' : 'min', ext: int(o.ext, 0, 2, b.ext), kit: hasK(KITS, o.kit) ? o.kit : b.kit, duck: num(o.duck, 0, 1, b.duck), created: num(o.created, 0, 1e14, Date.now()), updated: num(o.updated, 0, 1e14, Date.now()), lyrics: {}, vocals: [], done: {}};
+    const I = o.inst || {}, P = o.pat || {}, C = CHORDS[S.mode]; for (const k in S.inst) if (hasK(INST, I[k]) && !!INST[I[k]].bass === (k === 'bass')) S.inst[k] = I[k]; if (hasK(CPAT, P.chords)) S.pat.chords = P.chords; if (hasK(LPAT, P.layer)) S.pat.layer = P.layer;
+    for (const k of ['A', 'B']) { const x = (o.loops || {})[k] || {}, ok = Array.isArray(x.chords) && x.chords.length === 4 && x.chords.every(c => hasK(C, c)); S.loops[k] = {chords: ok ? x.chords.slice() : PROGS[S.mode][0].c.slice(), drums: Object.fromEntries(LANES.map(l => [l, cells(x.drums && x.drums[l], 6)])), bass: cells(x.bass, 5), lead: (Array.isArray(x.lead) ? x.lead : []).slice(0, 200).filter(n => n && isFinite(n.s) && isFinite(n.n)).map(n => ({...(n.v != null ? {v: num(n.v, .05, 1, .85)} : {}), s: int(n.s, 0, 63, 0), l: int(n.l, 1, 64, 2), n: int(n.n, 24, 108, 72)}))}; }
+    const F = {filter: ['none', 'in', 'out', 'low'], fill: ['none', 'roll', 'drop']}; S.sections = (Array.isArray(o.sections) ? o.sections : []).slice(0, 60).filter(x => x && hasK(SEC, x.t)).map(x => { const n = x.on || {}, f = x.fx || {}, r = {id: ID(x.id), t: x.t, loop: x.loop === 'B' ? 'B' : 'A', bars: int(int(x.bars, 4, 32, 8) / 4, 1, 8, 2) * 4, on: {drums: one(n.drums), bass: one(n.bass), chords: one(n.chords), lead: one(n.lead), layer: one(n.layer), vocal: n.vocal === 0 ? 0 : 1}, fx: fx({filter: F.filter.includes(f.filter) ? f.filter : 'none', fill: F.fill.includes(f.fill) ? f.fill : 'none', crash: one(f.crash), boom: one(f.boom), riser: one(f.riser), bare: one(f.bare)})}; if (typeof x.lyr === 'string' && /^(hook|[vb]\d{1,3})$/.test(x.lyr)) r.lyr = x.lyr;
+      if (x.cl && typeof x.cl === 'object') for (const t of ROWS) if (Array.isArray(x.cl[t])) setCells(r, t, Array.from({length: r.bars / 4}, (_, i) => { const v = x.cl[t][i]; return typeof v === 'string' && v.length < 32 && ((base(v) && t !== 'perc') || known(v, t)) ? v : ''; }));
+      if (Array.isArray(x.sx)) { const a = x.sx.slice(0, 60).filter(z => z && typeof z.i === 'string' && known(z.i, 'sfx')).map(z => ({i: z.i, o: int(z.o, 0, r.bars * 16 - 1, 0), g: num(z.g, 0, 2, 1), ...(z.n ? {n: int(z.n, 1, 512, 64)} : {})})); if (a.length) r.sx = a; } return r; }); if (!S.sections.length) S.sections = defaultSections(S);
     for (const [k, v] of Object.entries(o.lyrics || {})) if (/^(hook|[vb]\d{1,3})$/.test(k)) S.lyrics[k] = str(v, 6000); for (const [k, v] of Object.entries(o.done || {})) if (v && /^[a-z]+\.[a-z]+$/i.test(k)) S.done[k] = 1;
     S.vocals = (Array.isArray(o.vocals) ? o.vocals : []).slice(0, 40).filter(v => v && typeof v === 'object').map(v => { const t = v.tune || {}; return {id: ID(v.id), name: str(v.name, 40) || 'เสียงร้อง', start: int(v.start, 0, 1e5, 0), nudge: num(v.nudge, -1000, 1000, 0), gain: num(v.gain, 0, 2, 1), mute: !!v.mute, dbl: !!v.dbl, tune: {on: !!t.on, r: num(t.r, 0, 1, .8), ...(t.amt != null ? {amt: num(t.amt, 0, 1, .9)} : {}), ...(t.speed != null ? {speed: num(t.speed, 0, 1, .03)} : {})}}; });
+    if (o.pats && typeof o.pats === 'object') { S.pats = {}; for (const [k, p] of Object.entries(o.pats).slice(0, 200)) { if (!p || k.length > 31 || !['lead', 'chords', 'layer'].includes(rowOf(k)) || !known(k, 'lead')) continue; const m = p.m === 'maj' ? 'maj' : 'min'; if (!Array.isArray(p.c) || p.c.length !== 4 || !p.c.every(c => hasK(CHORDS[m], c)) || !Array.isArray(p.n)) continue; S.pats[k] = {k: int(p.k, 0, 11, S.key), m, c: p.c.slice(), n: p.n.slice(0, 120).filter(n => n && isFinite(n.s) && isFinite(n.n)).map(n => ({s: int(n.s, 0, 63, 0), l: int(n.l, 1, 64, 2), n: int(n.n, 20, 116, 72), v: num(n.v, .05, 1, .85)}))}; } }
     for (const k in S.mix) { const m = (o.mix || {})[k] || {}, d = S.mix[k]; S.mix[k] = {v: num(m.v, 0, 1, d.v), p: num(m.p, -1, 1, d.p), r: num(m.r, 0, 1, d.r), ...(m.m ? {m: 1} : {}), ...(m.s ? {s: 1} : {})}; } for (const k in S.fx) S.fx[k] = k === 'loud' ? ((o.fx || {}).loud === 'loud' ? 'loud' : 'stream') : num((o.fx || {})[k], 0, 1, S.fx[k]); return S;
   }
   /* อ่านไอเดียแบบไม่ใช้เน็ต: คำในไอเดีย → อารมณ์ + แนว */
@@ -377,6 +434,6 @@ const T = (() => {
   ];
   function readIdea(t) { let best = 0, out = {}; for (const [re, w, v] of WORDS) { const m = new Set((t.match(re) || []).map(x => x.toLowerCase())).size; if (m * w > best) { best = m * w; out = {...v}; } } return out; }
 
-  return {NOTE, nn, SCALE, CHORDS, PROGS, MOODS, STYLES, ORDER, BEATS, INST, KITS, CPAT, LPAT, TRACKS, SEC, LANES, ALL, rng, newSeed, uid, clone, chord, pcs, chordName, voicing, near, bassNote, scaleNotes, genLead, refit, fromContour, loopEvents, songEvents, defaultSections, make, clean, readIdea, fx, on};
+  return {NOTE, nn, SCALE, CHORDS, PROGS, MOODS, STYLES, ORDER, BEATS, INST, KITS, CPAT, LPAT, TRACKS, SEC, LANES, ALL, rng, newSeed, uid, clone, chord, pcs, chordName, voicing, near, bassNote, scaleNotes, genLead, refit, fromContour, loopEvents, songEvents, defaultSections, make, clean, readIdea, fx, on, ROWS, FX4, base, lid, rowOf, fits, known, cells, heard, setCells, unbare, setLoop, setBars, keepPats, patNotes, phrase, used, has};
 })();
 if (typeof module !== 'undefined') module.exports = T;
