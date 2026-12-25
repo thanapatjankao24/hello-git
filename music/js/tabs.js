@@ -38,7 +38,7 @@ const Tab = {
   idea(S, u, cap) {
     return `<div class="tab"><div class="ask"><div><label for="ideaText" class="sr">เพลงนี้เกี่ยวกับอะไร</label><textarea id="ideaText" maxlength="1000" placeholder="เพลงนี้เกี่ยวกับอะไร เช่น ขับรถตอนตีสาม คิดถึงคนที่บล็อกเราไปแล้ว">${esc(S.idea)}</textarea></div>
       <div class="go"><button class="pri" data-a="fromIdea">${ic('t-idea')}แต่งบีตจากไอเดีย</button>${cap.ai ? `<button data-a="aiSong">${ic('ai')}<span>ให้ Claude แต่ง<span class="d">พร้อมเนื้อ</span><span class="m">เพลง</span></span></button>` : `<button data-a="reroll">${ic('dice')}สุ่มบีตใหม่</button>`}</div></div>
-      <div class="row"><h3 id="mh">อารมณ์</h3><div class="chips" role="radiogroup" aria-labelledby="mh">${Object.entries(T.MOODS).map(([k, m]) => `<button role="radio" aria-checked="${S.mood === k}" data-a="mood" data-v="${k}">${m.n}</button>`).join('')}</div></div>
+      <div class="row moodr"><h3 id="mh">อารมณ์เพลง</h3><div class="chips" role="radiogroup" aria-labelledby="mh">${Object.entries(T.MOODS).map(([k, m]) => `<button role="radio" aria-checked="${S.mood === k}" data-a="mood" data-v="${k}">${m.n}</button>`).join('')}</div></div>
       <div class="row"><h3 id="sh">แนว จากเพลย์ลิสต์ของคุณ</h3><span class="sp"></span>${cap.ai ? `<button data-a="reroll">${ic('dice')}<span>สุ่มบีตใหม่<span class="d">ในแนวนี้</span></span></button>` : ''}</div>
       <div class="styles" role="radiogroup" aria-labelledby="sh">${T.ORDER.map(k => { const s = T.STYLES[k]; return `<button class="sty" role="radio" aria-checked="${S.style === k}" data-a="style" data-v="${k}">${cover(k)}<span><b>${s.n}</b><span>${s.d}</span></span><i>${s.bpm}</i></button>`; }).join('')}</div>
       <p class="note">${esc(T.STYLES[S.style].n)}: ใกล้กับ ${esc(T.STYLES[S.style].who)} ความเร็วตั้งต้นมาจากเพลงจริงในเพลย์ลิสต์ บีตทุกอันแต่งขึ้นใหม่ ไม่ได้ก๊อปเพลงใคร</p></div>`;
@@ -110,7 +110,7 @@ function takeHTML(S, v) {
 }
 /* ครูประจำแต่ละแท็บ */
 const COACH = {
-  idea: {h:'เริ่มตรงนี้', s:[['play','กดปุ่มเล่นสีขาวด้านบน ฟังบีตตัวอย่างก่อน'],['style','แตะแนวเพลงที่ใช่ บีตจะเปลี่ยนทันที'],['reroll','ยังไม่โดน กดสุ่มบีตใหม่ได้เรื่อยๆ']], w:'เพลงแนวนี้เริ่มจากลูปสั้นๆ 4 ห้องที่วนแล้วไม่เบื่อ ได้ลูปที่ชอบเมื่อไหร่ก็ไปแท็บกลองต่อได้เลย'},
+  idea: {h:'เริ่มตรงนี้', s:[['play','กดปุ่มเล่นสีขาวด้านบน ฟังบีตตัวอย่างก่อน'],['style','แตะแนวเพลงที่ใช่ บีตจะเปลี่ยนทันที'],['reroll','ยังไม่โดน กดสุ่มบีตใหม่ได้เรื่อยๆ']], w:'ได้บีตที่ชอบแล้วไปหน้าร้องได้เลย กลอง คอร์ด ทำนอง เว็บแต่งให้แล้ว อยากแก้เองเมื่อไหร่ค่อยเข้าไป'},
   beat: {h:'ทำให้บีตเป็นของคุณ', s:[['cell','แตะช่องว่างแถวกระเดื่อง 1 ช่อง แล้วฟังว่าเปลี่ยนไปยังไง'],['roll','เลือกแปรง “รัว 3” แล้วแตะแถวไฮแฮต'],['slide','เลือกแปรง 808 “สไลด์” แล้วแตะแถว 808']], w:'สแนร์ที่จังหวะ 3 คือหัวใจของแทร็ป ทำให้เพลง 140 กว่า BPM ฟังช้าและหนัก ส่วน 808 ให้ลงพร้อมกระเดื่องไว้ก่อน'},
   chord: {h:'เลือกอารมณ์ของเพลง', s:[['prog','แตะชุดคอร์ดสำเร็จรูป 2-3 ชุด แล้วเลือกอันที่ตรงใจ'],['chord','แตะช่องที่ 4 แล้วเปลี่ยนเป็นคอร์ดอื่น'],['cpat','ลองเปลี่ยนวิธีเล่นคอร์ด']], w:'คอร์ดคือความรู้สึกของเพลง เบสกับทำนองจะขยับตามให้เอง ทุกตัวในหน้านี้อยู่ในคีย์แล้ว เลือกผิดไม่มี'},
   lead: {h:'หาเมโลดี้ที่ติดหู', s:[['gen','กดแต่งทำนองใหม่จนเจออันที่ฮัมตามได้'],['note','แตะช่องสว่างเพื่อเพิ่มโน้ต แตะโน้ตเดิมเพื่อลบ'],['own','มีทำนองในหัวอยู่แล้ว ใช้ฮัมหรือวาดเส้น']], w:'ทำนองที่จำง่ายมักซ้ำท่อนเดิมแล้วเปลี่ยนตอนท้ายนิดเดียว โน้ตน้อยแต่ถูกที่ชนะโน้ตเยอะ'},
