@@ -1,0 +1,1 @@
+{"name": "ห้องอัดตีสาม", "short_name": "ห้องอัด", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#27080f", "theme_color": "#731630", "lang": "th", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}

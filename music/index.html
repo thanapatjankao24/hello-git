@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ห้องอัดตีสาม</title>
+<meta name="claude:search" content="เว็บทำเพลงแทร็ป อีโมแรป เรจ พลักก์ และอาร์แอนด์บีสำหรับคนไม่เคยทำเพลง เลือกแนวหรือพิมพ์ไอเดียแล้วได้บีตทันที แก้กลอง 808 คอร์ด ทำนอง เขียนเนื้อ อัดเสียงร้องใส่ออโต้จูน เรียงเพลง แล้วส่งออก MP3 หรือ MIDI หน้าตาเป็นห้องอัดไฟ LED ที่เปลี่ยนสีตามแนวเพลง Trap beat maker, music studio, DAW, step sequencer, piano roll.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400..700&family=Charm:wght@700&family=Grenze+Gotisch:wght@600..800&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#731630"><meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ห้องอัด">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.2v15.6a.8.8 0 0 0 1.2.7l12.6-7.8a.8.8 0 0 0 0-1.4L8.2 3.5a.8.8 0 0 0-1.2.7z" fill="currentColor"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5" fill="currentColor"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4.5 9H14a5.5 5.5 0 0 1 0 11h-4"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M19.5 9H10a5.5 5.5 0 0 0 0 11h4"/></symbol>
+<symbol id="i-lib" viewBox="0 0 24 24"><path d="M4 5v14M8.5 5v14M13 5.5l5 13.5M20 19h0"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v5h14v-5"/></symbol>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="i-draw" viewBox="0 0 24 24"><path d="M3 16c3 0 3-9 6-9s3 8 6 8 3-6 6-6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 14.5a6 6 0 1 1 8 0c-.7.7-1 1.3-1 2H9c0-.7-.3-1.3-1-2z"/></symbol>
+<symbol id="i-ai" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-t-idea" viewBox="0 0 24 24"><path d="M12 20.5 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8A4.7 4.7 0 0 1 19.4 13z"/></symbol>
+<symbol id="i-t-beat" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1" fill="currentColor"/></symbol>
+<symbol id="i-t-chord" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="M9.2 5v14M14.8 5v14M7.5 5v7.5h3.4V5M13.1 5v7.5h3.4V5"/></symbol>
+<symbol id="i-t-lead" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><ellipse cx="6.5" cy="18" rx="2.7" ry="2.2"/><ellipse cx="16.5" cy="16" rx="2.7" ry="2.2"/></symbol>
+<symbol id="i-t-voice" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="i-t-arr" viewBox="0 0 24 24"><path d="M3.5 7h9M9 12h11.5M3.5 17h12" stroke-width="3.2"/></symbol>
+<symbol id="i-t-mix" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16"/><path d="M3.8 9h4.4M9.8 15h4.4M15.8 8h4.4" stroke-width="3.4"/></symbol>
+</defs></svg>
+
+<header id="top">
+  <div id="glow" aria-hidden="true"></div>
+  <div class="bar">
+    <h1>ห้องอัดตีสาม</h1>
+    <label class="ttl"><span class="sr">ชื่อเพลง</span><input id="title" type="text" maxlength="60" autocomplete="off" placeholder="เพลงแรกของฉัน"></label>
+    <div class="acts">
+      <button class="ib" id="undo" data-a="undo" title="เลิกทำ" aria-label="เลิกทำ"><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="ib" id="redo" data-a="redo" title="ทำซ้ำ" aria-label="ทำซ้ำ"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <button class="ib tx" data-a="lib" title="เพลงของฉัน"><svg class="ic"><use href="#i-lib"/></svg><span>เพลงของฉัน</span></button>
+      <button class="ib tx hot" data-a="export" title="ส่งออกเพลง"><svg class="ic"><use href="#i-out"/></svg><span>ส่งออก</span></button>
+    </div>
+  </div>
+  <div class="deck">
+    <button id="play" data-a="play" aria-label="เล่น"><svg class="ring" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33"/></svg><svg class="ic"><use href="#i-play"/></svg></button>
+    <div class="wavebox"><canvas id="wave" tabindex="0" role="slider" aria-label="ตำแหน่งในเพลง" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas><div id="pins"></div></div>
+  </div>
+  <div class="ctl">
+    <div class="seg" id="mode" role="group" aria-label="เล่นอะไร"></div>
+    <div class="stat" id="bpmbox"><button class="mini" data-a="bpm" data-v="-1" aria-label="ช้าลง">−</button><button class="big" data-a="bpmPop" id="bpm" title="ความเร็วเพลง"></button><button class="mini" data-a="bpm" data-v="1" aria-label="เร็วขึ้น">+</button></div>
+    <button class="big keyb" data-a="keyPop" id="key" title="คีย์เพลง"></button>
+    <span id="time" aria-live="off"></span>
+    <span id="saved" role="status"></span>
+  </div>
+</header>
+<nav id="tabs" role="tablist" aria-label="ขั้นตอนทำเพลง"></nav>
+<div id="body">
+  <main id="view" tabindex="-1"></main>
+  <aside id="coach" aria-label="ครูประจำห้องอัด"></aside>
+</div>
+<div id="pop" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<input id="fileVox" type="file" accept="audio/*,.m4a,.mp3,.wav" hidden>
+<input id="fileHum" type="file" accept="audio/*,.m4a,.mp3,.wav" hidden>
+<input id="fileProj" type="file" accept=".json,application/json" hidden>
+<script>window.onerror=function(m,f,l){window.__err=window.__err||m+' '+String(f||'').split('/').pop()+':'+l};</script>
+<script src="js/samples.js"></script>
+<script src="js/theory.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/vocal.js"></script>
+<script src="js/export.js"></script>
+<script src="js/words.js"></script>
+<script src="js/store.js"></script>
+<script src="js/roll.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/ui.js"></script>
+<script>
+/* ถ้าเครื่องเก่าเกินไปจนสคริปต์ไม่ทำงาน ให้บอกสาเหตุแทนหน้าว่าง */
+(function(){function chk(){if(window.__ok)return;var v=/OS (\d+)[_.](\d+)/.exec(navigator.userAgent),d=document.createElement('div');d.setAttribute('role','alert');
+d.style.cssText='position:fixed;left:12px;right:12px;bottom:24px;z-index:99;background:#fff;color:#14040a;padding:18px;border-radius:10px;font:17px/1.5 sans-serif';
+d.textContent='เครื่องนี้เปิดห้องอัดไม่ได้'+(v?' (iOS '+v[1]+'.'+v[2]+')':'')+' ลองเปิดลิงก์เดียวกันบนคอม หรือถ่ายภาพหน้าจอนี้ส่งให้ Claude ดู: '+(window.__err||'สคริปต์ไม่ทำงาน');document.body.appendChild(d)}
+if(document.readyState==='complete')setTimeout(chk,800);else window.addEventListener('load',function(){setTimeout(chk,800)})})();
+</script>
+</body>
+</html>
