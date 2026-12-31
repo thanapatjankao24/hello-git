@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><title>harvest</title><meta name="robots" content="noindex">
+<pre id="out">starting</pre><div id="box"></div>
+<script src="songs.js"></script><script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const P=new URLSearchParams(location.search),have=new Set(Object.values(SONG_TEXT).flatMap(t=>t.trim().split("\n").map(l=>l.slice(0,11))));
+const lists=(P.get("lists")||"").split(",").filter(Boolean),type=P.get("type")||"playlist",from=+(P.get("from")||0),max=+(P.get("max")||300),idx=+(P.get("index")||0);
+const seen=new Set(),rows=[];let info="",end="";
+const say=()=>out.textContent=info+"\n"+rows.join("\n")+"\n"+end;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function ids(l){const d=document.createElement("div");box.append(d);return new Promise(res=>{const p=new YT.Player(d,{width:200,height:113,events:{async onReady(){p.cuePlaylist({listType:type,list:l,index:idx});for(let i=0;i<30;i++){await wait(300);const a=p.getPlaylist();if(a&&a.length)return res(a)}res([])},onError(){}}})})}
+async function onYouTubeIframeAPIReady(){let all=(P.get("ids")||"").split(",").filter(Boolean);for(const l of lists){const a=await ids(l);info+=l+" "+a.length+"; ";all.push(...a);say()}
+ all=all.filter(i=>!have.has(i)&&!seen.has(i)&&seen.add(i));info+="new "+all.length;all=all.slice(from,from+max);let k=0;
+ const work=async()=>{while(k<all.length){const n=k++,id=all[n];for(let t=0;t<3;t++){try{const r=await(await fetch("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id))).json();rows[n]=r.error||!/iframe/.test(r.html||"")?"X "+id+" "+r.error:id+" "+r.title.replace(/\s*\|\s*MIDI KARAOKE.*$/,"").replace(/\s+/g," ");break}catch(e){rows[n]="R "+id;await wait(1500)}}say();await wait(200)}};
+ await Promise.all([work(),work()]);end="FINISHED";say()}
+</script>
