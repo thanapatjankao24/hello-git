@@ -3,6 +3,7 @@
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const P=new URLSearchParams(location.search),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const isShort=i=>new Promise(r=>{const m=new Image();m.onload=()=>r(m.naturalWidth<m.naturalHeight&&m.naturalHeight>200);m.onerror=()=>r(false);m.src="https://i.ytimg.com/vi/"+i+"/oar2.jpg"});
 const nt=t=>t.replace(/[\s่-๎ๆ.]/g,"");
 let info="",end="";const res=[];
 const say=()=>out.textContent=info+"\n"+res.map(g=>"## "+g.s+" "+g.ok.length+"\n"+g.ok.join(" | ")).join("\n")+"\n"+end;
@@ -13,7 +14,7 @@ async function onYouTubeIframeAPIReady(){const L=(P.get("l")||"").split(",").map
 const have=new Set(),jobs=[];for(const [s,t] of Object.entries(SONG_TEXT))for(const l of t.trim().split("\n")){have.add(l.slice(0,11));have.add(s+nt(l.slice(12)))}
 for(const [l,s0] of L){const s=s0.replace(/_/g," ");const a=await ids(l.length<30&&!/^(PL|UU)/.test(l)?"PL6e1eQHgbD8"+l:l);info+=s+" "+a.length+"; ";let g=res.find(x=>x.s===s);if(!g)res.push(g={s,ok:[]});a.forEach(i=>{if(!have.has(i)){have.add(i);jobs.push([i,g])}});say()}
 let k=0,short=0,bad=0,dup=0;const work=async()=>{while(k<jobs.length){const [i,g]=jobs[k++];let r=null;for(let n=0;n<4&&!r;n++){try{r=await(await fetch("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+i))).json()}catch(e){await wait(1500)}}
-if(!r||r.error||!/iframe/.test(r.html||"")){bad++;continue}if(r.height>r.width){short++;continue}if(/คีย์ผู้หญิง|คีย์ผู้ชาย|cover|เมดเลย์/i.test(r.title)||!r.title.includes(g.s.split(" ")[0])){dup++;continue}
-const t=clean(r.title,g.s),key=g.s+nt(t);if(!t||have.has(key)){dup++;continue}have.add(key);g.ok.push(i+" "+t);if(k%20===0)say()}};
+if(!r||r.error||!/iframe/.test(r.html||"")){bad++;continue}if(await isShort(i)){short++;continue}if(/คีย์ผู้หญิง|คีย์ผู้ชาย|cover|เมดเลย์/i.test(r.title)||!r.title.includes(g.s.split(" ")[0])){dup++;continue}
+const t=clean(r.title,g.s),key=g.s+nt(t);if(!t||have.has(key)){dup++;continue}have.add(key);g.ok.push(i+" "+t);say()}};
 await Promise.all([1,2,3,4,5].map(work));end=`FINISHED jobs ${jobs.length} short ${short} bad ${bad} skip ${dup}`;say()}
 </script>
