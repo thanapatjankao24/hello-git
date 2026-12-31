@@ -3,11 +3,13 @@
 <script src="songs.js"></script><script src="search.js"></script><script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const all=Object.entries(SONG_TEXT).flatMap(([s,t])=>t.trim().split("\n").map(l=>({id:l.slice(0,11),t:l.slice(12),s})));
+const ids=new URLSearchParams(location.search).get("ids");if(ids)all.splice(0,all.length,...ids.split(",").map(id=>({id,t:"",s:""})));
+const W=+(new URLSearchParams(location.search).get("w")||6);
 const from=+(new URLSearchParams(location.search).get("from")||0),list=all.slice(from);
 let i=0,ok=0,done=0;const bad=[],odd=[];
 const say=()=>out.textContent=`done ${done}/${list.length} ok ${ok}\nBAD ${bad.join("\n")}\nODD ${odd.join("\n")}\n${done===list.length?"FINISHED":""}`;
-function onYouTubeIframeAPIReady(){for(let k=0;k<6;k++){const d=document.createElement("div");d.id="p"+k;box.append(d);let cur,tm,pl;
+function onYouTubeIframeAPIReady(){for(let k=0;k<W;k++){const d=document.createElement("div");d.id="p"+k;box.append(d);let cur,tm,pl;
  const go=()=>{clearTimeout(tm);if(i>=list.length)return;cur=list[i++];pl.loadVideoById(cur.id);tm=setTimeout(()=>end("timeout state "+pl.getPlayerState()),20000)};
- const end=e=>{if(!cur)return;const c=cur;cur=null;clearTimeout(tm);done++;if(e)bad.push(c.id+" "+c.t+" "+e);else{ok++;const n=pl.getVideoData().title||"";if(!KSearch.norm(n).includes(KSearch.norm(c.t))||!KSearch.norm(n).includes(KSearch.norm(c.s)))odd.push(c.id+" "+c.t+" <> "+n)}say();go()};
+ const end=e=>{if(!cur)return;const c=cur;cur=null;clearTimeout(tm);done++;if(e)bad.push(c.id+" "+c.t+" "+e);else{ok++;const n=pl.getVideoData().title||"";if(ids)odd.push(c.id+" "+n);else if(!KSearch.norm(n).includes(KSearch.norm(c.t))||!KSearch.norm(n).includes(KSearch.norm(c.s)))odd.push(c.id+" "+c.t+" <> "+n)}say();go()};
  pl=new YT.Player(d.id,{width:200,height:113,playerVars:{mute:1,playsinline:1,origin:location.origin},events:{onReady(){pl.mute();go()},onStateChange(e){if(e.data===1&&cur&&pl.getVideoData().video_id===cur.id)end()},onError(e){end("error "+e.data)}}})}}
 </script>
