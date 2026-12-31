@@ -14,6 +14,7 @@
       .replace(/\d+/g, numWord)
       .replace(/ํา/g, "ำ")
       .replace(/เเ/g, "แ")
+      .replace(/(?<!เ)[ศส]รี/g, "สี")
       .replace(/[ก-ฮ][ิุ]?์/g, "")
       .replace(/[่-๎ๆ็ฯ]/g, "")
       .replace(/[^ก-๛a-z0-9]/g, "")
@@ -43,6 +44,7 @@
       s.ns = norm(s.s);
       s.nf = norm(s.s.split(" ")[0]);
       s.hay = [s.nt + s.ns, s.ns + s.nt, s.nf + s.nt, norm(s.t + "ของ" + s.s)];
+      s.say = /^[ศส]ร(?=เพ|เท|ชั)/.test(s.s) ? norm(s.s.replace(/^[ศส]ร/, "สอน")) : s.ns;
     });
     return songs;
   }
@@ -55,13 +57,14 @@
     const scan = fuzzy => songs.forEach((s, i) => {
       let p = 0;
       if (s.nt === q) p = 100;
+      else if (s.nf === q) p = 95;
       else if (s.nt.startsWith(q)) p = 90;
-      else if (s.ns.startsWith(q) || s.ns.startsWith(bare)) p = 85;
+      else if (s.ns.startsWith(q) || s.ns.startsWith(bare) || s.say.startsWith(q)) p = 85;
       else if (s.nt.includes(q)) p = 80;
       else if (s.hay.some(h => h.includes(q))) p = 75;
       else if (words.length > 1 && words.every(w => s.hay[0].includes(w))) p = 70;
       else if (fuzzy && q.length >= 3) {
-        const n = Math.max(near(q, s.nt), near(q, s.ns), near(q, s.hay[0]), near(q, s.hay[3]));
+        const n = Math.max(near(q, s.nt), near(q, s.ns), near(q, s.say), near(q, s.hay[0]), near(q, s.hay[3]));
         if (n >= 0.7) p = n * 60;
         else if (s.nt.length >= 5 && q.includes(s.nt)) p = 50;
       }
