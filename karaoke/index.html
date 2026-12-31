@@ -43,6 +43,8 @@ main{flex:1;overflow-y:auto;background:#fff;overscroll-behavior:contain}
 .song i svg{fill:currentColor;stroke-width:1;margin-left:3px}
 .song b{display:block;font:500 24px/1.25 Mitr,sans-serif}
 .song small{font-size:18px;color:var(--soft)}
+.sex button{flex:1;min-height:54px;border-radius:12px;background:#f3e6e8;font-weight:700;font-size:20px}
+.sex button[aria-pressed=true]{background:var(--red);color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
 .grid button{border-radius:16px;min-height:96px;padding:10px;color:#fff;background:var(--red);font:600 24px/1.2 Mitr,sans-serif}
 .grid button small{display:block;font:500 17px/1.3 "Noto Sans Thai Looped",sans-serif}
@@ -132,8 +134,8 @@ nav button[aria-current=true]{background:var(--yel);color:var(--ink)}
 
 <div id="listen" hidden role="dialog" aria-label="กำลังฟัง"><svg><use href="#m"/></svg><div>พูดชื่อเพลงหรือนักร้องได้เลย</div><div id="heard"></div><button id="stop">ปิด</button></div>
 
-<script src="songs.js"></script>
-<script src="search.js"></script>
+<script src="songs.js?v=575"></script>
+<script src="search.js?v=575"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -149,16 +151,33 @@ const bySinger = Object.entries(SONG_TEXT).map(([s, text]) => ({
 const all = KSearch.index(bySinger.flatMap(x => x.songs));
 const byId = Object.fromEntries(all.map(x => [x.id, x]));
 const hits = [];
-for (let i = 0; i < 6; i++) bySinger.forEach(x => x.songs[i] && hits.push(x.songs[i]));
+for (let i = 0; i < 6; i++) bySinger.forEach(x => x.songs.length > 3 && x.songs[i] && hits.push(x.songs[i]));
+const women = new Set(window.WOMEN || []);
+const OTHER = "นักร้องอื่นๆ", MIN = 3, PAGE = 40;
+const inSex = x => !sex || women.has(x.s) === (sex === "f");
+const big = bySinger.filter(x => x.songs.length >= MIN).sort((a, b) => b.songs.length - a.songs.length);
+const small = bySinger.filter(x => x.songs.length < MIN);
+const short = s => { const a = s.split(" ")[0]; return a.length < 4 || big.filter(x => x.s.startsWith(a + " ")).length > 1 ? s : a; };
+const songsOf = s => s === OTHER ? small.filter(inSex).flatMap(x => x.songs) : (bySinger.find(x => x.s === s) || { songs: [] }).songs;
 
 const watch = id => "https://www.youtube.com/watch?v=" + id;
 const ytSearch = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " คาราโอเกะ");
-let tab = "hit", singer = "", cur = null, queue = hits, view = "home";
+let tab = "hit", singer = "", sex = "", rest = [], tail = "", cur = null, queue = hits, view = "home";
 
 const row = x => `<button class="song" data-id="${x.id}"><i>${ic("p")}</i><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`;
 const ytLink = q => `<a class="yt" target="_blank" rel="noopener" href="${ytSearch(q)}">${ic("s")}<span>หา “${esc(q)}” ใน YouTube</span></a>`;
 
+function fill(el, html, songs, end = "") {
+  rest = songs.slice(PAGE); tail = end;
+  el.innerHTML = html + songs.slice(0, PAGE).map(row).join("") + (rest.length ? "" : end);
+}
+function more() {
+  const el = $("list");
+  if (!rest.length || el.scrollTop + el.clientHeight < el.scrollHeight - 1200) return;
+  el.insertAdjacentHTML("beforeend", rest.splice(0, PAGE).map(row).join("") + (rest.length ? "" : tail));
+}
 function draw() {
+  rest = [];
   const q = $("q").value.trim(), el = $("list");
   $("clear").hidden = !q;
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-current", !q && b.dataset.tab === tab));
@@ -167,12 +186,14 @@ function draw() {
     const text = KSearch.clean(q);
     songs = KSearch.find(all, q);
     head = songs.length ? `<div class="head"><span>เจอ ${songs.length} เพลง</span></div>` : `<div class="empty">ยังไม่มีเพลงนี้ในแอป<br>แตะปุ่มเหลืองเพื่อหาต่อ</div>`;
-    el.innerHTML = head + songs.map(row).join("") + ytLink(text);
+    fill(el, head, songs, ytLink(text));
   } else if (tab === "who" && !singer) {
-    el.innerHTML = `<div class="grid">${bySinger.map((x, i) => `<button data-s="${i}">${esc(x.s.split(" ")[0] === "ชาย" ? x.s : x.s.split(" ")[0])}<small>${x.songs.length} เพลง</small></button>`).join("")}<button class="rand" data-r>สุ่มเพลง</button></div>`;
+    const tile = (s, name) => `<button data-s="${esc(s)}">${esc(name)}<small>${songsOf(s).length} เพลง</small></button>`;
+    el.innerHTML = `<div class="head sex">${[["", "ทั้งหมด"], ["m", "ชาย"], ["f", "หญิง"]].map(([k, n]) => `<button data-sex="${k}" aria-pressed="${sex === k}">${n}</button>`).join("")}</div>` +
+      `<div class="grid">${big.filter(inSex).map(x => tile(x.s, short(x.s))).join("")}${tile(OTHER, OTHER)}<button class="rand" data-r>สุ่มเพลง</button></div>`;
   } else if (tab === "who") {
-    songs = bySinger.find(x => x.s === singer).songs;
-    el.innerHTML = `<div class="head"><span>${esc(singer)}</span><button class="pill" data-up>${ic("b")}นักร้อง</button></div>` + songs.map(row).join("") + ytLink(singer);
+    songs = songsOf(singer);
+    fill(el, `<div class="head"><span>${esc(singer)}</span><button class="pill" data-up>${ic("b")}นักร้อง</button></div>`, songs, singer === OTHER ? "" : ytLink(singer));
   } else if (tab === "fav") {
     const fav = store.get("fav"), past = store.get("past").filter(i => !fav.includes(i));
     const pick = ids => ids.map(i => byId[i]).filter(Boolean);
@@ -183,7 +204,7 @@ function draw() {
       : `<div class="empty">ยังไม่มีเพลงโปรด<br>เปิดเพลงแล้วแตะรูปหัวใจ<br>เพลงจะมาอยู่ตรงนี้</div>`;
   } else {
     songs = hits;
-    el.innerHTML = `<div class="head"><span>เพลงดังลูกทุ่งเก่า</span><button class="pill" data-r>สุ่มเพลง</button></div>` + songs.map(row).join("");
+    fill(el, `<div class="head"><span>เพลงดังลูกทุ่งเก่า</span><button class="pill" data-r>สุ่มเพลง</button></div>`, songs);
   }
   el.songs = songs;
 }
@@ -253,7 +274,8 @@ function play(x, push = true) {
   }, 15000);
 }
 function next() {
-  if (queue.length < 2) queue = bySinger.find(x => x.s === cur.s).songs;
+  if (queue.length < 2) queue = songsOf(cur.s);
+  if (queue.length < 2) queue = [cur, ...hits];
   const i = queue.indexOf(cur);
   play(queue[(i + 1) % queue.length] || hits[0]);
 }
@@ -268,7 +290,8 @@ $("list").onclick = e => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.id) { queue = $("list").songs.length ? $("list").songs : hits; play(byId[b.dataset.id]); }
-  else if (b.dataset.s) { singer = bySinger[b.dataset.s].s; history.pushState({ singer }, ""); top0(); }
+  else if ("sex" in b.dataset) { sex = b.dataset.sex; top0(); }
+  else if (b.dataset.s) { singer = b.dataset.s; history.pushState({ singer }, ""); top0(); }
   else if ("up" in b.dataset) history.back();
   else if ("r" in b.dataset) random();
 };
@@ -278,8 +301,10 @@ document.querySelector("nav").onclick = e => {
   tab = b.dataset.tab; singer = ""; $("q").value = "";
   top0();
 };
-$("q").oninput = top0;
-$("form").onsubmit = e => { e.preventDefault(); $("q").blur(); };
+$("list").addEventListener("scroll", more, { passive: true });
+let typing;
+$("q").oninput = () => { clearTimeout(typing); $("clear").hidden = !$("q").value; typing = setTimeout(top0, 120); };
+$("form").onsubmit = e => { e.preventDefault(); clearTimeout(typing); top0(); $("q").blur(); };
 $("clear").onclick = () => { $("q").value = ""; top0(); $("q").focus(); };
 $("back").onclick = () => history.back();
 $("pp").onclick = () => { if (!ready) return; const s = player.getPlayerState(); s === 1 || s === 3 ? player.pauseVideo() : player.playVideo(); };

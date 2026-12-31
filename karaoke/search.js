@@ -51,8 +51,8 @@
     if (!q) return [];
     const words = text.split(/\s+/).map(norm).filter(Boolean);
     const bare = norm(text.replace(/^(ของ|นักร้อง)\s*/, ""));
-    const out = [];
-    songs.forEach((s, i) => {
+    let out = [];
+    const scan = fuzzy => songs.forEach((s, i) => {
       let p = 0;
       if (s.nt === q) p = 100;
       else if (s.nt.startsWith(q)) p = 90;
@@ -60,13 +60,15 @@
       else if (s.nt.includes(q)) p = 80;
       else if (s.hay.some(h => h.includes(q))) p = 75;
       else if (words.length > 1 && words.every(w => s.hay[0].includes(w))) p = 70;
-      else if (q.length >= 3) {
+      else if (fuzzy && q.length >= 3) {
         const n = Math.max(near(q, s.nt), near(q, s.ns), near(q, s.hay[0]), near(q, s.hay[3]));
         if (n >= 0.7) p = n * 60;
         else if (s.nt.length >= 5 && q.includes(s.nt)) p = 50;
       }
       if (p) out.push([p, i, s]);
     });
+    scan(false);
+    if (!out.some(o => o[0] >= 80)) { out = []; scan(true); }
     out.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
     const best = out.length ? out[0][0] : 0;
     return out.filter(o => best < 70 || o[0] >= (best >= 80 ? 70 : 42)).map(o => o[2]);
