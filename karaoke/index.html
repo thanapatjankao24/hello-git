@@ -134,8 +134,8 @@ nav button[aria-current=true]{background:var(--yel);color:var(--ink)}
 
 <div id="listen" hidden role="dialog" aria-label="กำลังฟัง"><svg><use href="#m"/></svg><div>พูดชื่อเพลงหรือนักร้องได้เลย</div><div id="heard"></div><button id="stop">ปิด</button></div>
 
-<script src="songs.js?v=933"></script>
-<script src="search.js?v=933"></script>
+<script src="songs.js?v=1377"></script>
+<script src="search.js?v=1377"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -153,7 +153,7 @@ const byId = Object.fromEntries(all.map(x => [x.id, x]));
 const hits = [];
 for (let i = 0; i < 6; i++) bySinger.forEach(x => x.songs.length > 3 && x.songs[i] && hits.push(x.songs[i]));
 const women = new Set(window.WOMEN || []);
-const OTHER = "นักร้องอื่นๆ", MIN = 3, PAGE = 40;
+const OTHER = "นักร้องอื่นๆ", MIN = 4, PAGE = 40;
 const inSex = x => !sex || women.has(x.s) === (sex === "f");
 const big = bySinger.filter(x => x.songs.length >= MIN).sort((a, b) => b.songs.length - a.songs.length);
 const small = bySinger.filter(x => x.songs.length < MIN);

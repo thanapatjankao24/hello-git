@@ -15,6 +15,7 @@
       .replace(/ํา/g, "ำ")
       .replace(/เเ/g, "แ")
       .replace(/(?<!เ)[ศส]รี/g, "สี")
+      .replace(/ก๊อ[ตด]/g, "ก๊อท")
       .replace(/[ก-ฮ][ิุ]?์/g, "")
       .replace(/[่-๎ๆ็ฯ]/g, "")
       .replace(/[^ก-๛a-z0-9]/g, "")
